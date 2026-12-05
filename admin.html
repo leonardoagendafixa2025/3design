@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Multi-Tenant • PRIMACOR CAD 3D</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <style>
+    :root { --bg:#090d16; --card:#111827; --border:#1f2937; --text:#f8fafc; --muted:#94a3b8; --blue:#3b82f6; --green:#22c55e; --red:#ef4444; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:24px; }
+    .wrap { max-width:1100px; margin:0 auto; }
+    .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; gap:12px; flex-wrap:wrap; }
+    h1 { margin:0; font-size:22px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:20px; }
+    input, select, button { font:inherit; border-radius:8px; border:1px solid var(--border); background:#0b1220; color:var(--text); padding:10px 12px; }
+    button { cursor:pointer; font-weight:600; border:none; background:var(--blue); color:#fff; }
+    button.green { background:var(--green); }
+    button.red { background:var(--red); }
+    button.ghost { background:#1e293b; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
+    .tenant { border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:14px; background:#0d1424; }
+    .tenant-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+    .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:700; }
+    .badge.on { background:rgba(34,197,94,0.15); color:#4ade80; }
+    .badge.off { background:rgba(239,68,68,0.15); color:#f87171; }
+    .ip-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 12px; background:#090d16; border:1px solid var(--border); border-radius:8px; margin-top:8px; font-size:14px; }
+    .muted { color:var(--muted); font-size:13px; }
+    #login-box { max-width:380px; margin:80px auto; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="login-box" class="card">
+      <h2 style="margin-top:0;">Painel Admin • PRIMACOR</h2>
+      <p class="muted">Digite a senha administrativa para gerenciar clientes e IPs.</p>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <input id="pwd" type="password" placeholder="Senha admin" style="flex:1;" />
+        <button onclick="login()">Entrar</button>
+      </div>
+      <p id="login-err" style="color:#f87171;font-size:13px;margin-bottom:0;"></p>
+    </div>
+
+    <div id="app" style="display:none;">
+      <div class="top">
+        <div>
+          <h1>Gestão Multi-Tenant &amp; IPs</h1>
+          <div class="muted">Controle de assinaturas presenciais (1, 2, 3+ máquinas)</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <a href="/" style="text-decoration:none;"><button class="ghost">Landing Page</button></a>
+          <button class="ghost" onclick="loadTenants()">Atualizar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Novo Cliente (Tenant)</h3>
+        <div class="grid">
+          <input id="t-name" placeholder="Nome do cliente *" />
+          <input id="t-company" placeholder="Gráfica / Empresa" />
+          <input id="t-wa" placeholder="WhatsApp" />
+          <select id="t-machines">
+            <option value="1">1 Máquina (1 IP)</option>
+            <option value="2">2 Máquinas (2 IPs)</option>
+            <option value="3">3 Máquinas (3 IPs)</option>
+            <option value="5">5 Máquinas (Corporativo)</option>
+            <option value="10">10 Máquinas (Corporativo)</option>
+          </select>
+          <input id="t-expires" type="date" title="Validade (opcional)" />
+          <button class="green" onclick="createTenant()">Cadastrar Cliente</button>
+        </div>
+      </div>
+
+      <div id="tenants-list"></div>
+    </div>
+  </div>
+
+  <script>
+    let ADMIN_PWD = sessionStorage.getItem('primacor_admin_pwd') || '';
+
+    async function api(method, body, query = '') {
+      const res = await fetch('/api/admin' + query, {
+        method,
+        headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PWD },
+        body: body ? JSON.stringify(body) : undefined
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Erro na requisição');
+      return data;
+    }
+
+    async function login() {
+      ADMIN_PWD = document.getElementById('pwd').value.trim();
+      try {
+        await api('GET');
+        sessionStorage.setItem('primacor_admin_pwd', ADMIN_PWD);
+        document.getElementById('login-box').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        loadTenants();
+      } catch (e) {
+        document.getElementById('login-err').textContent = e.message;
+      }
+    }
+
+    async function loadTenants() {
+      const { tenants } = await api('GET');
+      const el = document.getElementById('tenants-list');
+      if (!tenants.length) {
+        el.innerHTML = '<div class="card muted">Nenhum cliente cadastrado ainda.</div>';
+        return;
+      }
+      el.innerHTML = tenants.map(t => `
+        <div class="tenant">
+          <div class="tenant-head">
+            <div>
+              <strong>${t.name}</strong> ${t.company ? '• ' + t.company : ''}
+              <span class="badge ${t.active ? 'on' : 'off'}">${t.active ? 'Ativo' : 'Bloqueado'}</span>
+              <div class="muted">Plano: ${t.plan_label} (${(t.tenant_ips||[]).filter(i=>i.active).length}/${t.max_machines} IPs) ${t.whatsapp ? '• WA: ' + t.whatsapp : ''} ${t.expires_at ? '• Expira: ' + t.expires_at.slice(0,10) : ''}</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="ghost" onclick="toggleTenant('${t.id}', ${!t.active})">${t.active ? 'Bloquear' : 'Ativar'}</button>
+              <button class="red" onclick="deleteTenant('${t.id}')">Excluir</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <input id="ip-${t.id}" placeholder="Ex: 187.45.120.10" style="flex:1;min-width:160px;" />
+            <input id="lbl-${t.id}" placeholder="Rótulo (Ex: PC Criação)" style="flex:1;min-width:140px;" />
+            <button class="green" onclick="addIp('${t.id}')">+ Liberar IP</button>
+          </div>
+          ${(t.tenant_ips || []).map(ip => `
+            <div class="ip-row">
+              <div><code>${ip.ip_address}</code> ${ip.label ? '<span class="muted">(' + ip.label + ')</span>' : ''}</div>
+              <button class="red" style="padding:5px 10px;font-size:12px;" onclick="deleteIp('${ip.id}')">Remover</button>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    async function createTenant() {
+      const name = document.getElementById('t-name').value.trim();
+      const company = document.getElementById('t-company').value.trim();
+      const whatsapp = document.getElementById('t-wa').value.trim();
+      const max_machines = Number(document.getElementById('t-machines').value);
+      const expires_at = document.getElementById('t-expires').value || null;
+      if (!name) return alert('Informe o nome do cliente.');
+      try {
+        await api('POST', { action: 'create_tenant', name, company, whatsapp, max_machines, plan_label: max_machines + ' Máquina(s)', expires_at });
+        document.getElementById('t-name').value = '';
+        document.getElementById('t-company').value = '';
+        document.getElementById('t-wa').value = '';
+        loadTenants();
+      } catch (e) { alert(e.message); }
+    }
+
+    async function toggleTenant(id, active) {
+      await api('POST', { action: 'update_tenant', id, active });
+      loadTenants();
+    }
+
+    async function deleteTenant(id) {
+      if (!confirm('Excluir este cliente e todos os seus IPs?')) return;
+      await api('POST', { action: 'delete_tenant', id });
+      loadTenants();
+    }
+
+    async function addIp(tenant_id) {
+      const ip_address = document.getElementById('ip-' + tenant_id).value.trim();
+      const label = document.getElementById('lbl-' + tenant_id).value.trim();
+      if (!ip_address) return alert('Informe o IP.');
+      try {
+        await api('POST', { action: 'add_ip', tenant_id, ip_address, label });
+        loadTenants();
+      } catch (e) { alert(e.message); }
+    }
+
+    async function deleteIp(id) {
+      await api('POST', { action: 'delete_ip', id });
+      loadTenants();
+    }
+
+    if (ADMIN_PWD) {
+      api('GET').then(() => {
+        document.getElementById('login-box').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        loadTenants();
+      }).catch(() => {});
+    }
+  </script>
+</body>
+</html>

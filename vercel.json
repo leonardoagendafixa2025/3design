@@ -2,6 +2,7 @@
   "cleanUrls": true,
   "rewrites": [
     { "source": "/", "destination": "/index.html" },
-    { "source": "/vinco", "destination": "/vinco.html" }
+    { "source": "/vinco", "destination": "/vinco.html" },
+    { "source": "/admin", "destination": "/admin.html" }
   ]
 }

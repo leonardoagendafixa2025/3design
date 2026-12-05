@@ -1142,6 +1142,51 @@ body.cep-mode section.pane3d { flex: 1 1 0% !important; min-height: 0 !important
 body.cep-mode canvas#gl { width: 100% !important; height: 100% !important; display: block !important; }
 </style>
 </head><body>
+<!-- IP_GATE_START -->
+<div id="ip-gate-overlay" style="position:fixed;inset:0;z-index:999999;background:#0a0d14;color:#f1f5f9;display:flex;align-items:center;justify-content:center;font-family:'Barlow',system-ui,sans-serif;padding:24px;">
+  <div style="max-width:460px;width:100%;background:#111827;border:1px solid #1e293b;border-radius:16px;padding:32px;text-align:center;box-shadow:0 25px 50px -12px rgba(0,0,0,0.6);">
+    <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(59,130,246,0.12);color:#60a5fa;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:16px;">PRIMACOR CAD 3D • MULTI-TENANT</div>
+    <h2 id="ip-gate-title" style="margin:0 0 10px;font-size:22px;font-weight:700;">Verificando licença por IP...</h2>
+    <p id="ip-gate-msg" style="margin:0 0 20px;color:#94a3b8;font-size:14px;line-height:1.6;">Aguarde um instante enquanto validamos o acesso desta máquina.</p>
+    <div id="ip-gate-ip" style="display:none;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px 14px;font-family:monospace;font-size:14px;color:#38bdf8;margin-bottom:20px;"></div>
+    <div id="ip-gate-actions" style="display:none;flex-direction:column;gap:10px;">
+      <a id="ip-gate-wa" href="https://wa.me/5531993305095" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#16a34a;color:#fff;text-decoration:none;font-weight:700;padding:13px 20px;border-radius:10px;font-size:15px;">Liberar meu IP via WhatsApp</a>
+      <a href="/" style="color:#94a3b8;text-decoration:none;font-size:13px;padding:8px;">Voltar para a página inicial</a>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var overlay = document.getElementById('ip-gate-overlay');
+  var title = document.getElementById('ip-gate-title');
+  var msg = document.getElementById('ip-gate-msg');
+  var ipBox = document.getElementById('ip-gate-ip');
+  var actions = document.getElementById('ip-gate-actions');
+  var wa = document.getElementById('ip-gate-wa');
+  fetch('/api/verify-ip', { cache: 'no-store' })
+    .then(function(r){ return r.json().then(function(d){ return { ok: r.ok, data: d }; }); })
+    .then(function(res){
+      if (res.ok && res.data && res.data.allowed) {
+        window.__PRIMACOR_TENANT__ = res.data.tenant;
+        overlay.remove();
+      } else {
+        var ip = (res.data && res.data.ip) ? res.data.ip : 'desconhecido';
+        title.textContent = 'Acesso restrito por IP';
+        msg.textContent = (res.data && res.data.message) ? res.data.message : 'Este IP não possui uma assinatura ativa.';
+        ipBox.style.display = 'block';
+        ipBox.textContent = 'Seu IP atual: ' + ip;
+        wa.href = 'https://wa.me/5531993305095?text=' + encodeURIComponent('Olá! Gostaria de liberar o acesso ao PRIMACOR CAD 3D para o meu IP: ' + ip);
+        actions.style.display = 'flex';
+      }
+    })
+    .catch(function(){
+      title.textContent = 'Erro ao validar IP';
+      msg.textContent = 'Não foi possível verificar sua licença no momento. Tente novamente ou fale conosco.';
+      actions.style.display = 'flex';
+    });
+})();
+</script>
+<!-- IP_GATE_END -->
 <div id="app" data-view="split">
   <header class="top">
     <div class="brand-wrap">
