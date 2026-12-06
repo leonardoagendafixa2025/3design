@@ -274,9 +274,9 @@
     .face-left   { transform: rotateY(-90deg) translateZ(60px); border-color: rgba(56,189,248,0.75); }
     .face-bottom { transform: rotateX(-90deg) translateZ(60px); }
     .face-top    {
-      transform-origin: top center;
-      transform: translateY(-60px) rotateX(calc(90deg - var(--lid-angle, 62deg))) translateZ(60px);
-      background: linear-gradient(135deg, rgba(255,107,0,0.42), rgba(255,138,43,0.18));
+      transform-origin: center bottom;
+      transform: translate3d(0, -120px, -60px) rotateX(calc(-90deg + var(--lid-angle, 45deg)));
+      background: linear-gradient(135deg, rgba(255,107,0,0.48), rgba(255,138,43,0.22));
     }
 
     .cad-controls {
@@ -483,19 +483,19 @@
               <span>PREVIEW 3D INTERATIVO • FEFCO / CARTUCHO</span>
             </div>
             <div class="cad-stage" id="cad-stage">
-              <div class="box-3d" id="box-3d" style="--lid-angle: 55deg;">
+              <div class="box-3d" id="box-3d" style="--lid-angle: 45deg;">
                 <div class="face face-front">FRENTE</div>
                 <div class="face face-back">VERSO</div>
                 <div class="face face-right">LATERAL</div>
                 <div class="face face-left">LATERAL</div>
                 <div class="face face-bottom">FUNDO</div>
-                <div class="face face-top">ABA 3D</div>
+                <div class="face face-top">TAMPA</div>
               </div>
             </div>
             <div class="cad-controls">
-              <label for="fold-range">Ângulo da Aba</label>
-              <input id="fold-range" type="range" min="0" max="90" value="55" />
-              <span class="cad-badge" id="fold-val">55°</span>
+              <label for="fold-range">Abertura da Tampa</label>
+              <input id="fold-range" type="range" min="0" max="110" value="45" />
+              <span class="cad-badge" id="fold-val">45°</span>
             </div>
           </div>
         </div>
