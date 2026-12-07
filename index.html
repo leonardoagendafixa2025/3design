@@ -3,620 +3,892 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>3DESIGN — Embalagens • Fechamento 3D • Projetos CAD</title>
-  <meta name="description" content="Crie, dobre e aprove embalagens em 3D em segundos direto no navegador. Modelos paramétricos, importação PDF/DXF/DWG, imposição e exportação 3D interativa." />
-  <link rel="icon" type="image/png" href="/favicon.png" />
+  <title>VEXOR 3D — Engenharia Estrutural, Corte &amp; Vinco e Fechamento 3D de Embalagens</title>
+  <meta name="description" content="Plataforma WebGL de engenharia estrutural de embalagens. Importe facas PDF, AI, DXF, DWG e SVG, acesse 1.756 modelos ECMA, simule fechamento 3D, imponha chapas e exporte HTML 3D autônomo." />
+  <meta name="theme-color" content="#06080D" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="alternate icon" type="image/png" href="/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #04070e;
-      --bg-surface: #0a101d;
-      --bg-core: #0e1628;
-      --shell-bg: rgba(255, 255, 255, 0.03);
-      --shell-border: rgba(255, 255, 255, 0.08);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --orange: #ff6b00;
-      --orange-bright: #ff8a2b;
-      --orange-glow: rgba(255, 107, 0, 0.32);
-      --navy-accent: #38bdf8;
-      --green: #22c55e;
+      --vx-abyss: #06080d;
+      --vx-chamber: #0a0e17;
+      --vx-shell: #0f1522;
+      --vx-core: #131b2b;
+      --vx-elevated: #192338;
+      --vx-line: rgba(148, 163, 184, 0.11);
+      --vx-line-strong: rgba(148, 163, 184, 0.20);
+      --vx-spec: rgba(226, 236, 255, 0.10);
+      --vx-text: #f2f5fa;
+      --vx-steel: #9ba9bf;
+      --vx-muted: #8494ad;
+      --vx-electric: #1e6bff;
+      --vx-electric-deep: #0047d1;
+      --vx-photon: #7cc4ff;
+      --vx-cut: #ff3b4e;
+      --vx-crease: #00e599;
+      --vx-perf: #ffb020;
+      --vx-dim: #38bdf8;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
       --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--vx-abyss); color-scheme: dark; }
     body {
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
+      background-color: var(--vx-abyss);
+      color: var(--vx-text);
       line-height: 1.6;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
     }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; color: inherit; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
 
-    /* Ambient Mesh + Subtle Grain */
-    .ambient-mesh {
+    /* Optical Chamber Atmosphere & Architectural CAD Grid */
+    .vx-atmosphere {
       position: fixed; inset: 0; z-index: -2; pointer-events: none;
       background:
-        radial-gradient(ellipse 65% 50% at 12% 8%, rgba(255, 107, 0, 0.14), transparent 60%),
-        radial-gradient(ellipse 55% 45% at 88% 18%, rgba(56, 189, 248, 0.10), transparent 55%),
-        radial-gradient(ellipse 60% 50% at 50% 95%, rgba(255, 107, 0, 0.07), transparent 60%);
+        radial-gradient(ellipse 60% 48% at 72% 24%, rgba(30, 107, 255, 0.14), transparent 65%),
+        radial-gradient(ellipse 50% 40% at 15% 12%, rgba(56, 189, 248, 0.06), transparent 60%),
+        radial-gradient(ellipse 70% 50% at 50% 96%, rgba(30, 107, 255, 0.07), transparent 65%);
     }
-    .grid-blueprint {
+    .vx-cad-grid {
       position: fixed; inset: 0; z-index: -1; pointer-events: none;
       background-image:
-        linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
-      background-size: 48px 48px;
-      mask-image: radial-gradient(circle at 50% 30%, black 25%, transparent 80%);
+        linear-gradient(rgba(148, 163, 184, 0.032) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.032) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 85% 75% at 55% 35%, #000 20%, transparent 82%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 75% at 55% 35%, #000 20%, transparent 82%);
     }
 
-    a { color: inherit; text-decoration: none; }
-    .container { max-width: 1220px; margin: 0 auto; padding: 0 24px; }
+    .container { max-width: 1320px; margin: 0 auto; padding: 0 28px; position: relative; }
 
-    /* Fluid Island Navbar */
-    .nav-wrap {
-      position: fixed; top: 14px; left: 0; right: 0; z-index: 50;
-      display: flex; justify-content: center; padding: 0 16px;
-      pointer-events: none;
+    /* ==================== FLOATING MACHINED ISLAND NAVBAR ==================== */
+    .nav-shell {
+      position: fixed; top: 16px; left: 0; right: 0; z-index: 60;
+      padding: 0 20px; pointer-events: none;
     }
-    .island-nav {
+    .nav-island {
       pointer-events: auto;
-      display: flex; align-items: center; justify-content: space-between; gap: 28px;
-      background: rgba(10, 16, 29, 0.84);
+      max-width: 1280px; margin: 0 auto;
+      background: rgba(11, 15, 24, 0.80);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 22px 50px -15px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      border-radius: 22px;
-      padding: 10px 18px;
-      max-width: 1140px; width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: 0 24px 54px -18px rgba(0, 0, 0, 0.8), inset 0 1px 0 var(--vx-spec);
+      border-radius: 18px;
+      padding: 10px 14px 10px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
     }
-    .brand {
-      display: flex; align-items: center; gap: 12px;
-      flex-shrink: 0;
+    .brand-link {
+      display: inline-flex; align-items: center; gap: 12px; flex-shrink: 0;
+      padding: 2px 0;
     }
-    .brand img {
-      height: 68px; width: auto; border-radius: 14px;
-      background: #ffffff; padding: 6px 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 107, 0, 0.28);
-      display: block;
-      transition: transform .3s var(--ease-spring);
-    }
-    .brand:hover img { transform: scale(1.03); }
+    .brand-link img { height: 36px; width: auto; display: block; }
     .nav-links {
-      display: flex; align-items: center; gap: 24px;
-      font-size: 14px; font-weight: 600; color: var(--muted);
+      display: flex; align-items: center; gap: 26px;
+      font-size: 13.5px; font-weight: 600; color: var(--vx-steel);
     }
-    .nav-links a { transition: color .25s var(--ease-spring); }
-    .nav-links a:hover { color: var(--text); }
-    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .nav-links a { transition: color .25s var(--ease-out); position: relative; padding: 4px 0; }
+    .nav-links a:hover { color: var(--vx-text); }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .engine-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 11px; border-radius: 8px;
+      background: rgba(30, 107, 255, 0.10);
+      border: 1px solid rgba(30, 107, 255, 0.28);
+      font-size: 11px; font-weight: 600; color: var(--vx-photon);
+      letter-spacing: 0.04em;
+    }
+    .engine-pill::before {
+      content: ""; width: 6px; height: 6px; border-radius: 99px;
+      background: var(--vx-crease); box-shadow: 0 0 8px var(--vx-crease);
+    }
 
-    /* Hamburger Morph */
-    .menu-toggle {
-      display: none; width: 44px; height: 44px; border-radius: 999px;
-      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
-      cursor: pointer; position: relative; align-items: center; justify-content: center;
+    /* Tactile Button-in-Button Architecture */
+    .btn-vx {
+      display: inline-flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 8px 8px 8px 20px; border-radius: 999px;
+      font-weight: 700; font-size: 14px; min-height: 46px;
+      cursor: pointer; border: 1px solid transparent;
+      transition: transform .35s var(--ease-spring), background .3s var(--ease-out), border-color .3s var(--ease-out), box-shadow .35s var(--ease-out);
     }
-    .menu-toggle span {
-      position: absolute; width: 18px; height: 1.5px; background: #fff;
-      transition: transform .4s var(--ease-spring), opacity .25s ease;
+    .btn-vx:active { transform: scale(0.975); }
+    .btn-vx:focus-visible, .model-tab:focus-visible, .hud-btn:focus-visible,
+    .sub-chip:focus-visible, .imp-chip:focus-visible, .faq-trigger:focus-visible,
+    .nav-links a:focus-visible, .fold-slider:focus-visible, #vx-hero-gl:focus-visible {
+      outline: 2px solid var(--vx-photon); outline-offset: 2px;
     }
-    .menu-toggle span:nth-child(1) { transform: translateY(-4px); }
-    .menu-toggle span:nth-child(2) { transform: translateY(4px); }
-    .menu-toggle[aria-expanded="true"] span:nth-child(1) { transform: rotate(45deg); }
-    .menu-toggle[aria-expanded="true"] span:nth-child(2) { transform: rotate(-45deg); }
-
-    /* Fullscreen Mobile Drawer */
-    .mobile-drawer {
-      position: fixed; inset: 0; z-index: 45;
-      background: rgba(4, 7, 14, 0.92);
-      backdrop-filter: blur(28px);
-      display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 24px;
-      opacity: 0; pointer-events: none;
-      transition: opacity .4s var(--ease-spring);
-    }
-    .mobile-drawer.open { opacity: 1; pointer-events: auto; }
-    .mobile-drawer a {
-      font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700;
-      transform: translateY(20px); opacity: 0;
-      transition: transform .5s var(--ease-spring), opacity .5s ease;
-    }
-    .mobile-drawer.open a { transform: translateY(0); opacity: 1; }
-    .mobile-drawer.open a:nth-child(1) { transition-delay: 60ms; }
-    .mobile-drawer.open a:nth-child(2) { transition-delay: 120ms; }
-    .mobile-drawer.open a:nth-child(3) { transition-delay: 180ms; }
-    .mobile-drawer.open a:nth-child(4) { transition-delay: 240ms; }
-
-    /* Magnetic Button-in-Button CTA */
-    .btn-pill {
-      display: inline-flex; align-items: center; gap: 12px;
-      padding: 8px 8px 8px 22px; border-radius: 999px;
-      font-weight: 700; font-size: 14px; cursor: pointer; border: none;
-      min-height: 44px;
-      transition: transform .35s var(--ease-spring), box-shadow .35s var(--ease-spring), background .35s ease;
-    }
-    .btn-pill:active { transform: scale(0.97); }
-    .btn-pill .circle-arrow {
+    .btn-vx .vx-arrow {
       width: 32px; height: 32px; border-radius: 999px;
       display: inline-flex; align-items: center; justify-content: center;
-      transition: transform .4s var(--ease-spring);
+      font-size: 14px; flex-shrink: 0;
+      transition: transform .38s var(--ease-spring), background .3s ease;
     }
-    .btn-pill:hover .circle-arrow { transform: translate(2px, -2px) scale(1.06); }
+    .btn-vx:hover .vx-arrow { transform: translate(2px, -2px) scale(1.05); }
 
-    .btn-orange {
-      background: linear-gradient(135deg, var(--orange), #e8590c);
-      color: #fff;
-      box-shadow: 0 12px 32px -8px var(--orange-glow);
+    .btn-titanium {
+      background: var(--vx-text); color: #06080d;
+      box-shadow: 0 14px 34px -10px rgba(30, 107, 255, 0.40);
     }
-    .btn-orange .circle-arrow { background: rgba(255, 255, 255, 0.2); }
+    .btn-titanium:hover { background: #ffffff; }
+    .btn-titanium .vx-arrow { background: var(--vx-electric); color: #ffffff; }
 
-    .btn-glass {
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+    .btn-electric {
+      background: linear-gradient(135deg, var(--vx-electric), var(--vx-electric-deep));
+      color: #ffffff;
+      border-color: rgba(124, 196, 255, 0.28);
+      box-shadow: 0 16px 36px -12px rgba(30, 107, 255, 0.55);
     }
-    .btn-glass:hover { background: rgba(255, 255, 255, 0.11); }
-    .btn-glass .circle-arrow { background: rgba(255, 255, 255, 0.1); }
+    .btn-electric:hover { border-color: rgba(124, 196, 255, 0.55); }
+    .btn-electric .vx-arrow { background: rgba(255, 255, 255, 0.18); color: #ffffff; }
 
-    .btn-sm { padding: 6px 6px 6px 16px; min-height: 38px; font-size: 13px; }
-    .btn-sm .circle-arrow { width: 28px; height: 28px; }
-
-    /* Double-Bezel Architecture */
-    .bezel-shell {
-      background: var(--shell-bg);
-      border: 1px solid var(--shell-border);
-      border-radius: 28px;
-      padding: 7px;
-      transition: border-color .4s var(--ease-spring), transform .5s var(--ease-spring);
+    .btn-graphite {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--vx-text);
+      border-color: var(--vx-line-strong);
     }
-    .bezel-shell:hover { border-color: rgba(255, 107, 0, 0.35); }
-    .bezel-core {
-      background: var(--bg-core);
-      border-radius: 21px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    .btn-graphite:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(124, 196, 255, 0.4); }
+    .btn-graphite .vx-arrow { background: rgba(255, 255, 255, 0.08); }
+
+    .btn-compact { min-height: 40px; padding: 5px 6px 5px 16px; font-size: 13px; }
+    .btn-compact .vx-arrow { width: 28px; height: 28px; font-size: 13px; }
+
+    /* Mobile Menu Button & Fullscreen Drawer */
+    .nav-burger {
+      display: none; width: 44px; height: 44px; border-radius: 12px;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--vx-line);
+      cursor: pointer; position: relative; align-items: center; justify-content: center;
+    }
+    .nav-burger span {
+      position: absolute; width: 18px; height: 1.6px; background: var(--vx-text);
+      transition: transform .38s var(--ease-spring);
+    }
+    .nav-burger span:first-child { transform: translateY(-4px); }
+    .nav-burger span:last-child { transform: translateY(4px); }
+    .nav-burger[aria-expanded="true"] span:first-child { transform: rotate(45deg); }
+    .nav-burger[aria-expanded="true"] span:last-child { transform: rotate(-45deg); }
+
+    .mobile-overlay {
+      position: fixed; inset: 0; z-index: 55;
+      background: rgba(6, 8, 13, 0.95);
+      backdrop-filter: blur(26px);
+      display: flex; flex-direction: column; justify-content: center; padding: 32px; gap: 20px;
+      opacity: 0; pointer-events: none;
+      transition: opacity .35s var(--ease-out);
+    }
+    .mobile-overlay.open { opacity: 1; pointer-events: auto; }
+    .mobile-overlay a.m-link {
+      font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 600;
+      padding: 10px 0; border-bottom: 1px solid var(--vx-line);
+    }
+
+    /* Double-Bezel Machined Chassis */
+    .chassis-outer {
+      background: rgba(255, 255, 255, 0.022);
+      border: 1px solid var(--vx-line);
+      border-radius: 24px;
+      padding: 6px;
+      transition: border-color .35s var(--ease-out);
+    }
+    .chassis-outer:hover { border-color: rgba(124, 196, 255, 0.26); }
+    .chassis-inner {
+      background: var(--vx-core);
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.045);
+      box-shadow: inset 0 1px 0 var(--vx-spec);
       height: 100%;
     }
 
-    /* Eyebrow Tag */
+    /* Eyebrow Micro-Tag */
     .eyebrow {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 14px; border-radius: 999px;
-      background: rgba(255, 107, 0, 0.12);
-      border: 1px solid rgba(255, 107, 0, 0.28);
-      color: var(--orange-bright);
-      font-size: 11px; font-weight: 700;
-      letter-spacing: 0.14em; text-transform: uppercase;
-      margin-bottom: 20px;
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 6px 13px; border-radius: 8px;
+      background: rgba(30, 107, 255, 0.10);
+      border: 1px solid rgba(30, 107, 255, 0.26);
+      color: var(--vx-photon);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase;
+      margin-bottom: 22px;
     }
-    .eyebrow-dot {
-      width: 6px; height: 6px; border-radius: 999px;
-      background: var(--orange);
-      box-shadow: 0 0 10px var(--orange);
+    .eyebrow i {
+      width: 6px; height: 6px; border-radius: 99px; background: var(--vx-electric);
+      box-shadow: 0 0 10px var(--vx-electric); display: inline-block;
     }
 
-    /* Hero Editorial Split */
+    /* ==================== ACT I: CINEMATIC HERO (5 : 7 SPLIT) ==================== */
     .hero {
       min-height: 100dvh;
+      padding: 124px 0 64px;
       display: flex; align-items: center;
-      padding: 148px 0 72px;
+      border-bottom: 1px solid var(--vx-line);
     }
     .hero-grid {
-      display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 40px; align-items: center;
+      display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 36px; align-items: center;
     }
     .hero h1 {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(38px, 5vw, 62px);
-      line-height: 1.03; font-weight: 700; letter-spacing: -0.025em;
-      margin-bottom: 22px;
+      font-size: clamp(34px, 4.1vw, 56px);
+      line-height: 1.04; font-weight: 600; letter-spacing: -0.035em;
+      margin-bottom: 20px;
     }
-    .hero h1 .highlight {
-      background: linear-gradient(95deg, #ff8a2b, #ffb347 55%, #38bdf8);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    .hero h1 .sub-tone {
+      display: block; color: var(--vx-steel); font-weight: 500; margin-top: 4px;
     }
     .hero-lead {
-      font-size: clamp(16px, 1.7vw, 19px);
-      color: var(--muted); max-width: 560px; margin-bottom: 32px;
+      font-size: clamp(15.5px, 1.3vw, 17.5px);
+      color: var(--vx-steel); max-width: 54ch; margin-bottom: 28px;
     }
-    .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 36px; }
-    .hero-meta {
-      display: flex; flex-wrap: wrap; gap: 24px;
-      padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.08);
+    .hero-lead code {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.88em;
+      color: var(--vx-text); background: rgba(255,255,255,0.06);
+      padding: 2px 6px; border-radius: 5px;
     }
-    .hero-meta div strong {
-      display: block; font-family: 'Space Grotesk', sans-serif;
-      font-size: 22px; color: #fff;
+    .hero-cta-block { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 28px; }
+    .hero-cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .trial-micro {
+      font-size: 12px; color: var(--vx-muted);
+      display: flex; align-items: center; gap: 8px;
     }
-    .hero-meta div span { font-size: 13px; color: var(--muted); }
+    .trial-micro strong { color: var(--vx-photon); font-weight: 600; }
 
-    /* Interactive 3D Packaging CAD Preview Widget */
-    .cad-preview-core { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
-    .cad-topbar {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 12px; color: var(--muted);
+    .mobile-ip-note {
+      display: none;
+      margin-bottom: 22px; padding: 12px 14px; border-radius: 12px;
+      background: rgba(30, 107, 255, 0.08); border: 1px solid rgba(30, 107, 255, 0.22);
+      font-size: 12.5px; color: var(--vx-steel);
     }
-    .cad-dots { display: flex; gap: 6px; }
-    .cad-dots i { width: 8px; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.18); display: block; }
-    .cad-stage {
-      position: relative; height: 290px; border-radius: 16px;
-      background: radial-gradient(circle at 50% 45%, rgba(56,189,248,0.10), rgba(4,7,14,0.95));
-      border: 1px solid rgba(255,255,255,0.07);
-      display: flex; align-items: center; justify-content: center;
-      perspective: 900px; overflow: hidden;
+
+    .telemetry-strip {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 20px;
+      padding-top: 22px; border-top: 1px solid var(--vx-line);
     }
-    .cad-stage::before {
-      content: ""; position: absolute; inset: 0;
+    .tel-item span {
+      display: block; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--vx-muted); margin-bottom: 2px;
+    }
+    .tel-item strong { font-size: 13px; color: var(--vx-text); font-weight: 600; }
+
+    /* WebGL 3D Metrology Chamber */
+    .stage-chassis { background: linear-gradient(180deg, #0d1320, #090d16); overflow: hidden; }
+    .stage-top-tabs {
+      display: flex; align-items: center; gap: 6px; padding: 10px 12px;
+      border-bottom: 1px solid var(--vx-line);
+      overflow-x: auto; scrollbar-width: none;
+      background: rgba(6, 8, 13, 0.55);
+    }
+    .stage-top-tabs::-webkit-scrollbar { display: none; }
+    .model-tab {
+      background: transparent; border: 1px solid transparent;
+      color: var(--vx-steel); padding: 7px 12px; border-radius: 9px;
+      font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer;
+      min-height: 36px; transition: all .22s var(--ease-out);
+    }
+    .model-tab:hover { color: var(--vx-text); background: rgba(255,255,255,0.04); }
+    .model-tab.active {
+      background: rgba(30, 107, 255, 0.16);
+      border-color: rgba(30, 107, 255, 0.45);
+      color: #ffffff;
+    }
+    .model-tab small { color: var(--vx-photon); margin-right: 5px; font-weight: 700; }
+
+    .webgl-viewport {
+      position: relative; height: 430px; width: 100%;
+      background:
+        radial-gradient(circle at 52% 46%, rgba(30, 107, 255, 0.16), rgba(6, 8, 13, 0.96) 70%);
+      overflow: hidden;
+    }
+    .webgl-viewport::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
       background-image:
-        linear-gradient(rgba(56,189,248,0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56,189,248,0.06) 1px, transparent 1px);
-      background-size: 24px 24px;
+        linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
     }
-    .box-3d {
-      position: relative; width: 110px; height: 155px;
-      transform-style: preserve-3d;
-      transform: rotateX(-22deg) rotateY(32deg);
-      transition: transform .45s var(--ease-spring);
-      cursor: grab;
+    .webgl-viewport::after {
+      content: ""; position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%);
+      width: 56%; height: 42px; border-radius: 50%; pointer-events: none; z-index: 0;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.68) 0%, rgba(30, 107, 255, 0.10) 48%, transparent 76%);
+      filter: blur(6px);
     }
-    .face {
-      position: absolute;
-      border: 1.5px solid rgba(255, 107, 0, 0.85);
-      background: linear-gradient(155deg, rgba(14, 22, 40, 0.94), rgba(255, 107, 0, 0.14));
-      display: flex; align-items: center; justify-content: center;
-      font-family: 'Space Grotesk', sans-serif; font-size: 10px; font-weight: 700;
-      letter-spacing: 0.08em; color: rgba(255,255,255,0.88);
-      backface-visibility: visible;
-      transition: transform .35s var(--ease-spring);
+    .viewport-reticles {
+      position: absolute; inset: 10px; pointer-events: none; z-index: 2;
+      border: 1px solid rgba(124, 196, 255, 0.06); border-radius: 10px;
     }
-    .face-front  { width: 110px; height: 155px; transform: translateZ(42.5px); }
-    .face-back   { width: 110px; height: 155px; transform: rotateY(180deg) translateZ(42.5px); }
-    .face-right  { width: 85px; height: 155px; left: 12.5px; transform: rotateY(90deg) translateZ(55px); border-color: rgba(56,189,248,0.75); }
-    .face-left   { width: 85px; height: 155px; left: 12.5px; transform: rotateY(-90deg) translateZ(55px); border-color: rgba(56,189,248,0.75); }
-    .face-bottom {
-      width: 110px; height: 85px; top: 35px;
-      transform: rotateX(-90deg) translateZ(77.5px);
-      background: linear-gradient(135deg, rgba(14,22,40,0.96), rgba(34,197,94,0.18));
-      border-color: rgba(34,197,94,0.75);
-    }
-    /* Abas de poeira (laterais superiores) */
-    .dust-left {
-      width: 85px; height: 42px; left: 12.5px; top: -42px;
-      transform-origin: center bottom;
-      transform: rotateY(-90deg) translateZ(55px) rotateX(var(--dust-angle, 65deg));
-      border-color: rgba(56,189,248,0.85);
-      background: rgba(56,189,248,0.14);
-    }
-    .dust-right {
-      width: 85px; height: 42px; left: 12.5px; top: -42px;
-      transform-origin: center bottom;
-      transform: rotateY(90deg) translateZ(55px) rotateX(var(--dust-angle, 65deg));
-      border-color: rgba(56,189,248,0.85);
-      background: rgba(56,189,248,0.14);
-    }
-    /* Tampa superior + Lingueta (tuck flap) */
-    .face-top {
-      width: 110px; height: 85px; top: -85px;
-      transform-origin: center bottom;
-      transform: translateZ(-42.5px) rotateX(calc(-90deg + var(--lid-angle, 40deg)));
-      background: linear-gradient(135deg, rgba(255,107,0,0.45), rgba(255,138,43,0.18));
-      transform-style: preserve-3d;
-    }
-    .tuck-flap {
-      position: absolute; left: 0; right: 0; top: -22px; height: 22px;
-      border: 1.5px solid rgba(255, 107, 0, 0.9);
-      border-bottom: 1.5px dashed rgba(34, 197, 94, 0.9);
-      border-radius: 8px 8px 0 0;
-      background: rgba(255, 107, 0, 0.35);
-      transform-origin: center bottom;
-      transform: rotateX(var(--tuck-angle, -55deg));
-      transition: transform .35s var(--ease-spring);
+    #vx-hero-gl {
+      position: relative; z-index: 1;
+      width: 100%; height: 100%; display: block; cursor: grab;
     }
 
-    .cad-controls {
-      display: flex; align-items: center; justify-content: space-between; gap: 14px;
-      background: rgba(4, 7, 14, 0.6); padding: 12px 14px; border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.06);
+    /* HUD Overlays inside WebGL Stage */
+    .hud-specs {
+      position: absolute; top: 14px; left: 14px; z-index: 3; pointer-events: none;
+      display: flex; flex-direction: column; gap: 4px;
+      background: rgba(6, 8, 13, 0.74); backdrop-filter: blur(10px);
+      border: 1px solid var(--vx-line); border-radius: 10px; padding: 9px 12px;
+      font-size: 11px; color: var(--vx-steel);
     }
-    .cad-controls label { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
-    .cad-controls input[type="range"] { flex: 1; accent-color: var(--orange); cursor: pointer; }
-    .cad-badge { font-size: 11px; font-weight: 700; color: var(--navy-accent); font-family: monospace; }
+    .hud-specs strong { color: var(--vx-text); font-size: 12px; }
+    .hud-legend { display: flex; gap: 10px; margin-top: 3px; font-size: 10px; }
+    .hud-legend b { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+    .dot-cut { width: 8px; height: 2px; background: var(--vx-cut); display: inline-block; }
+    .dot-crease { width: 8px; height: 2px; background: var(--vx-crease); display: inline-block; }
 
-    /* Sections */
-    section.pad { padding: 104px 0; }
-    .sec-head { max-width: 720px; margin-bottom: 52px; }
-    .sec-head h2 {
+    .hud-tools {
+      position: absolute; top: 14px; right: 14px; z-index: 3;
+      display: flex; gap: 6px;
+    }
+    .hud-btn {
+      background: rgba(10, 14, 23, 0.80); backdrop-filter: blur(10px);
+      border: 1px solid var(--vx-line-strong); color: var(--vx-steel);
+      border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 600;
+      cursor: pointer; min-height: 34px; min-width: 34px;
+      transition: all .2s ease;
+    }
+    .hud-btn:hover { color: var(--vx-text); border-color: var(--vx-photon); }
+    .hud-btn.active { background: rgba(30, 107, 255, 0.22); color: #fff; border-color: var(--vx-electric); }
+
+    /* Live 2D Die-Line Blueprint Overlay */
+    .hud-dieline {
+      position: absolute; bottom: 14px; left: 14px; z-index: 3;
+      width: 148px; height: 116px;
+      background: rgba(6, 8, 13, 0.84); backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: 11px; padding: 7px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      pointer-events: none;
+    }
+    .hud-dieline-head {
+      display: flex; justify-content: space-between; font-size: 9.5px;
+      color: var(--vx-photon); letter-spacing: 0.06em;
+    }
+    #vx-dieline-svg { width: 100%; height: 84px; display: block; }
+
+    .hud-hint {
+      position: absolute; bottom: 14px; right: 14px; z-index: 3; pointer-events: none;
+      font-size: 11px; color: var(--vx-muted);
+      background: rgba(6, 8, 13, 0.68); padding: 5px 10px; border-radius: 8px;
+      border: 1px solid var(--vx-line);
+    }
+
+    /* Stage Bottom Haptic Console */
+    .stage-console {
+      padding: 14px 16px;
+      border-top: 1px solid var(--vx-line);
+      background: rgba(8, 12, 20, 0.9);
+      display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: center;
+    }
+    .fold-control { display: flex; align-items: center; gap: 12px; }
+    .fold-control label { font-size: 11.5px; font-weight: 700; color: var(--vx-steel); white-space: nowrap; text-transform: uppercase; letter-spacing: 0.06em; }
+    .fold-slider {
+      flex: 1; -webkit-appearance: none; appearance: none;
+      height: 6px; border-radius: 99px; outline: none; cursor: pointer;
+      background: linear-gradient(90deg, var(--vx-electric) var(--fold-pct, 88%), #1e293b var(--fold-pct, 88%));
+    }
+    .fold-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 18px; height: 18px; border-radius: 99px;
+      background: var(--vx-photon); border: 3px solid var(--vx-electric);
+      box-shadow: 0 0 14px rgba(30, 107, 255, 0.8); cursor: grab;
+    }
+    .fold-slider::-moz-range-thumb {
+      width: 16px; height: 16px; border-radius: 99px;
+      background: var(--vx-photon); border: 3px solid var(--vx-electric);
+      box-shadow: 0 0 14px rgba(30, 107, 255, 0.8); cursor: grab;
+    }
+    .fold-readout { font-size: 12.5px; font-weight: 700; color: var(--vx-photon); min-width: 44px; text-align: right; }
+
+    .substrate-bar { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+    .sub-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--vx-line);
+      color: var(--vx-steel); cursor: pointer; min-height: 34px;
+      transition: all .2s ease;
+    }
+    .sub-chip:hover { color: var(--vx-text); }
+    .sub-chip.active { border-color: var(--vx-electric); background: rgba(30,107,255,0.14); color: #fff; }
+    .swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; border: 1px solid rgba(255,255,255,0.25); }
+
+    /* ==================== SECTION RHYTHM ==================== */
+    .sec-pad { padding: clamp(72px, 9vw, 128px) 0; border-bottom: 1px solid var(--vx-line); }
+    .sec-title {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(28px, 4vw, 44px); line-height: 1.1; font-weight: 700;
-      margin-bottom: 14px;
+      font-size: clamp(28px, 3.5vw, 46px);
+      line-height: 1.07; font-weight: 600; letter-spacing: -0.03em;
+      margin-bottom: 16px;
     }
-    .sec-head p { color: var(--muted); font-size: 17px; }
+    .sec-lead { color: var(--vx-steel); font-size: 17px; max-width: 60ch; }
 
-    /* Asymmetrical Bento Grid */
-    .bento {
-      display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px;
+    /* ==================== ACT II: STICKY ENGINEERING PIPELINE (4 : 8) ==================== */
+    .pipeline-grid {
+      display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 56px; align-items: start;
     }
-    .span-7 { grid-column: span 7; }
-    .span-5 { grid-column: span 5; }
-    .span-4 { grid-column: span 4; }
-    .span-8 { grid-column: span 8; }
-    .bento-core { padding: 32px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
-    .icon-ring {
-      width: 46px; height: 46px; border-radius: 12px;
-      background: rgba(255, 107, 0, 0.12);
-      border: 1px solid rgba(255, 107, 0, 0.25);
-      color: var(--orange-bright);
+    .pipeline-sticky { position: sticky; top: 112px; }
+    .stage-nav { margin-top: 32px; display: flex; flex-direction: column; border-top: 1px solid var(--vx-line); }
+    .stage-nav-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 4px; border-bottom: 1px solid var(--vx-line);
+      font-size: 13px; font-weight: 600; color: var(--vx-muted);
+      transition: color .25s ease, padding-left .25s var(--ease-out);
+    }
+    .stage-nav-item.active, .stage-nav-item:hover { color: var(--vx-text); padding-left: 10px; }
+    .stage-nav-item.active .st-num { color: var(--vx-photon); }
+
+    .pipeline-plates { display: flex; flex-direction: column; gap: 28px; }
+    .eng-plate {
+      padding: 34px;
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; align-items: center;
+    }
+    .eng-num { font-size: 11.5px; color: var(--vx-photon); letter-spacing: 0.1em; margin-bottom: 10px; display: block; }
+    .eng-plate h3 {
+      font-family: 'Space Grotesk', sans-serif; font-size: 24px; line-height: 1.18;
+      font-weight: 600; margin-bottom: 12px; letter-spacing: -0.02em;
+    }
+    .eng-plate p { color: var(--vx-steel); font-size: 15px; margin-bottom: 18px; }
+    .spec-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+    .spec-pill {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500;
+      padding: 5px 10px; border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--vx-line);
+      color: #cbd5e1;
+    }
+    .diagram-box {
+      background: #080c14; border: 1px solid var(--vx-line);
+      border-radius: 14px; padding: 18px; min-height: 210px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .diagram-box svg { width: 100%; height: auto; display: block; }
+    .diagram-cap {
+      display: flex; justify-content: space-between; font-size: 10.5px;
+      color: var(--vx-muted); margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+    /* ==================== ACT III: INTERACTIVE SHEET IMPOSITION LAB ==================== */
+    .imp-layout {
+      margin-top: 44px;
+      display: grid; grid-template-columns: minmax(0, 7.5fr) minmax(0, 4.5fr); gap: 24px; align-items: stretch;
+    }
+    .imp-canvas-wrap {
+      padding: 24px; background: #080c14; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+    }
+    .imp-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .imp-btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .imp-chip {
+      background: rgba(255,255,255,0.03); border: 1px solid var(--vx-line);
+      color: var(--vx-steel); padding: 7px 12px; border-radius: 8px;
+      font-size: 12px; font-weight: 600; cursor: pointer; min-height: 36px;
+      transition: all .2s ease;
+    }
+    .imp-chip:hover { color: var(--vx-text); }
+    .imp-chip.active { background: rgba(30,107,255,0.18); border-color: var(--vx-electric); color: #fff; }
+
+    #vx-imp-svg {
+      width: 100%; height: 310px; display: block;
+      background: #05070c; border: 1px solid var(--vx-line); border-radius: 12px;
+    }
+
+    .imp-telemetry { padding: 28px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
+    .imp-kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .imp-kpi {
+      background: rgba(6, 8, 13, 0.65); border: 1px solid var(--vx-line);
+      border-radius: 12px; padding: 14px;
+    }
+    .imp-kpi span { display: block; font-size: 10.5px; color: var(--vx-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+    .imp-kpi strong { font-size: 22px; color: var(--vx-text); font-weight: 700; }
+    .imp-kpi strong.accent { color: var(--vx-crease); }
+
+    /* ==================== ACT IV: VERIFIABLE SPEC MATRIX (3 : 9) ==================== */
+    .spec-section { background: var(--vx-chamber); }
+    .spec-matrix-wrap {
+      display: grid; grid-template-columns: minmax(0, 3.5fr) minmax(0, 8.5fr); gap: 44px;
+    }
+    .spec-table {
+      border-top: 1px solid var(--vx-line-strong);
+      display: grid; grid-template-columns: repeat(2, 1fr);
+    }
+    .spec-cell {
+      padding: 24px 22px;
+      border-bottom: 1px solid var(--vx-line);
+      border-right: 1px solid var(--vx-line);
+    }
+    .spec-cell:nth-child(2n) { border-right: none; }
+    .spec-cell .sc-tag { font-size: 11px; color: var(--vx-photon); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; display: block; }
+    .spec-cell h4 { font-family: 'Space Grotesk', sans-serif; font-size: 18px; margin-bottom: 8px; }
+    .spec-cell p { font-size: 14px; color: var(--vx-steel); line-height: 1.55; }
+
+    /* ==================== ACT V: WORKSTATION NODE LICENSING ==================== */
+    .homolog-console {
+      margin: 40px 0 24px;
+      padding: 30px 32px;
+      display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px; align-items: center;
+      background:
+        radial-gradient(circle at 85% 50%, rgba(30, 107, 255, 0.16), transparent 65%),
+        var(--vx-core);
+    }
+    .homolog-terminal {
+      background: #070a12; border: 1px solid rgba(30, 107, 255, 0.30);
+      border-radius: 14px; padding: 18px 20px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .term-row { display: flex; justify-content: space-between; font-size: 12px; border-bottom: 1px dashed rgba(148,163,184,0.14); padding-bottom: 8px; }
+    .term-row span { color: var(--vx-muted); }
+    .term-row b { color: var(--vx-crease); }
+
+    .licensing-split {
+      display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 20px; align-items: stretch;
+    }
+    .ledger-core { padding: 26px 28px; display: flex; flex-direction: column; justify-content: space-between; }
+    .ledger-included {
+      padding-bottom: 18px; margin-bottom: 10px; border-bottom: 1px solid var(--vx-line);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .node-row {
+      display: grid; grid-template-columns: 1.35fr 0.75fr auto; gap: 18px; align-items: center;
+      padding: 20px 18px; border-radius: 14px;
+      border: 1px solid var(--vx-line);
+      background: rgba(6, 8, 13, 0.45);
+      margin-top: 12px;
+      transition: border-color .25s ease, background .25s ease;
+    }
+    .node-row:hover { border-color: rgba(124, 196, 255, 0.35); background: rgba(15, 23, 42, 0.55); }
+    .node-row.featured {
+      border-color: rgba(30, 107, 255, 0.58);
+      background: linear-gradient(90deg, rgba(30, 107, 255, 0.12), rgba(6, 8, 13, 0.55) 60%);
+      box-shadow: inset 3px 0 0 var(--vx-electric);
+    }
+    .node-id { font-size: 11px; color: var(--vx-photon); letter-spacing: 0.08em; text-transform: uppercase; }
+    .node-title { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600; margin: 2px 0 4px; }
+    .node-desc { font-size: 13.5px; color: var(--vx-steel); }
+    .node-price { font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700; text-align: right; white-space: nowrap; }
+    .node-price small { font-size: 13px; color: var(--vx-muted); font-weight: 500; }
+
+    .enterprise-core {
+      padding: 30px 26px;
+      background: linear-gradient(180deg, rgba(30,107,255,0.09), var(--vx-core) 55%);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 22px;
+    }
+    .ent-list { list-style: none; display: flex; flex-direction: column; gap: 11px; font-size: 14px; color: #cbd5e1; }
+    .ent-list li { display: flex; align-items: flex-start; gap: 9px; }
+    .ent-list li::before { content: "▪"; color: var(--vx-photon); }
+
+    .governance-bar {
+      margin-top: 18px; padding: 14px 20px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.025); border: 1px solid var(--vx-line);
+      font-size: 13.5px; color: var(--vx-steel);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+
+    /* ==================== ACT VI: OPERATIONAL PROTOCOL FAQ (5 : 7) ==================== */
+    .faq-split {
+      display: grid; grid-template-columns: minmax(0, 4.5fr) minmax(0, 7.5fr); gap: 48px; align-items: start;
+    }
+    .faq-stack { border-top: 1px solid var(--vx-line-strong); }
+    .faq-entry { border-bottom: 1px solid var(--vx-line); }
+    .faq-trigger {
+      width: 100%; background: none; border: none; text-align: left;
+      padding: 22px 4px; cursor: pointer;
+      display: grid; grid-template-columns: 48px 1fr 28px; align-items: center; gap: 12px;
+      min-height: 56px;
+    }
+    .faq-trigger .q-idx { font-size: 12px; color: var(--vx-photon); }
+    .faq-trigger .q-txt { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; line-height: 1.3; }
+    .faq-trigger .q-plus {
+      width: 28px; height: 28px; border-radius: 99px; border: 1px solid var(--vx-line-strong);
       display: inline-flex; align-items: center; justify-content: center;
+      color: var(--vx-photon); transition: transform .32s var(--ease-spring), background .25s ease;
     }
-    .bento-core h3 { font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700; margin-bottom: 6px; }
-    .bento-core p { color: var(--muted); font-size: 15px; }
-    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    .mini-tag {
-      font-size: 11px; font-weight: 700; color: #cbd5e1;
-      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
-      padding: 4px 10px; border-radius: 999px;
+    .faq-entry.open .q-plus { transform: rotate(45deg); background: rgba(30,107,255,0.18); }
+    .faq-body {
+      display: none; padding: 0 32px 22px 60px;
+      color: var(--vx-steel); font-size: 15px; line-height: 1.65;
+    }
+    .faq-entry.open .faq-body { display: block; }
+
+    /* ==================== ACT VII: MONOLITHIC CLOSING & COLOPHON ==================== */
+    .closing-monolith {
+      padding: 52px 44px;
+      display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: center;
+      background:
+        radial-gradient(ellipse 60% 90% at 90% 50%, rgba(30, 107, 255, 0.22), transparent 70%),
+        var(--vx-core);
     }
 
-    /* Pricing */
-    .notice-pill {
-      display: inline-flex; align-items: center; gap: 10px;
-      background: rgba(255, 107, 0, 0.10);
-      border: 1px solid rgba(255, 107, 0, 0.30);
-      color: #fdba74; padding: 12px 20px; border-radius: 14px;
-      font-size: 14px; font-weight: 600; margin-bottom: 36px;
+    footer.colophon {
+      padding: 44px 0 56px;
+      background: #04060a;
+      color: var(--vx-muted); font-size: 13.5px;
     }
-    .pricing-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-    .price-core {
-      padding: 28px 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 22px;
-      position: relative;
+    .colophon-grid {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px;
     }
-    .bezel-shell.popular {
-      border-color: rgba(255, 107, 0, 0.6);
-      box-shadow: 0 25px 60px -20px var(--orange-glow);
-    }
-    .popular-badge {
-      position: absolute; top: 16px; right: 16px;
-      background: var(--orange); color: #fff; font-size: 10px; font-weight: 800;
-      padding: 4px 10px; border-radius: 999px; letter-spacing: 0.08em; text-transform: uppercase;
-    }
-    .p-label { font-size: 12px; font-weight: 700; color: var(--navy-accent); text-transform: uppercase; letter-spacing: 0.08em; }
-    .p-title { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; margin: 4px 0 14px; }
-    .p-value { font-family: 'Space Grotesk', sans-serif; font-size: 36px; font-weight: 700; line-height: 1; }
-    .p-value small { font-size: 14px; color: var(--muted); font-weight: 500; }
-    .p-desc { font-size: 14px; color: var(--muted); margin-top: 10px; }
-    .p-list { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: #cbd5e1; }
-    .p-list li { display: flex; align-items: center; gap: 8px; }
-    .p-list li::before { content: "✓"; color: var(--green); font-weight: 800; }
+    .colophon-links { display: flex; flex-wrap: wrap; gap: 24px; font-weight: 600; color: var(--vx-steel); }
+    .colophon-links a:hover { color: var(--vx-text); }
 
-    /* FAQ */
-    .faq-list { display: grid; gap: 12px; max-width: 820px; }
-    .faq-item {
-      background: var(--bg-core); border: 1px solid var(--shell-border);
-      border-radius: 16px; overflow: hidden;
+    /* Mobile Floating Thumb Dock */
+    .mobile-dock {
+      display: none; position: fixed; left: 14px; right: 14px;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 50;
+      background: rgba(10, 14, 23, 0.90); backdrop-filter: blur(18px);
+      border: 1px solid rgba(124, 196, 255, 0.24); border-radius: 999px;
+      padding: 6px; gap: 8px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.75);
+      transform: translateY(130%); opacity: 0;
+      transition: transform .4s var(--ease-spring), opacity .3s ease;
     }
-    .faq-q {
-      width: 100%; text-align: left; background: none; border: none; color: var(--text);
-      padding: 20px 24px; font: inherit; font-weight: 700; font-size: 16px;
-      display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+    .mobile-dock.shown { transform: translateY(0); opacity: 1; }
+    .mobile-dock a {
+      flex: 1; min-height: 44px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700;
     }
-    .faq-a { padding: 0 24px 20px; color: var(--muted); font-size: 15px; display: none; }
-    .faq-item.open .faq-a { display: block; }
-    .faq-item.open .faq-icon { transform: rotate(45deg); }
-    .faq-icon { transition: transform .3s var(--ease-spring); font-size: 20px; color: var(--orange-bright); }
+    .dock-wa { background: rgba(255,255,255,0.06); color: var(--vx-text); border: 1px solid var(--vx-line); }
+    .dock-studio { background: var(--vx-electric); color: #fff; }
 
-    /* Final CTA */
-    .cta-core {
-      padding: 56px 32px; text-align: center;
-      background: radial-gradient(circle at 50% 0%, rgba(255,107,0,0.16), var(--bg-core) 65%);
-    }
-    .cta-core h2 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(28px, 4vw, 42px); margin-bottom: 14px; }
-    .cta-core p { color: var(--muted); max-width: 600px; margin: 0 auto 30px; }
-
-    footer {
-      border-top: 1px solid rgba(255,255,255,0.08);
-      padding: 36px 0; color: var(--muted); font-size: 14px;
-    }
-    .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
-
-    /* Scroll Reveal */
+    /* Scroll Reveal Choreography */
     .reveal {
-      opacity: 0; transform: translateY(26px);
-      transition: opacity .8s var(--ease-spring), transform .8s var(--ease-spring);
+      opacity: 0; transform: translateY(22px);
+      transition: opacity .75s var(--ease-out), transform .75s var(--ease-out);
     }
-    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal.in { opacity: 1; transform: translateY(0); }
 
     @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
       .reveal { opacity: 1; transform: none; transition: none; }
-      * { animation: none !important; transition-duration: 0.01ms !important; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
 
-    @media (max-width: 980px) {
-      .hero-grid { grid-template-columns: 1fr; }
-      .span-7, .span-5, .span-4, .span-8 { grid-column: span 12; }
-      .pricing-grid { grid-template-columns: repeat(2, 1fr); }
-      .nav-links, .nav-desktop-cta { display: none; }
-      .menu-toggle { display: inline-flex; }
+    @keyframes vxPulseFlow {
+      to { stroke-dashoffset: -24; }
     }
-    @media (max-width: 640px) {
-      .pricing-grid { grid-template-columns: 1fr; }
-      section.pad { padding: 72px 0; }
-      .hero { padding: 126px 0 48px; }
-      .brand img { height: 54px; padding: 5px 10px; }
+    .svg-flow { stroke-dasharray: 5 3; animation: vxPulseFlow 1.6s linear infinite; }
+
+    /* ==================== RESPONSIVE ARCHITECTURE ==================== */
+    @media (max-width: 1260px) {
+      .engine-pill { display: none; }
+      .nav-links { gap: 18px; font-size: 13px; }
+      .stage-console { grid-template-columns: 1fr; gap: 12px; }
+      .substrate-bar { justify-content: flex-start; }
+    }
+
+    @media (max-width: 1080px) {
+      .hero-grid, .pipeline-grid, .imp-layout, .spec-matrix-wrap,
+      .homolog-console, .licensing-split, .faq-split, .closing-monolith {
+        grid-template-columns: 1fr;
+      }
+      .pipeline-sticky { position: static; }
+      .stage-nav { display: none; }
+      .nav-links, .nav-hide-tablet { display: none; }
+      .nav-burger { display: inline-flex; }
+    }
+
+    @media (max-width: 767px) {
+      .container { padding: 0 18px; }
+      .hero { padding: 104px 0 48px; }
+      .brand-link img { height: 30px; }
+      .webgl-viewport { height: 360px; }
+      .hud-dieline { width: 122px; height: 94px; bottom: 10px; left: 10px; }
+      #vx-dieline-svg { height: 64px; }
+      .hud-hint { display: none; }
+      .eng-plate { grid-template-columns: 1fr; padding: 24px 20px; }
+      .spec-table { grid-template-columns: 1fr; }
+      .spec-cell { border-right: none; padding: 20px 6px; }
+      .node-row { grid-template-columns: 1fr; gap: 12px; }
+      .node-price { text-align: left; }
+      .faq-body { padding: 0 8px 20px 0; }
+      .closing-monolith { padding: 32px 22px; }
+      .mobile-ip-note { display: block; }
+      .mobile-dock { display: flex; }
+      footer.colophon { padding-bottom: 96px; }
+    }
+
+    @media (max-width: 520px) {
+      .hud-specs { max-width: calc(100% - 92px); padding: 7px 10px; top: 10px; left: 10px; }
+      .hud-specs strong { font-size: 11px; }
+      .hud-specs span { font-size: 9.5px; }
+      .hud-tools { top: 10px; right: 10px; flex-direction: column; align-items: flex-end; gap: 5px; }
+      .hud-btn { padding: 5px 8px; font-size: 10px; min-height: 30px; }
     }
   </style>
 </head>
 <body>
-  <div class="ambient-mesh" aria-hidden="true"></div>
-  <div class="grid-blueprint" aria-hidden="true"></div>
+  <div class="vx-atmosphere" aria-hidden="true"></div>
+  <div class="vx-cad-grid" aria-hidden="true"></div>
 
-  <!-- Floating Island Navigation -->
-  <div class="nav-wrap">
-    <nav class="island-nav" aria-label="Navegação principal">
-      <a href="/" class="brand" aria-label="3DESIGN">
-        <img src="/logo-3design.png" alt="3DESIGN — Embalagens, Fechamento 3D e Projetos" />
+  <!-- ==================== 00. FLOATING MACHINED ISLAND NAVBAR ==================== -->
+  <header class="nav-shell">
+    <nav class="nav-island" aria-label="Navegação principal VEXOR 3D">
+      <a href="/" class="brand-link" aria-label="VEXOR 3D — Página inicial">
+        <img src="/logo-vexor.svg" alt="VEXOR 3D" width="193" height="36" />
       </a>
       <div class="nav-links">
-        <a href="#recursos">Recursos</a>
-        <a href="#planos">Planos por IP</a>
-        <a href="#faq">Dúvidas</a>
+        <a href="#estudio-3d">Estúdio WebGL</a>
+        <a href="#engenharia">Engenharia</a>
+        <a href="#imposicao">Imposição</a>
+        <a href="#especificacoes">Especificações</a>
+        <a href="#licenciamento">Licenciamento IP</a>
       </div>
-      <div class="nav-actions">
-        <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Quero%20conhecer%20os%20planos%20do%203DESIGN." target="_blank" rel="noopener" class="btn-pill btn-glass btn-sm nav-desktop-cta">
-          <span>WhatsApp</span>
-          <span class="circle-arrow" aria-hidden="true">↗</span>
+      <div class="nav-right">
+        <span class="engine-pill mono">WEBGL • 1.756 ECMA</span>
+        <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Gostaria%20de%20provisionar%20o%20licenciamento%20da%20VEXOR%203D." target="_blank" rel="noopener" class="btn-vx btn-graphite btn-compact nav-hide-tablet">
+          <span>Licenciamento</span>
+          <span class="vx-arrow" aria-hidden="true">↗</span>
         </a>
-        <a href="/vinco" class="btn-pill btn-orange btn-sm nav-desktop-cta">
-          <span>Testar Grátis 3 Dias</span>
-          <span class="circle-arrow" aria-hidden="true">↗</span>
+        <a href="/vinco" class="btn-vx btn-titanium btn-compact nav-hide-tablet">
+          <span>Abrir Estúdio 3D</span>
+          <span class="vx-arrow" aria-hidden="true">↗</span>
         </a>
-        <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menu" aria-expanded="false">
+        <button class="nav-burger" id="nav-burger" aria-label="Abrir menu de navegação" aria-expanded="false">
           <span></span><span></span>
         </button>
       </div>
     </nav>
-  </div>
+  </header>
 
-  <!-- Mobile Fullscreen Drawer -->
-  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
-    <a href="#recursos" onclick="closeMenu()">Recursos</a>
-    <a href="#planos" onclick="closeMenu()">Planos por IP</a>
-    <a href="#faq" onclick="closeMenu()">Dúvidas</a>
-    <a href="/vinco" style="color:var(--orange-bright);">Testar Grátis 3 Dias ↗</a>
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-overlay" id="mobile-overlay" aria-hidden="true">
+    <a href="#estudio-3d" class="m-link" onclick="closeNav()">01 · Estúdio WebGL</a>
+    <a href="#engenharia" class="m-link" onclick="closeNav()">02 · Engenharia Estrutural</a>
+    <a href="#imposicao" class="m-link" onclick="closeNav()">03 · Imposição de Chapa</a>
+    <a href="#especificacoes" class="m-link" onclick="closeNav()">04 · Especificações</a>
+    <a href="#licenciamento" class="m-link" onclick="closeNav()">05 · Licenciamento por IP</a>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-top:12px;">
+      <a href="/vinco" class="btn-vx btn-electric">
+        <span>Abrir Estúdio (72h Grátis por IP)</span>
+        <span class="vx-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Gostaria%20de%20falar%20sobre%20a%20VEXOR%203D." target="_blank" rel="noopener" class="btn-vx btn-graphite">
+        <span>Especialista WhatsApp (31) 99330-5095</span>
+        <span class="vx-arrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
   </div>
 
   <main>
-    <!-- Hero Editorial Split -->
-    <section class="hero">
+    <!-- ==================== 01. CINEMATIC HERO + LIVE WEBGL PACKAGING CHAMBER ==================== -->
+    <section class="hero" id="estudio-3d">
       <div class="container hero-grid">
         <div>
-          <div class="eyebrow"><span class="eyebrow-dot"></span> Teste Grátis por 3 Dias • Liberação Automática por IP</div>
-          <h1>Dobre, visualize e aprove embalagens em <span class="highlight">3D em segundos</span>.</h1>
-          <p class="hero-lead">Experimente o estúdio completo gratuitamente por <strong>3 dias</strong> — liberado na hora pelo seu IP, sem cadastro e sem cartão. Importe facas em PDF, DXF, DWG ou SVG, aplique a arte e envie um protótipo 3D interativo para seu cliente aprovar na hora.</p>
-          <div class="hero-ctas">
-            <a href="/vinco" class="btn-pill btn-orange">
-              <span>Testar Grátis por 3 Dias</span>
-              <span class="circle-arrow" aria-hidden="true">↗</span>
-            </a>
-            <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20a%20assinatura%20do%203DESIGN." target="_blank" rel="noopener" class="btn-pill btn-glass">
-              <span>Falar no WhatsApp</span>
-              <span class="circle-arrow" aria-hidden="true">↗</span>
-            </a>
+          <div class="eyebrow"><i></i> ENGINE CAD-TO-3D • HOMOLOGAÇÃO IMEDIATA POR IP (72H)</div>
+          <h1>
+            Da planificação da faca ao fechamento 3D.
+            <span class="sub-tone">Validado antes do aço cortar o cartão.</span>
+          </h1>
+          <p class="hero-lead">
+            Topologia estrutural de corte, vinco e picote com cinemática tridimensional em tempo real no navegador. Importe matrizes <code>PDF</code>, <code>AI</code>, <code>DXF</code>, <code>DWG</code> ou <code>SVG</code>, redimensione <strong>1.756 modelos ECMA</strong> e exporte um protótipo <code>HTML 3D</code> autônomo para aprovação imediata.
+          </p>
+
+          <div class="mobile-ip-note">
+            <strong style="color:var(--vx-photon);">Nota de estação:</strong> A janela gratuita de 72h vincula-se automaticamente ao IP da máquina que abrir o estúdio. Para projetar na pré-impressão, abra no computador da gráfica.
           </div>
-          <div class="hero-meta">
-            <div><strong>3 Dias Grátis</strong><span>Liberado na hora por IP</span></div>
-            <div><strong>100% WebGL</strong><span>Zero instalação</span></div>
-            <div><strong>PDF / DXF / DWG</strong><span>Leitura direta de facas</span></div>
+
+          <div class="hero-cta-block">
+            <div class="hero-cta-row">
+              <a href="/vinco" class="btn-vx btn-titanium">
+                <span>Iniciar Estúdio VEXOR 3D</span>
+                <span class="vx-arrow" aria-hidden="true">↗</span>
+              </a>
+              <a href="#licenciamento" class="btn-vx btn-graphite">
+                <span>Provisionar Estações IP</span>
+                <span class="vx-arrow" aria-hidden="true">↓</span>
+              </a>
+            </div>
+            <div class="trial-micro mono">
+              <span>STATUS:</span> <strong>72 horas gratuitas liberadas na hora pelo seu IP</strong> <span>• Sem cadastro ou cartão</span>
+            </div>
+          </div>
+
+          <div class="telemetry-strip mono">
+            <div class="tel-item">
+              <span>ACERVO ESTRUTURAL</span>
+              <strong>1.756 Matrizes ECMA &amp; EngView</strong>
+            </div>
+            <div class="tel-item">
+              <span>ENTRADA VETORIAL</span>
+              <strong>PDF · AI · DXF · DWG · SVG</strong>
+            </div>
+            <div class="tel-item">
+              <span>OTIMIZAÇÃO DE FOLHA</span>
+              <strong>Nesting 2-Up &amp; Faca Única</strong>
+            </div>
+            <div class="tel-item">
+              <span>PONTE DE CRIAÇÃO</span>
+              <strong>Plugin Nativo Illustrator CC</strong>
+            </div>
           </div>
         </div>
 
-        <!-- Interactive 3D Packaging CAD Preview -->
-        <div class="bezel-shell">
-          <div class="bezel-core cad-preview-core">
-            <div class="cad-topbar">
-              <div class="cad-dots"><i></i><i></i><i></i></div>
-              <span>CARTUCHO FUNDO AUTOMÁTICO • 3D REAL</span>
+        <!-- Right: Real WebGL 3D Packaging Metrology Chamber -->
+        <div class="chassis-outer">
+          <div class="chassis-inner stage-chassis">
+            <div class="stage-top-tabs mono" role="tablist" aria-label="Estruturas reais ECMA em WebGL">
+              <button class="model-tab active" role="tab" aria-selected="true" data-model="0"><small>A20.20</small>Cartucho Tuck-In</button>
+              <button class="model-tab" role="tab" aria-selected="false" data-model="1"><small>A60.20</small>Fundo Automático</button>
+              <button class="model-tab" role="tab" aria-selected="false" data-model="2"><small>F30.51</small>Prisma Hexagonal</button>
+              <button class="model-tab" role="tab" aria-selected="false" data-model="3"><small>F70.01</small>Pillow Curvo</button>
+              <button class="model-tab" role="tab" aria-selected="false" data-model="4"><small>A20.75</small>Maleta Gable</button>
             </div>
-            <div class="cad-stage" id="cad-stage">
-              <div class="box-3d" id="box-3d" style="--dust-angle: 70deg; --lid-angle: 35deg; --tuck-angle: -55deg;">
-                <div class="face face-front">FRENTE</div>
-                <div class="face face-back">VERSO</div>
-                <div class="face face-right">LATERAL</div>
-                <div class="face face-left">LATERAL</div>
-                <div class="face face-bottom">FUNDO AUTO</div>
-                <div class="face dust-left">ABA</div>
-                <div class="face dust-right">ABA</div>
-                <div class="face face-top">
-                  TAMPA
-                  <div class="tuck-flap"></div>
+
+            <div class="webgl-viewport">
+              <div class="viewport-reticles" aria-hidden="true"></div>
+              <div class="hud-specs mono">
+                <strong id="hud-model-title">ECMA A20.20 — Cartucho Cosmético Tuck-In</strong>
+                <span id="hud-model-meta">13 PAINÉIS • 96 SEGMENTOS • 100×50×156 mm</span>
+                <div class="hud-legend">
+                  <b><i class="dot-cut"></i>CORTE</b>
+                  <b><i class="dot-crease"></i>VINCO</b>
                 </div>
               </div>
-            </div>
-            <div class="cad-controls">
-              <label for="fold-range">Fechamento 3D</label>
-              <input id="fold-range" type="range" min="0" max="100" value="65" />
-              <span class="cad-badge" id="fold-val">65%</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- Asymmetrical Bento Features -->
-    <section id="recursos" class="pad">
-      <div class="container">
-        <div class="sec-head reveal">
-          <div class="eyebrow"><span class="eyebrow-dot"></span> Engenharia &amp; Pré-Impressão</div>
-          <h2>Feito para eliminar retrabalho na faca e acelerar a aprovação.</h2>
-          <p>Da importação do desenho técnico à imposição na chapa, tudo roda direto no navegador com precisão milimétrica.</p>
-        </div>
-
-        <div class="bento">
-          <div class="bezel-shell span-7 reveal">
-            <div class="bezel-core bento-core">
-              <div>
-                <div class="icon-ring">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              <div class="hud-tools mono">
+                <button class="hud-btn active" id="btn-spin" aria-pressed="true" title="Rotação orbital contínua">360°</button>
+                <button class="hud-btn" id="btn-wire" aria-pressed="false" title="Alternar malha aramada CAD">ARAMADO</button>
+                <div style="display:flex;gap:4px;">
+                  <button class="hud-btn" id="btn-zoom-in" aria-label="Aproximar câmera">+</button>
+                  <button class="hud-btn" id="btn-zoom-out" aria-label="Afastar câmera">−</button>
                 </div>
-                <h3>Motor 3D WebGL em Tempo Real</h3>
-                <p>Visualize dobras internas e externas, aplique arte nas duas faces, teste janelas vazadas e gire a embalagem em 360° com iluminação realista antes de produzir a faca física.</p>
               </div>
-              <div class="tag-row">
-                <span class="mini-tag">Arte Externa + Interna</span>
-                <span class="mini-tag">Janela Vazada</span>
-                <span class="mini-tag">Dobra Animada</span>
-              </div>
-            </div>
-          </div>
 
-          <div class="bezel-shell span-5 reveal">
-            <div class="bezel-core bento-core">
-              <div>
-                <div class="icon-ring">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                </div>
-                <h3>Importador de Facas Reais</h3>
-                <p>Suba arquivos PDF, SVG, DXF ou DWG. Separe corte e vinco por cor ou camada com reconhecimento automático de painéis.</p>
-              </div>
-              <div class="tag-row">
-                <span class="mini-tag">PDF</span>
-                <span class="mini-tag">DXF</span>
-                <span class="mini-tag">DWG</span>
-                <span class="mini-tag">SVG</span>
-              </div>
-            </div>
-          </div>
+              <canvas id="vx-hero-gl" aria-label="Visualizador 3D WebGL interativo de embalagem"></canvas>
 
-          <div class="bezel-shell span-4 reveal">
-            <div class="bezel-core bento-core">
-              <div>
-                <div class="icon-ring">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              <div class="hud-dieline mono" aria-hidden="true">
+                <div class="hud-dieline-head">
+                  <span id="hud-fold-deg">VINCO 79°</span>
+                  <span id="hud-flat-dim">312×294 mm</span>
                 </div>
-                <h3>Imposição de Chapas</h3>
-                <p>Otimize o aproveitamento de folha e simule encaixes diretamente no navegador para reduzir desperdício de papelão.</p>
+                <svg id="vx-dieline-svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"></svg>
               </div>
-              <div class="tag-row">
-                <span class="mini-tag">Aproveitamento de Folha</span>
-              </div>
-            </div>
-          </div>
 
-          <div class="bezel-shell span-8 reveal">
-            <div class="bezel-core bento-core">
-              <div>
-                <div class="icon-ring">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                </div>
-                <h3>Exportação HTML 3D Interativo para o Cliente</h3>
-                <p>Gere um arquivo HTML 3D leve e envie no WhatsApp do seu cliente. Ele abre no celular ou PC, gira a caixa, confere textos e aprova na hora — aumentando sua taxa de fechamento.</p>
+              <div class="hud-hint mono">Arraste para orbitar em 3D</div>
+            </div>
+
+            <div class="stage-console">
+              <div class="fold-control">
+                <label for="vx-fold" class="mono">Dobra 3D</label>
+                <input id="vx-fold" class="fold-slider" type="range" min="0" max="100" value="88" style="--fold-pct:88%;" />
+                <span id="vx-fold-val" class="fold-readout mono">88%</span>
               </div>
-              <div class="tag-row">
-                <span class="mini-tag">HTML 3D</span>
-                <span class="mini-tag">DXF</span>
-                <span class="mini-tag">SVG</span>
-                <span class="mini-tag">PNG Alta Resolução</span>
+
+              <div class="substrate-bar" role="group" aria-label="Substrato óptico">
+                <button class="sub-chip active" aria-pressed="true" data-sub="obsidian">
+                  <i class="swatch" style="background:linear-gradient(135deg,#1e293b,#1e6bff);"></i>CAD Escuro
+                </button>
+                <button class="sub-chip" aria-pressed="false" data-sub="duplex">
+                  <i class="swatch" style="background:linear-gradient(135deg,#f8fafc,#cbd5e1);"></i>Duplex + UV
+                </button>
+                <button class="sub-chip" aria-pressed="false" data-sub="kraft">
+                  <i class="swatch" style="background:linear-gradient(135deg,#b0855b,#7c5836);"></i>Kraft Fibra
+                </button>
+                <button class="sub-chip" aria-pressed="false" data-sub="foil">
+                  <i class="swatch" style="background:linear-gradient(135deg,#e2e8f0,#64748b);"></i>Metalizado
+                </button>
               </div>
             </div>
           </div>
@@ -624,163 +896,472 @@
       </div>
     </section>
 
-    <!-- Pricing Section -->
-    <section id="planos" class="pad">
+    <!-- ==================== 02. ENGINEERING PIPELINE (STICKY 4 : 8) ==================== -->
+    <section class="sec-pad" id="engenharia">
+      <div class="container pipeline-grid">
+        <div class="pipeline-sticky">
+          <div class="eyebrow"><i></i> ENGENHARIA DE FACARIA &amp; PRÉ-IMPRESSÃO</div>
+          <h2 class="sec-title">Construído para o rigor geométrico da indústria gráfica.</h2>
+          <p class="sec-lead">
+            Substitua bonecos físicos preliminares e elimine colisões de abas, inversão de face ou desperdício de cartão antes da gravação de chapas.
+          </p>
+          <div class="stage-nav mono">
+            <a href="#st-01" class="stage-nav-item active"><span class="st-num">01 // TOPOLOGIA VETORIAL</span><span>→</span></a>
+            <a href="#st-02" class="stage-nav-item"><span class="st-num">02 // FÍSICA DE CAMADAS &amp; KITS</span><span>→</span></a>
+            <a href="#st-03" class="stage-nav-item"><span class="st-num">03 // BRIDGE ILLUSTRATOR CC</span><span>→</span></a>
+            <a href="#st-04" class="stage-nav-item"><span class="st-num">04 // HTML 3D AUTÔNOMO</span><span>→</span></a>
+          </div>
+        </div>
+
+        <div class="pipeline-plates">
+          <!-- Plate 01 -->
+          <article class="chassis-outer reveal" id="st-01">
+            <div class="chassis-inner eng-plate">
+              <div>
+                <span class="eng-num mono">ESTÁGIO 01 // RECONHECIMENTO TOPOLÓGICO 2D → 3D</span>
+                <h3>Interpretação direta de matrizes reais e morphing paramétrico.</h3>
+                <p>
+                  Carregue arquivos vindos direto da facaria em <strong>PDF vetorial, AI, DXF, DWG ou SVG</strong>. O motor reconstrói o grafo planar, fecha micro-vãos, distingue corte, vinco e picote por cor/layer e permite redimensionar <code>C × L × A</code> preservando travas e linguetas.
+                </p>
+                <div class="spec-pills">
+                  <span class="spec-pill">1.756 Modelos ECMA</span>
+                  <span class="spec-pill">Splines NURBS &amp; Bulge DXF</span>
+                  <span class="spec-pill">LibreDWG WebAssembly</span>
+                </div>
+              </div>
+              <div class="diagram-box">
+                <svg viewBox="0 0 260 150" fill="none" aria-hidden="true">
+                  <rect x="10" y="14" width="240" height="122" rx="8" stroke="#1E293B" stroke-dasharray="3 3"/>
+                  <rect x="34" y="44" width="46" height="64" stroke="#FF3B4E" stroke-width="1.4"/>
+                  <rect x="80" y="44" width="32" height="64" stroke="#00E599" stroke-width="1.3" stroke-dasharray="3 2"/>
+                  <rect x="112" y="44" width="46" height="64" stroke="#00E599" stroke-width="1.3" stroke-dasharray="3 2"/>
+                  <rect x="158" y="44" width="32" height="64" stroke="#FF3B4E" stroke-width="1.4"/>
+                  <path d="M112 44 V18 Q112 12 118 12 H152 Q158 12 158 18 V44" stroke="#FF3B4E" stroke-width="1.4"/>
+                  <line x1="112" y1="24" x2="158" y2="24" stroke="#00E599" stroke-width="1.2" stroke-dasharray="3 2"/>
+                  <path d="M34 108 L42 132 H72 L80 108 M112 108 L120 132 H150 L158 108" stroke="#FF3B4E" stroke-width="1.3"/>
+                  <circle cx="80" cy="44" r="3" fill="#7CC4FF"/>
+                  <circle cx="112" cy="44" r="3" fill="#7CC4FF"/>
+                  <circle cx="158" cy="44" r="3" fill="#7CC4FF"/>
+                  <path d="M198 76 H234 M228 70 L234 76 L228 82" stroke="#1E6BFF" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <div class="diagram-cap mono"><span>GRAFO PLANAR FECHADO</span><span style="color:var(--vx-crease);">PAINÉIS DETECTADOS</span></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Plate 02 -->
+          <article class="chassis-outer reveal" id="st-02">
+            <div class="chassis-inner eng-plate">
+              <div>
+                <span class="eng-num mono">ESTÁGIO 02 // CINEMÁTICA MULTICAMADA &amp; MONTAGEM DE KITS</span>
+                <h3>Espessura física, dobras curvas, picotes e vista explodida.</h3>
+                <p>
+                  Configure espessura de camada (<code>0,1 a 7,0 mm</code>) para empilhamento limpo de abas de poeira e tampas. Simule <strong>caixas almofada com vincos curvos</strong>, estruturas poligonais de 5 a 12 faces, abertura de fita <em>zipper/picote</em>, janelas vazadas e montagem multi-peças (<strong>Caixa + Berço + Luva</strong>).
+                </p>
+                <div class="spec-pills">
+                  <span class="spec-pill">Arte Externa &amp; Interna 1:1</span>
+                  <span class="spec-pill">Sangria 3 mm</span>
+                  <span class="spec-pill">Vista Explodida XYZ</span>
+                </div>
+              </div>
+              <div class="diagram-box">
+                <svg viewBox="0 0 260 150" fill="none" aria-hidden="true">
+                  <!-- Luva superior explodida -->
+                  <polygon points="130,12 186,32 130,52 74,32" fill="rgba(30,107,255,0.20)" stroke="#7CC4FF" stroke-width="1.3"/>
+                  <!-- Berço intermediário -->
+                  <polygon points="130,54 176,71 130,88 84,71" fill="rgba(0,229,153,0.12)" stroke="#00E599" stroke-width="1.2" stroke-dasharray="3 2"/>
+                  <!-- Base inferior -->
+                  <polygon points="130,92 186,112 130,132 74,112" fill="rgba(148,163,184,0.12)" stroke="#94A3B8" stroke-width="1.3"/>
+                  <line x1="130" y1="52" x2="130" y2="92" stroke="#38BDF8" stroke-width="1.1" stroke-dasharray="2 3"/>
+                  <text x="194" y="35" fill="#7CC4FF" font-family="monospace" font-size="9.5">LUVA</text>
+                  <text x="184" y="74" fill="#00E599" font-family="monospace" font-size="9.5">BERÇO</text>
+                  <text x="194" y="115" fill="#94A3B8" font-family="monospace" font-size="9.5">BASE</text>
+                </svg>
+                <div class="diagram-cap mono"><span>MONTAGEM MULTI-PEÇAS</span><span style="color:var(--vx-photon);">EXPLODE Z-AXIS</span></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Plate 03 -->
+          <article class="chassis-outer reveal" id="st-03">
+            <div class="chassis-inner eng-plate">
+              <div>
+                <span class="eng-num mono">ESTÁGIO 03 // INTEGRAÇÃO NATIVA ADOBE ILLUSTRATOR CC</span>
+                <h3>Ponte bidirecional em tempo real com a arte-final.</h3>
+                <p>
+                  A extensão nativa CEP conecta o estúdio diretamente ao <strong>Adobe Illustrator (CC 2019+)</strong>: gera automaticamente o documento CMYK com layers técnicas bloqueadas (<code>CORTE</code>, <code>VINCO</code>, <code>PICOTE</code>) e projeta a arte externa e interna no volume 3D em 1 clique.
+                </p>
+                <div class="spec-pills">
+                  <span class="spec-pill">Extensão CEP Nativa</span>
+                  <span class="spec-pill">Sync CMYK → WebGL 3D</span>
+                  <span class="spec-pill">Gabarito SVG 3 mm</span>
+                </div>
+              </div>
+              <div class="diagram-box">
+                <svg viewBox="0 0 260 150" fill="none" aria-hidden="true">
+                  <rect x="20" y="34" width="84" height="82" rx="10" fill="#131B2B" stroke="#334155" stroke-width="1.4"/>
+                  <text x="62" y="73" text-anchor="middle" fill="#FFB020" font-family="monospace" font-weight="700" font-size="18">Ai CC</text>
+                  <text x="62" y="93" text-anchor="middle" fill="#94A3B8" font-family="monospace" font-size="9">CMYK LAYERS</text>
+
+                  <path class="svg-flow" d="M112 64 H148" stroke="#1E6BFF" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M142 58 L148 64 L142 70" stroke="#1E6BFF" stroke-width="1.8" stroke-linecap="round"/>
+                  <path class="svg-flow" d="M148 86 H112" stroke="#00E599" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M118 80 L112 86 L118 92" stroke="#00E599" stroke-width="1.8" stroke-linecap="round"/>
+
+                  <rect x="156" y="34" width="84" height="82" rx="10" fill="#0D182E" stroke="#1E6BFF" stroke-width="1.4"/>
+                  <text x="198" y="73" text-anchor="middle" fill="#7CC4FF" font-family="monospace" font-weight="700" font-size="15">VEXOR 3D</text>
+                  <text x="198" y="93" text-anchor="middle" fill="#94A3B8" font-family="monospace" font-size="9">LIVE TEXTURE</text>
+                </svg>
+                <div class="diagram-cap mono"><span>POSTMESSAGE + EXTENDSCRIPT</span><span style="color:var(--vx-photon);">SYNC 1-CLICK</span></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Plate 04 -->
+          <article class="chassis-outer reveal" id="st-04">
+            <div class="chassis-inner eng-plate">
+              <div>
+                <span class="eng-num mono">ESTÁGIO 04 // HOMOLOGAÇÃO COMERCIAL SEM INSTALAÇÃO</span>
+                <h3>Um único arquivo HTML 3D. Seu cliente abre, gira e aprova.</h3>
+                <p>
+                  Exporte a embalagem fechada em um arquivo <code>.html</code> autossuficiente com o motor WebGL embutido. Envie pelo WhatsApp ou e-mail ao comprador: ele gira em 360°, aciona o slider de abertura das abas, confere medidas e aprova a produção — <strong>sem consumir os IPs da sua gráfica</strong>.
+                </p>
+                <div class="spec-pills">
+                  <span class="spec-pill">HTML 3D Autocontido</span>
+                  <span class="spec-pill">DXF AC1009 p/ Facaria</span>
+                  <span class="spec-pill">Snapshot PNG Transparente</span>
+                </div>
+              </div>
+              <div class="diagram-box">
+                <svg viewBox="0 0 260 150" fill="none" aria-hidden="true">
+                  <rect x="28" y="24" width="204" height="102" rx="12" fill="#0B111E" stroke="#1E6BFF" stroke-width="1.3"/>
+                  <circle cx="44" cy="39" r="3" fill="#334155"/><circle cx="54" cy="39" r="3" fill="#334155"/>
+                  <text x="130" y="42" text-anchor="middle" fill="#7CC4FF" font-family="monospace" font-size="9.5">aprovacao_cliente_3d.html</text>
+                  <polygon points="130,56 162,70 130,84 98,70" fill="rgba(30,107,255,0.28)" stroke="#7CC4FF" stroke-width="1.2"/>
+                  <polygon points="98,70 130,84 130,112 98,98" fill="rgba(242,245,250,0.18)" stroke="#94A3B8" stroke-width="1.1"/>
+                  <polygon points="162,70 130,84 130,112 162,98" fill="rgba(30,107,255,0.14)" stroke="#3B82F6" stroke-width="1.1"/>
+                </svg>
+                <div class="diagram-cap mono"><span>ZERO LICENÇA P/ CLIENTE FINAL</span><span style="color:var(--vx-crease);">OFFLINE-READY</span></div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 03. INTERACTIVE SHEET IMPOSITION WORKBENCH ==================== -->
+    <section class="sec-pad" id="imposicao">
       <div class="container">
-        <div class="sec-head reveal">
-          <div class="eyebrow"><span class="eyebrow-dot"></span> 3 Dias Grátis + Planos por Máquina</div>
-          <h2>Teste grátis por 3 dias. Depois, assine por IP.</h2>
-          <p>Ao entrar no sistema, seu IP recebe 3 dias de acesso gratuito automático. Após esse prazo, o IP é bloqueado e você escolhe quantas máquinas da sua gráfica deseja assinar.</p>
+        <div class="reveal" style="max-width: 760px;">
+          <div class="eyebrow"><i></i> MOTOR DE IMPOSIÇÃO &amp; NESTING POLIGONAL</div>
+          <h2 class="sec-title">Aproveitamento máximo de folha e deduplicação de faca única.</h2>
+          <p class="sec-lead">
+            Simule na hora como o algoritmo de imposição posiciona múltiplos cartuchos respeitando pinça de impressão, sentido de fibra, rotação cabeça-com-pé (<code>0°/180°</code>) e faca compartilhada.
+          </p>
         </div>
 
-        <div class="notice-pill reveal">
-          Sem pagamentos online — Após o seu teste gratuito de 3 dias, todas as assinaturas são fechadas pessoalmente comigo via WhatsApp, com liberação imediata do IP.
+        <div class="imp-layout reveal">
+          <div class="chassis-outer">
+            <div class="chassis-inner imp-canvas-wrap">
+              <div class="imp-toolbar mono">
+                <div class="imp-btn-group" id="imp-sheets" role="group" aria-label="Formato da folha">
+                  <button class="imp-chip active" aria-pressed="true" data-w="960" data-h="660" data-name="BB Brasil">BB 960×660</button>
+                  <button class="imp-chip" aria-pressed="false" data-w="1000" data-h="700" data-name="B1 Cheio">B1 1000×700</button>
+                  <button class="imp-chip" aria-pressed="false" data-w="700" data-h="500" data-name="B2">B2 700×500</button>
+                  <button class="imp-chip" aria-pressed="false" data-w="480" data-h="330" data-name="SRA3+">SRA3+ 480×330</button>
+                </div>
+                <div class="imp-btn-group" id="imp-modes" role="group" aria-label="Estratégia de encaixe">
+                  <button class="imp-chip" aria-pressed="false" data-mode="grid">Grade 0°</button>
+                  <button class="imp-chip active" aria-pressed="true" data-mode="nest">Invertido 0°/180°</button>
+                  <button class="imp-chip" aria-pressed="false" data-mode="single">Faca Única (0 mm)</button>
+                </div>
+              </div>
+
+              <svg id="vx-imp-svg" viewBox="0 0 760 310" preserveAspectRatio="xMidYMid meet" aria-label="Diagrama vetorial de imposição na chapa"></svg>
+
+              <div class="diagram-cap mono" style="margin:0;border:none;padding:0;">
+                <span id="imp-sheet-label">FOLHA: BB BRASIL (960 × 660 mm) • PINÇA 15 mm</span>
+                <span>EXPORTAÇÃO NATIVA: DXF &amp; SVG FACARIA</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chassis-outer">
+            <div class="chassis-inner imp-telemetry">
+              <div>
+                <span class="eng-num mono">TELEMETRIA DE CHAPA EM TEMPO REAL</span>
+                <h3 style="font-family:'Space Grotesk',sans-serif;font-size:22px;margin-bottom:8px;">Cálculo instantâneo para orçamento e facaria.</h3>
+                <p style="font-size:14.5px;color:var(--vx-steel);">
+                  No estúdio completo, o motor executa colisão poligonal exata (<em>Interlocking Twin Lattice</em>), impõe kits combinados na mesma folha e calcula metragem linear de lâmina economizada.
+                </p>
+              </div>
+
+              <div class="imp-kpi-grid mono">
+                <div class="imp-kpi">
+                  <span>POSES / FOLHA</span>
+                  <strong id="kpi-poses">12 un</strong>
+                </div>
+                <div class="imp-kpi">
+                  <span>OCUPAÇÃO ÚTIL</span>
+                  <strong id="kpi-eff" class="accent">78.4%</strong>
+                </div>
+                <div class="imp-kpi">
+                  <span>FOLHAS / MILHEIRO</span>
+                  <strong id="kpi-sheets">84 fls</strong>
+                </div>
+                <div class="imp-kpi">
+                  <span>CALHA / LÂMINA</span>
+                  <strong id="kpi-gap">6.0 mm</strong>
+                </div>
+              </div>
+
+              <a href="/vinco" class="btn-vx btn-electric" style="width:100%;">
+                <span>Testar Imposição com Minha Faca</span>
+                <span class="vx-arrow" aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 04. VERIFIABLE SPECIFICATION SHEET (3 : 9) ==================== -->
+    <section class="sec-pad spec-section" id="especificacoes">
+      <div class="container spec-matrix-wrap">
+        <div class="reveal">
+          <div class="eyebrow"><i></i> ARQUITETURA AUDITÁVEL</div>
+          <h2 class="sec-title">Especificações reais de estação.</h2>
+          <p class="sec-lead" style="font-size:15.5px;">
+            Operação 100% client-side acelerada por WebGL no navegador. Sem instaladores pesados, sem dongles USB e compatível com Windows, macOS e Linux.
+          </p>
         </div>
 
-        <div class="pricing-grid">
-          <div class="bezel-shell reveal">
-            <div class="bezel-core price-core">
-              <div>
-                <div class="p-label">1 Máquina • 1 IP</div>
-                <div class="p-title">Individual</div>
-                <div class="p-value">R$ 197 <small>/mês</small></div>
-                <p class="p-desc">Para designers autônomos e estúdios enxutos.</p>
-              </div>
-              <ul class="p-list">
-                <li>1 IP autorizado</li>
-                <li>CAD 3D + Biblioteca ECMA</li>
-                <li>Importação PDF/DXF/DWG</li>
-                <li>Exportação HTML 3D</li>
-              </ul>
-              <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Quero%20fechar%20o%20plano%20de%201%20M%C3%A1quina%20do%203DESIGN." target="_blank" rel="noopener" class="btn-pill btn-glass">
-                <span>Fechar 1 Máquina</span>
-                <span class="circle-arrow" aria-hidden="true">↗</span>
+        <div class="spec-table reveal">
+          <div class="spec-cell">
+            <span class="sc-tag mono">01 // PARSERS DE ENTRADA</span>
+            <h4>Leitura Vetorial Direta</h4>
+            <p>Importação nativa de <strong>PDF vetorial multi-página, Adobe Illustrator (.AI), AutoCAD DXF, DWG</strong> e <strong>SVG</strong>, além de artes em PNG, JPG, WebP e PDF em escala 1:1 mm.</p>
+          </div>
+          <div class="spec-cell">
+            <span class="sc-tag mono">02 // ACERVO PARAMÉTRICO</span>
+            <h4>1.756 Estruturas Homologadas</h4>
+            <p>15 séries completas de cartão dobrável (famílias <strong>ECMA A–X</strong> e <strong>EngView Folding Carton</strong>): cartuchos, fundo automático, bandejas, luvas, gable-top, poligonais e pillow packs.</p>
+          </div>
+          <div class="spec-cell">
+            <span class="sc-tag mono">03 // PRANCHETA CAD 2D + 3D</span>
+            <h4>Edição Vetorial &amp; Snap 1 mm</h4>
+            <p>Desenho e edição de linhas, arcos/curvas, retângulos com raio, furos/janelas, régua de cotas com ímã de vértices e inspetor individual de ângulo (<code>-180° a +180°</code>) e ordem de dobra.</p>
+          </div>
+          <div class="spec-cell">
+            <span class="sc-tag mono">04 // ENTREGÁVEIS DE SAÍDA</span>
+            <h4>Produção &amp; Aprovação</h4>
+            <p>Exportação de <strong>HTML 3D interativo</strong>, planta e imposição em <strong>DXF (layers CORTE/VINCO/PICOTE)</strong>, <strong>SVG com gabarito de sangria 3 mm</strong>, render PNG e projeto JSON.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 05. WORKSTATION NODE LICENSING (IP + 72H) ==================== -->
+    <section class="sec-pad" id="licenciamento">
+      <div class="container">
+        <div class="reveal" style="max-width: 760px;">
+          <div class="eyebrow"><i></i> WORKSTATION NODE LICENSING</div>
+          <h2 class="sec-title">Licenciamento corporativo por estação IP.</h2>
+          <p class="sec-lead">
+            Acesso direto nos terminais de pré-impressão, engenharia e orçamento da sua empresa — precedido por 72 horas de homologação técnica automática.
+          </p>
+        </div>
+
+        <!-- Top 72h Hardware Evaluation Console -->
+        <div class="chassis-outer reveal">
+          <div class="chassis-inner homolog-console">
+            <div>
+              <span class="eng-num mono">HOMOLOGAÇÃO TÉCNICA IMEDIATA • 3 DIAS GRÁTIS POR IP</span>
+              <h3 style="font-family:'Space Grotesk',sans-serif;font-size:26px;margin-bottom:10px;">Avalie agora na sua própria estação de trabalho.</h3>
+              <p style="color:var(--vx-steel);font-size:15px;max-width:58ch;">
+                Ao abrir o estúdio <code>/vinco</code>, o servidor registra automaticamente o IP público da sua máquina e libera <strong>100% dos recursos por 72 horas corridas</strong> — sem formulários e sem cartão. Encerrado o prazo de 3 dias, o IP é bloqueado automaticamente até a ativação da assinatura escolhida.
+              </p>
+            </div>
+            <div class="homolog-terminal mono">
+              <div class="term-row"><span>PROTOCOLO DE REDE</span><b>IP NODE-LOCK</b></div>
+              <div class="term-row"><span>JANELA GRATUITA INICIAL</span><b>72 HORAS (3 DIAS)</b></div>
+              <a href="/vinco" class="btn-vx btn-titanium" style="width:100%;margin-top:4px;">
+                <span>Ativar 3 Dias Grátis neste IP</span>
+                <span class="vx-arrow" aria-hidden="true">↗</span>
               </a>
             </div>
           </div>
+        </div>
 
-          <div class="bezel-shell popular reveal">
-            <div class="bezel-core price-core">
-              <span class="popular-badge">Mais Escolhido</span>
+        <!-- 8 : 4 Workstation Ledger -->
+        <div class="licensing-split reveal">
+          <div class="chassis-outer">
+            <div class="chassis-inner ledger-core">
               <div>
-                <div class="p-label">2 Máquinas • 2 IPs</div>
-                <div class="p-title">Estúdio</div>
-                <div class="p-value">R$ 347 <small>/mês</small></div>
-                <p class="p-desc">Criação e pré-impressão conectadas.</p>
+                <div class="ledger-included">
+                  <span class="mono" style="font-size:11.5px;color:var(--vx-photon);">CAPACIDADE POR MÁQUINA AUTORIZADA</span>
+                  <span style="font-size:13px;color:var(--vx-steel);">Todas as licenças incluem 100% do motor 3D, 1.756 ECMA, Imposição e Plugin Illustrator</span>
+                </div>
+
+                <!-- Node 01 -->
+                <div class="node-row">
+                  <div>
+                    <div class="node-id mono">NODE 01 // ESTAÇÃO ÚNICA</div>
+                    <div class="node-title">1 Máquina Autorizada (1 IP)</div>
+                    <div class="node-desc">Projetista estrutural dedicado, facaria ou estúdio de embalagem.</div>
+                  </div>
+                  <div class="node-price mono">R$ 197 <small>/mês</small></div>
+                  <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Quero%20ativar%20a%20licen%C3%A7a%20VEXOR%203D%20para%201%20M%C3%A1quina%20(1%20IP)." target="_blank" rel="noopener" class="btn-vx btn-graphite btn-compact">
+                    <span>Ativar 1 IP</span>
+                    <span class="vx-arrow" aria-hidden="true">↗</span>
+                  </a>
+                </div>
+
+                <!-- Node 02 -->
+                <div class="node-row featured">
+                  <div>
+                    <div class="node-id mono">NODE 02 // DUPLA OPERAÇÃO • RECOMENDADO</div>
+                    <div class="node-title">2 Máquinas Autorizadas (2 IPs)</div>
+                    <div class="node-desc">Criação gráfica e pré-impressão operando em sincronia.</div>
+                  </div>
+                  <div class="node-price mono">R$ 347 <small>/mês</small></div>
+                  <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Quero%20ativar%20a%20licen%C3%A7a%20VEXOR%203D%20para%202%20M%C3%A1quinas%20(2%20IPs)." target="_blank" rel="noopener" class="btn-vx btn-electric btn-compact">
+                    <span>Ativar 2 IPs</span>
+                    <span class="vx-arrow" aria-hidden="true">↗</span>
+                  </a>
+                </div>
+
+                <!-- Node 03 -->
+                <div class="node-row">
+                  <div>
+                    <div class="node-id mono">NODE 03 // CÉLULA GRÁFICA</div>
+                    <div class="node-title">3 Máquinas Autorizadas (3 IPs)</div>
+                    <div class="node-desc">Engenharia estrutural, arte-final e orçamento comercial simultâneos.</div>
+                  </div>
+                  <div class="node-price mono">R$ 497 <small>/mês</small></div>
+                  <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Quero%20ativar%20a%20licen%C3%A7a%20VEXOR%203D%20para%203%20M%C3%A1quinas%20(3%20IPs)." target="_blank" rel="noopener" class="btn-vx btn-graphite btn-compact">
+                    <span>Ativar 3 IPs</span>
+                    <span class="vx-arrow" aria-hidden="true">↗</span>
+                  </a>
+                </div>
               </div>
-              <ul class="p-list">
-                <li>2 IPs autorizados</li>
-                <li>Acesso completo ao CAD 3D</li>
-                <li>Imposição de chapas</li>
-                <li>Suporte prioritário</li>
-              </ul>
-              <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Quero%20fechar%20o%20plano%20de%202%20M%C3%A1quinas%20do%203DESIGN." target="_blank" rel="noopener" class="btn-pill btn-orange">
-                <span>Fechar 2 Máquinas</span>
-                <span class="circle-arrow" aria-hidden="true">↗</span>
-              </a>
             </div>
           </div>
 
-          <div class="bezel-shell reveal">
-            <div class="bezel-core price-core">
+          <!-- Node 04+ Corporate Multi-Machine -->
+          <div class="chassis-outer">
+            <div class="chassis-inner enterprise-core">
               <div>
-                <div class="p-label">3 Máquinas • 3 IPs</div>
-                <div class="p-title">Equipe</div>
-                <div class="p-value">R$ 497 <small>/mês</small></div>
-                <p class="p-desc">Para gráficas com time comercial e engenharia.</p>
+                <span class="eng-num mono">NODE 04+ // PARQUE INDUSTRIAL</span>
+                <h3 style="font-family:'Space Grotesk',sans-serif;font-size:26px;margin-bottom:6px;">Acima de 3 Máquinas</h3>
+                <div class="mono" style="font-size:20px;font-weight:700;color:var(--vx-photon);margin-bottom:14px;">Consultar valores</div>
+                <p style="font-size:14.5px;color:var(--vx-steel);margin-bottom:20px;">
+                  Dimensionamento sob medida para convertedoras, cartonagens e parques gráficos com múltiplos setores ou filiais.
+                </p>
+                <ul class="ent-list">
+                  <li>Provisionamento corporativo para 4 ou mais estações IP</li>
+                  <li>Substituição e gestão prioritária de credenciais de rede</li>
+                  <li>Alinhamento técnico direto para implantação na equipe</li>
+                </ul>
               </div>
-              <ul class="p-list">
-                <li>3 IPs autorizados</li>
-                <li>Acesso completo ao CAD 3D</li>
-                <li>Imposição de chapas</li>
-                <li>Suporte prioritário</li>
-              </ul>
-              <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Quero%20fechar%20o%20plano%20de%203%20M%C3%A1quinas%20do%203DESIGN." target="_blank" rel="noopener" class="btn-pill btn-glass">
-                <span>Fechar 3 Máquinas</span>
-                <span class="circle-arrow" aria-hidden="true">↗</span>
-              </a>
-            </div>
-          </div>
-
-          <div class="bezel-shell reveal">
-            <div class="bezel-core price-core">
-              <div>
-                <div class="p-label">Acima de 3 Máquinas</div>
-                <div class="p-title">Corporativo</div>
-                <div class="p-value" style="font-size:26px;padding:6px 0;">Consultar valores</div>
-                <p class="p-desc">Pacote sob medida para médias e grandes gráficas.</p>
-              </div>
-              <ul class="p-list">
-                <li>4+ IPs autorizados</li>
-                <li>Condição comercial dedicada</li>
-                <li>Onboarding da equipe</li>
-                <li>Atendimento direto</li>
-              </ul>
-              <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Preciso%20consultar%20valores%20para%20acima%20de%203%20m%C3%A1quinas%20no%203DESIGN." target="_blank" rel="noopener" class="btn-pill btn-orange">
+              <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Preciso%20consultar%20valores%20da%20VEXOR%203D%20para%20acima%20de%203%20m%C3%A1quinas." target="_blank" rel="noopener" class="btn-vx btn-electric" style="width:100%;">
                 <span>Consultar Valores</span>
-                <span class="circle-arrow" aria-hidden="true">↗</span>
+                <span class="vx-arrow" aria-hidden="true">↗</span>
               </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="governance-bar reveal">
+          <span><strong style="color:var(--vx-text);">Ativação Direta &amp; Sem Pagamentos Online:</strong> Todas as assinaturas são fechadas diretamente via WhatsApp, com vinculação imediata dos IPs das máquinas contratadas.</span>
+          <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Quero%20falar%20diretamente%20sobre%20a%20assinatura%20VEXOR%203D." target="_blank" rel="noopener" class="mono" style="color:var(--vx-photon);font-weight:700;">LINHA DIRETA: (31) 99330-5095 ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 06. OPERATIONAL PROTOCOL FAQ (5 : 7) ==================== -->
+    <section class="sec-pad" id="faq">
+      <div class="container faq-split">
+        <div class="reveal">
+          <div class="eyebrow"><i></i> PROTOCOLO OPERACIONAL</div>
+          <h2 class="sec-title">Perguntas técnicas sobre rede, IP e operação.</h2>
+          <p class="sec-lead" style="font-size:15.5px;margin-bottom:24px;">
+            Transparência total sobre como o provisionamento por IP protege sua operação e agiliza o fluxo diário.
+          </p>
+          <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Tenho%20uma%20d%C3%BAvida%20t%C3%A9cnica%20sobre%20a%20VEXOR%203D." target="_blank" rel="noopener" class="btn-vx btn-graphite">
+            <span>Falar com Engenharia no WhatsApp</span>
+            <span class="vx-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <div class="faq-stack reveal">
+          <div class="faq-entry open">
+            <button class="faq-trigger" aria-expanded="true" aria-controls="faq-a1" onclick="toggleFaq(this)">
+              <span class="q-idx mono">Q.01</span>
+              <span class="q-txt">Como funciona o período gratuito de 3 dias e o bloqueio por IP?</span>
+              <span class="q-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-body" id="faq-a1">
+              Ao abrir o estúdio <code>/vinco</code> pela primeira vez, o sistema identifica automaticamente o IP da sua máquina e libera acesso integral por 72 horas corridas. Após os 3 dias, o IP é bloqueado no servidor e a tela exibe seu código IP com atalho direto para ativação da assinatura via WhatsApp.
+            </div>
+          </div>
+
+          <div class="faq-entry">
+            <button class="faq-trigger" aria-expanded="false" aria-controls="faq-a2" onclick="toggleFaq(this)">
+              <span class="q-idx mono">Q.02</span>
+              <span class="q-txt">Por que não há checkout de pagamento online no site?</span>
+              <span class="q-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-body" id="faq-a2">
+              Toda assinatura é formalizada diretamente comigo pelo WhatsApp <code>(31) 99330-5095</code>. Isso garante o cadastro exato dos IPs das estações da sua gráfica (1, 2, 3 ou mais máquinas) e suporte humano imediato na ativação.
+            </div>
+          </div>
+
+          <div class="faq-entry">
+            <button class="faq-trigger" aria-expanded="false" aria-controls="faq-a3" onclick="toggleFaq(this)">
+              <span class="q-idx mono">Q.03</span>
+              <span class="q-txt">O cliente que recebe o arquivo HTML 3D consome algum IP da minha licença?</span>
+              <span class="q-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-body" id="faq-a3">
+              Não. O arquivo <code>.html</code> 3D exportado pela VEXOR 3D é 100% autônomo e livre de bloqueio. Você pode enviá-lo para quantos clientes e compradores quiser abrirem no celular ou computador sem consumir nenhum IP da sua assinatura.
+            </div>
+          </div>
+
+          <div class="faq-entry">
+            <button class="faq-trigger" aria-expanded="false" aria-controls="faq-a4" onclick="toggleFaq(this)">
+              <span class="q-idx mono">Q.04</span>
+              <span class="q-txt">E se a operadora de internet trocar nosso IP ou mudarmos de computador?</span>
+              <span class="q-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-body" id="faq-a4">
+              Sempre que uma estação assinante precisar atualizar seu endereço IP por troca de máquina ou roteador, basta enviar o novo IP exibido na tela pelo WhatsApp que a substituição é realizada imediatamente no painel Multi-Tenant.
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- FAQ -->
-    <section id="faq" class="pad">
+    <!-- ==================== 07. MONOLITHIC CLOSING ==================== -->
+    <section class="sec-pad" style="border-bottom:none;">
       <div class="container">
-        <div class="sec-head reveal">
-          <div class="eyebrow"><span class="eyebrow-dot"></span> Perguntas Frequentes</div>
-          <h2>Teste grátis de 3 dias e liberação por IP.</h2>
-        </div>
-        <div class="faq-list reveal">
-          <div class="faq-item open">
-            <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">
-              <span>Como funciona o teste gratuito de 3 dias?</span>
-              <span class="faq-icon">+</span>
-            </button>
-            <div class="faq-a">Basta clicar em "Testar Grátis por 3 Dias". O sistema identifica o IP da sua máquina automaticamente e libera 100% dos recursos por 72 horas, sem pedir cartão ou cadastro. Passados os 3 dias, o seu IP é bloqueado automaticamente e aparece na tela o botão para assinar seu plano via WhatsApp.</div>
-          </div>
-          <div class="faq-item">
-            <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">
-              <span>Como funciona a assinatura depois dos 3 dias?</span>
-              <span class="faq-icon">+</span>
-            </button>
-            <div class="faq-a">Não há pagamentos online. Você fecha diretamente comigo pelo WhatsApp escolhendo 1, 2, 3 ou mais máquinas, e o IP da sua empresa é desbloqueado imediatamente como assinante ativo.</div>
-          </div>
-          <div class="faq-item">
-            <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">
-              <span>Preciso instalar algum programa pesado no computador?</span>
-              <span class="faq-icon">+</span>
-            </button>
-            <div class="faq-a">Não. O 3DESIGN roda 100% no navegador usando WebGL nativo. Funciona em Windows, Mac ou Linux sem exigir placa de vídeo dedicada.</div>
-          </div>
-          <div class="faq-item">
-            <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">
-              <span>Posso trocar um IP se mudar de computador ou internet?</span>
-              <span class="faq-icon">+</span>
-            </button>
-            <div class="faq-a">Sim! Sempre que um assinante precisar atualizar o IP de uma máquina, basta me chamar no WhatsApp que a substituição é feita na hora.</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Final CTA -->
-    <section class="pad" style="padding-top: 24px;">
-      <div class="container">
-        <div class="bezel-shell reveal">
-          <div class="bezel-core cta-core">
-            <h2>Comece agora seus 3 dias gratuitos no 3DESIGN.</h2>
-            <p>Clique abaixo para abrir o sistema liberado automaticamente pelo seu IP — ou fale comigo no WhatsApp para fechar o plano da sua gráfica.</p>
-            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;">
-              <a href="/vinco" class="btn-pill btn-orange">
-                <span>Testar Grátis por 3 Dias</span>
-                <span class="circle-arrow" aria-hidden="true">↗</span>
+        <div class="chassis-outer reveal">
+          <div class="chassis-inner closing-monolith">
+            <div>
+              <div class="eyebrow" style="margin-bottom:14px;"><i></i> PRONTO PARA OPERAÇÃO</div>
+              <h2 class="sec-title" style="margin-bottom:12px;">Coloque a engenharia tridimensional na linha de frente da sua gráfica.</h2>
+              <p style="color:var(--vx-steel);font-size:16px;max-width:54ch;">
+                Inicie agora suas 72 horas gratuitas nesta estação ou solicite o provisionamento definitivo para as máquinas da sua equipe.
+              </p>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <a href="/vinco" class="btn-vx btn-titanium">
+                <span>Abrir Estúdio VEXOR 3D (3 Dias Grátis)</span>
+                <span class="vx-arrow" aria-hidden="true">↗</span>
               </a>
-              <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Quero%20liberar%20o%203DESIGN%20na%20minha%20empresa." target="_blank" rel="noopener" class="btn-pill btn-glass">
-                <span>WhatsApp (31) 99330-5095</span>
-                <span class="circle-arrow" aria-hidden="true">↗</span>
+              <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Quero%20assinar%20e%20liberar%20os%20IPs%20da%20VEXOR%203D%20na%20minha%20empresa." target="_blank" rel="noopener" class="btn-vx btn-electric">
+                <span>Fechar Assinatura • (31) 99330-5095</span>
+                <span class="vx-arrow" aria-hidden="true">↗</span>
               </a>
             </div>
           </div>
@@ -789,82 +1370,454 @@
     </section>
   </main>
 
-  <footer>
-    <div class="container footer-row">
-      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-        <img src="/logo-3design.png" alt="3DESIGN" style="height:52px;width:auto;background:#fff;padding:5px 11px;border-radius:10px;" />
-        <span>© 2026 3DESIGN — Embalagens • Fechamento 3D • Projetos.</span>
+  <!-- ==================== COLOPHON ==================== -->
+  <footer class="colophon">
+    <div class="container colophon-grid">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <img src="/logo-vexor.svg" alt="VEXOR 3D" style="height:30px;width:auto;" />
+        <span class="mono" style="font-size:12px;">© 2026 VEXOR 3D • ENGENHARIA ESTRUTURAL &amp; FECHAMENTO TRIDIMENSIONAL</span>
       </div>
-      <div style="display:flex;gap:20px;">
-        <a href="/vinco">Testar Grátis / Entrar</a>
-        <a href="/admin">Painel Admin</a>
+      <div class="colophon-links">
+        <a href="/vinco">Estúdio CAD 3D</a>
+        <a href="/Plugin_Primacor3D_Illustrator.zip" download="Plugin_VEXOR3D_Illustrator.zip">Plugin Illustrator CC</a>
+        <a href="https://wa.me/5531993305095" target="_blank" rel="noopener">WhatsApp Comercial</a>
+        <a href="/admin">Console Admin</a>
       </div>
     </div>
   </footer>
 
+  <!-- Mobile Floating Thumb Dock -->
+  <div class="mobile-dock" id="mobile-dock">
+    <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20a%20VEXOR%203D." target="_blank" rel="noopener" class="dock-wa">WhatsApp</a>
+    <a href="/vinco" class="dock-studio">Estúdio 3D (72h) ↗</a>
+  </div>
+
+  <!-- Real Compiled VEXOR WebGL Engine + 5 ECMA Topologies -->
+  <script src="/vexor-engine.js"></script>
   <script>
-    // Mobile menu morph
-    var toggle = document.getElementById('menu-toggle');
-    var drawer = document.getElementById('mobile-drawer');
-    function closeMenu() {
-      toggle.setAttribute('aria-expanded', 'false');
-      drawer.classList.remove('open');
-      drawer.setAttribute('aria-hidden', 'true');
-    }
-    toggle.addEventListener('click', function() {
-      var open = toggle.getAttribute('aria-expanded') === 'true';
-      toggle.setAttribute('aria-expanded', String(!open));
-      drawer.classList.toggle('open', !open);
-      drawer.setAttribute('aria-hidden', String(open));
-    });
+    (function() {
+      /* ---------- 1. Navigation & Mobile Drawer ---------- */
+      var burger = document.getElementById('nav-burger');
+      var overlay = document.getElementById('mobile-overlay');
+      window.closeNav = function() {
+        burger.setAttribute('aria-expanded', 'false');
+        overlay.classList.remove('open');
+        overlay.setAttribute('aria-hidden', 'true');
+      };
+      burger.addEventListener('click', function() {
+        var open = burger.getAttribute('aria-expanded') === 'true';
+        burger.setAttribute('aria-expanded', String(!open));
+        overlay.classList.toggle('open', !open);
+        overlay.setAttribute('aria-hidden', String(open));
+      });
+      window.addEventListener('keydown', function(e) { if (e.key === 'Escape') window.closeNav(); });
 
-    // Interactive 3D Box Fold + Drag
-    var range = document.getElementById('fold-range');
-    var valEl = document.getElementById('fold-val');
-    var box = document.getElementById('box-3d');
-    var stage = document.getElementById('cad-stage');
-    var rotX = -24, rotY = 34, dragging = false, sx = 0, sy = 0;
+      window.toggleFaq = function(btn) {
+        var entry = btn.parentElement;
+        var open = entry.classList.toggle('open');
+        btn.setAttribute('aria-expanded', String(open));
+      };
 
-    range.addEventListener('input', function() {
-      var p = Number(range.value); // 0 = aberta, 100 = fechada
-      valEl.textContent = p + '%';
-      // 0..50%: abas de poeira dobram de 0° a 90°
-      var dust = Math.min(90, (p / 50) * 90);
-      // 30..100%: tampa fecha de 90° (aberta) até 0° (fechada)
-      var lid = Math.max(0, 90 - Math.max(0, (p - 25) / 75) * 90);
-      // 70..100%: lingueta dobra para dentro (-90°)
-      var tuck = -Math.max(0, (p - 60) / 40) * 90;
-      box.style.setProperty('--dust-angle', dust.toFixed(1) + 'deg');
-      box.style.setProperty('--lid-angle', lid.toFixed(1) + 'deg');
-      box.style.setProperty('--tuck-angle', tuck.toFixed(1) + 'deg');
-    });
+      /* Mobile Thumb Dock visibility */
+      var dock = document.getElementById('mobile-dock');
+      window.addEventListener('scroll', function() {
+        if (window.scrollY > 420) dock.classList.add('shown');
+        else dock.classList.remove('shown');
+      }, { passive: true });
 
-    stage.addEventListener('pointerdown', function(e) {
-      dragging = true; sx = e.clientX; sy = e.clientY;
-    });
-    window.addEventListener('pointermove', function(e) {
-      if (!dragging) return;
-      rotY += (e.clientX - sx) * 0.45;
-      rotX = Math.max(-55, Math.min(15, rotX - (e.clientY - sy) * 0.35));
-      sx = e.clientX; sy = e.clientY;
-      box.style.transform = 'rotateX(' + rotX + 'deg) rotateY(' + rotY + 'deg)';
-    });
-    window.addEventListener('pointerup', function() { dragging = false; });
+      /* ---------- 2. Procedural Studio UV Substrates (Panel-Anchored + Real Backside) ---------- */
+      function buildSubstrateTextures(model, theme) {
+        var S = 1024, SI = 512;
+        var ext = document.createElement('canvas'); ext.width = S; ext.height = S;
+        var intC = document.createElement('canvas'); intC.width = SI; intC.height = SI;
+        var gx = ext.getContext('2d'), gi = intC.getContext('2d');
+        var bx = model.box[0], by = model.box[1], bw = model.box[2], bh = model.box[3];
+        var tx = function(x) { return ((x - bx) / bw) * S; };
+        var ty = function(y) { return ((y - by) / bh) * S; };
+        var txi = function(x) { return (1 - (x - bx) / bw) * SI; };
+        var tyi = function(y) { return ((y - by) / bh) * SI; };
 
-    // Scroll reveal via IntersectionObserver
-    if ('IntersectionObserver' in window) {
-      var obs = new IntersectionObserver(function(entries) {
-        entries.forEach(function(entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-            obs.unobserve(entry.target);
+        if (theme === 'obsidian') {
+          var g0 = gx.createLinearGradient(0, 0, S, S);
+          g0.addColorStop(0, '#1b263b'); g0.addColorStop(0.5, '#121a2a'); g0.addColorStop(1, '#1e2c46');
+          gx.fillStyle = g0; gx.fillRect(0, 0, S, S);
+          gx.strokeStyle = 'rgba(124,196,255,0.065)'; gx.lineWidth = 1;
+          for (var i = 0; i < S; i += 32) {
+            gx.beginPath(); gx.moveTo(i, 0); gx.lineTo(i, S); gx.stroke();
+            gx.beginPath(); gx.moveTo(0, i); gx.lineTo(S, i); gx.stroke();
           }
+          gi.fillStyle = '#0e1524'; gi.fillRect(0, 0, SI, SI);
+        } else if (theme === 'duplex') {
+          var g1 = gx.createLinearGradient(0, 0, S, S);
+          g1.addColorStop(0, '#f5f8fc'); g1.addColorStop(1, '#dfe6f0');
+          gx.fillStyle = g1; gx.fillRect(0, 0, S, S);
+          gi.fillStyle = '#d3c4ae'; gi.fillRect(0, 0, SI, SI);
+          gi.strokeStyle = 'rgba(110,88,60,0.08)'; gi.lineWidth = 1;
+          for (var d = 0; d < SI; d += 5) { gi.beginPath(); gi.moveTo(0, d); gi.lineTo(SI, d); gi.stroke(); }
+        } else if (theme === 'kraft') {
+          var g2 = gx.createLinearGradient(0, 0, 0, S);
+          g2.addColorStop(0, '#b3895e'); g2.addColorStop(0.5, '#9d7349'); g2.addColorStop(1, '#ae8358');
+          gx.fillStyle = g2; gx.fillRect(0, 0, S, S);
+          gx.strokeStyle = 'rgba(56,33,14,0.10)'; gx.lineWidth = 1.5;
+          for (var k = 0; k < S; k += 5) {
+            gx.beginPath(); gx.moveTo(0, k); gx.lineTo(S, k + ((k % 10) - 5)); gx.stroke();
+          }
+          gi.fillStyle = '#8b653f'; gi.fillRect(0, 0, SI, SI);
+          gi.strokeStyle = 'rgba(45,26,10,0.12)'; gi.lineWidth = 1.2;
+          for (var ki = 0; ki < SI; ki += 5) { gi.beginPath(); gi.moveTo(0, ki); gi.lineTo(SI, ki); gi.stroke(); }
+        } else {
+          var g3 = gx.createLinearGradient(0, 0, S, S * 0.85);
+          g3.addColorStop(0, '#cbd5e1'); g3.addColorStop(0.26, '#f8fafc');
+          g3.addColorStop(0.52, '#7b8ba1'); g3.addColorStop(0.78, '#f1f5f9'); g3.addColorStop(1, '#94a3b8');
+          gx.fillStyle = g3; gx.fillRect(0, 0, S, S);
+          gx.strokeStyle = 'rgba(255,255,255,0.22)'; gx.lineWidth = 1;
+          for (var f = 0; f < S; f += 4) { gx.beginPath(); gx.moveTo(0, f); gx.lineTo(S, f); gx.stroke(); }
+          gi.fillStyle = '#e2e8f0'; gi.fillRect(0, 0, SI, SI);
+        }
+
+        /* Anchor pre-press editorial artwork strictly inside largest structural panel bounds */
+        var bestP = model.panels[0], bestArea = 0;
+        model.panels.forEach(function(p) {
+          var xs = p.pts.map(function(q){return q[0];}), ys = p.pts.map(function(q){return q[1];});
+          var a = (Math.max.apply(null,xs) - Math.min.apply(null,xs)) * (Math.max.apply(null,ys) - Math.min.apply(null,ys));
+          if (a > bestArea) { bestArea = a; bestP = p; }
         });
-      }, { threshold: 0.12 });
-      document.querySelectorAll('.reveal').forEach(function(el) { obs.observe(el); });
-    } else {
-      document.querySelectorAll('.reveal').forEach(function(el) { el.classList.add('visible'); });
-    }
+        if (bestP) {
+          var pxs = bestP.pts.map(function(q){return q[0];}), pys = bestP.pts.map(function(q){return q[1];});
+          var x0 = tx(Math.min.apply(null,pxs)), x1 = tx(Math.max.apply(null,pxs));
+          var y0 = ty(Math.min.apply(null,pys)), y1 = ty(Math.max.apply(null,pys));
+          var pw = Math.max(80, x1 - x0), ph = Math.max(80, y1 - y0);
+          var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+          var padX = pw * 0.10, cardW = pw - padX * 2, cardH = Math.min(ph * 0.56, 150);
+
+          gx.save();
+          if (theme === 'duplex') {
+            gx.fillStyle = '#0d1526';
+            gx.fillRect(x0 + padX, cy - cardH / 2, cardW, cardH);
+            gx.fillStyle = '#1e6bff';
+            gx.fillRect(x0 + padX, cy - cardH / 2, cardW, 7);
+          } else if (theme === 'foil') {
+            gx.fillStyle = 'rgba(13, 21, 38, 0.88)';
+            gx.fillRect(x0 + padX, cy - cardH / 2, cardW, cardH);
+            gx.strokeStyle = '#7cc4ff'; gx.lineWidth = 2;
+            gx.strokeRect(x0 + padX, cy - cardH / 2, cardW, cardH);
+          } else if (theme === 'kraft') {
+            gx.strokeStyle = 'rgba(32, 18, 8, 0.72)'; gx.lineWidth = 2.5;
+            gx.strokeRect(x0 + padX, cy - cardH / 2, cardW, cardH);
+          }
+
+          gx.translate(cx, cy);
+          gx.textAlign = 'center';
+          var titleSize = Math.max(18, Math.min(34, Math.round(cardW * 0.16)));
+          var subSize = Math.max(11, Math.min(15, Math.round(cardW * 0.075)));
+          gx.fillStyle = theme === 'kraft' ? '#1f1208' : '#f8fafc';
+          gx.font = '700 ' + titleSize + 'px "Space Grotesk", sans-serif';
+          gx.fillText('VEXOR 3D', 0, -4);
+          gx.fillStyle = theme === 'kraft' ? '#3b2310' : '#7cc4ff';
+          gx.font = '600 ' + subSize + 'px "JetBrains Mono", monospace';
+          gx.fillText(model.code, 0, subSize + 6);
+          gx.restore();
+        }
+
+        /* Project exact real 2D cut & crease lines onto both Exterior and Interior UV surfaces */
+        model.segs.forEach(function(sg) {
+          gx.beginPath();
+          gx.moveTo(tx(sg[0]), ty(sg[1]));
+          gx.lineTo(tx(sg[2]), ty(sg[3]));
+          if (sg[4] === 1) {
+            gx.setLineDash(theme === 'obsidian' ? [9, 6] : [6, 6]);
+            gx.strokeStyle = theme === 'obsidian' ? 'rgba(0, 229, 153, 0.88)' : 'rgba(15, 23, 42, 0.24)';
+            gx.lineWidth = theme === 'obsidian' ? 2.6 : 1.8;
+
+            gi.beginPath();
+            gi.moveTo(txi(sg[0]), tyi(sg[1]));
+            gi.lineTo(txi(sg[2]), tyi(sg[3]));
+            gi.strokeStyle = theme === 'obsidian' ? 'rgba(0, 229, 153, 0.40)' : 'rgba(15, 23, 42, 0.22)';
+            gi.lineWidth = 1.4;
+            gi.stroke();
+          } else {
+            gx.setLineDash([]);
+            gx.strokeStyle = theme === 'obsidian' ? 'rgba(255, 59, 78, 0.92)' : 'rgba(15, 23, 42, 0.36)';
+            gx.lineWidth = theme === 'obsidian' ? 3.0 : 2.0;
+          }
+          gx.stroke();
+        });
+        gx.setLineDash([]);
+        return [ext, intC];
+      }
+
+      /* Render 2D SVG Die-line mini-blueprint & live fold angle sync */
+      function renderDielineSvg(model) {
+        var svg = document.getElementById('vx-dieline-svg');
+        var b = model.bbox;
+        var pad = Math.max(b.w, b.h) * 0.07;
+        svg.setAttribute('viewBox', (b.x - pad) + ' ' + (b.y - pad) + ' ' + (b.w + pad * 2) + ' ' + (b.h + pad * 2));
+        var sw = Math.max(b.w, b.h) * 0.011;
+        var pathsCut = [], pathsCrease = [];
+        model.segs.forEach(function(s) {
+          var cmd = 'M' + s[0] + ' ' + s[1] + 'L' + s[2] + ' ' + s[3];
+          if (s[4] === 1) pathsCrease.push(cmd); else pathsCut.push(cmd);
+        });
+        svg.innerHTML =
+          '<path id="vx-2d-crease" d="' + pathsCrease.join('') + '" stroke="#00E599" stroke-width="' + sw + '" stroke-dasharray="' + (sw*2.5) + ' ' + (sw*1.8) + '" fill="none"/>' +
+          '<path d="' + pathsCut.join('') + '" stroke="#FF3B4E" stroke-width="' + (sw*1.15) + '" fill="none"/>';
+        document.getElementById('hud-flat-dim').textContent = Math.round(b.w) + '×' + Math.round(b.h) + ' mm';
+      }
+
+      function syncFoldTelemetry(pct) {
+        foldInput.value = pct;
+        foldInput.style.setProperty('--fold-pct', pct + '%');
+        foldVal.textContent = pct + '%';
+        var degEl = document.getElementById('hud-fold-deg');
+        if (degEl) degEl.textContent = 'VINCO ' + Math.round(pct * 0.9) + '°';
+        var crEl = document.getElementById('vx-2d-crease');
+        if (crEl) crEl.setAttribute('stroke-opacity', (0.45 + (pct / 100) * 0.55).toFixed(2));
+        if (viewer) viewer.setFold(pct / 100);
+      }
+
+      /* ---------- 3. Boot Real WebGL Viewer3D in Hero ---------- */
+      var canvas = document.getElementById('vx-hero-gl');
+      var viewer = window.VEXOR_VIEWER3D && window.VEXOR_VIEWER3D(canvas);
+      var models = window.VEXOR_MODELS || [];
+      var curIdx = 0, curSub = 'obsidian', isWire = false, isSpin = true, inViewport = true;
+      var foldInput = document.getElementById('vx-fold');
+      var foldVal = document.getElementById('vx-fold-val');
+
+      function loadShowcaseModel(idx, animateIntro) {
+        if (!viewer || !models[idx]) return;
+        curIdx = idx;
+        var m = models[idx];
+        var texs = buildSubstrateTextures(m, curSub);
+        viewer.setTexture(0, texs[0]);
+        viewer.setTexture(1, texs[1]);
+        viewer.setModel({ panels: m.panels, box: m.box, thickness: m.thickness, axis: m.axis });
+        viewer.setView(m.yaw, m.pitch);
+        viewer.setWireframe(isWire);
+        viewer.setSpin(isSpin && inViewport);
+
+        document.getElementById('hud-model-title').textContent = m.code + ' — ' + m.title;
+        document.getElementById('hud-model-meta').textContent =
+          m.panelCount + ' PAINÉIS • ' + m.segCount + ' SEGMENTOS • ' + m.dims.L + '×' + m.dims.W + '×' + m.dims.D + ' mm';
+        renderDielineSvg(m);
+
+        if (animateIntro && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          var start = performance.now(), dur = 1500, from = 12, to = 92;
+          function tick(now) {
+            var t = Math.min(1, (now - start) / dur);
+            var e = 1 - Math.pow(1 - t, 3);
+            var v = Math.round(from + (to - from) * e);
+            syncFoldTelemetry(v);
+            if (t < 1) requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+        } else {
+          syncFoldTelemetry(Number(foldInput.value));
+        }
+      }
+
+      if (viewer && models.length) {
+        loadShowcaseModel(0, true);
+
+        document.querySelectorAll('.model-tab').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            document.querySelectorAll('.model-tab').forEach(function(b) {
+              b.classList.remove('active'); b.setAttribute('aria-selected', 'false');
+            });
+            btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
+            loadShowcaseModel(Number(btn.dataset.model), true);
+          });
+        });
+
+        document.querySelectorAll('.sub-chip').forEach(function(chip) {
+          chip.addEventListener('click', function() {
+            document.querySelectorAll('.sub-chip').forEach(function(c) {
+              c.classList.remove('active'); c.setAttribute('aria-pressed', 'false');
+            });
+            chip.classList.add('active'); chip.setAttribute('aria-pressed', 'true');
+            curSub = chip.dataset.sub;
+            var texs = buildSubstrateTextures(models[curIdx], curSub);
+            viewer.setTexture(0, texs[0]);
+            viewer.setTexture(1, texs[1]);
+          });
+        });
+
+        foldInput.addEventListener('input', function() {
+          syncFoldTelemetry(Number(foldInput.value));
+        });
+
+        var btnSpin = document.getElementById('btn-spin');
+        var btnWire = document.getElementById('btn-wire');
+        btnSpin.addEventListener('click', function() {
+          isSpin = !isSpin;
+          btnSpin.classList.toggle('active', isSpin);
+          btnSpin.setAttribute('aria-pressed', String(isSpin));
+          viewer.setSpin(isSpin && inViewport);
+        });
+        canvas.addEventListener('spinstop', function() {
+          isSpin = false; btnSpin.classList.remove('active'); btnSpin.setAttribute('aria-pressed', 'false');
+        });
+        btnWire.addEventListener('click', function() {
+          isWire = !isWire;
+          btnWire.classList.toggle('active', isWire);
+          btnWire.setAttribute('aria-pressed', String(isWire));
+          viewer.setWireframe(isWire);
+        });
+        document.getElementById('btn-zoom-in').addEventListener('click', function() { if (viewer.zoom) viewer.zoom(0.86); });
+        document.getElementById('btn-zoom-out').addEventListener('click', function() { if (viewer.zoom) viewer.zoom(1.16); });
+
+        /* Auto-pause WebGL loop when scrolled off-screen for zero idle GPU drain */
+        if ('IntersectionObserver' in window) {
+          new IntersectionObserver(function(entries) {
+            inViewport = entries[0].isIntersecting;
+            viewer.setSpin(isSpin && inViewport);
+          }, { threshold: 0.05 }).observe(canvas);
+        }
+      }
+
+      /* ---------- 4. Interactive Sheet Imposition Simulator (Real Interlocking Nesting) ---------- */
+      var impState = { w: 960, h: 660, name: 'BB Brasil', mode: 'nest' };
+      function renderImposition() {
+        var svg = document.getElementById('vx-imp-svg');
+        if (!svg) return;
+        var W = impState.w, H = impState.h, mode = impState.mode;
+        var grip = 15, margin = 10;
+        var gap = mode === 'single' ? 0 : 6;
+        /* Authentic carton blank: body 152x88 mm + asymmetric tuck flap 68x28 mm (total blank height 116 mm) */
+        var itemW = 152, bodyMm = 88, flapMm = 28, fullH = bodyMm + flapMm;
+        /* In Head-to-Head 0°/180° nesting, opposing tuck flaps interlock side-by-side inside the 28 mm flap band! */
+        var pairPitch = mode === 'grid'
+          ? (fullH * 2 + gap * 2)
+          : (bodyMm * 2 + flapMm + gap * 2);
+
+        var usableW = W - margin * 2, usableH = H - grip - margin;
+        var cols = Math.max(1, Math.floor((usableW + gap) / (itemW + gap)));
+        var pairs = Math.floor((usableH + gap) / pairPitch);
+        var remH = usableH - pairs * pairPitch + (pairs > 0 ? gap : 0);
+        var extraRow = remH >= fullH ? 1 : 0;
+        var rows = Math.max(1, pairs * 2 + extraRow);
+        var poses = cols * rows;
+
+        /* Exact polygon blank area = body (152x88) + tuck flap (68x28) */
+        var trueBlankArea = (itemW * bodyMm) + (68 * flapMm);
+        var eff = ((poses * trueBlankArea) / (W * H)) * 100;
+        var sheetsPerK = Math.ceil(1000 / poses);
+        var sharedMeters = mode === 'single'
+          ? (((cols - 1) * rows * bodyMm + Math.floor(rows / 2) * cols * 68) / 1000).toFixed(1)
+          : '0.0';
+
+        document.getElementById('kpi-poses').textContent = poses + ' un';
+        document.getElementById('kpi-eff').textContent = eff.toFixed(1) + '%';
+        document.getElementById('kpi-sheets').textContent = sheetsPerK + ' fls';
+        document.getElementById('kpi-gap').textContent = mode === 'single'
+          ? ('0 mm (−' + sharedMeters + 'm lâmina)')
+          : '6.0 mm';
+        document.getElementById('imp-sheet-label').textContent =
+          'FOLHA: ' + impState.name.toUpperCase() + ' (' + W + ' × ' + H + ' mm) • PINÇA 15 mm • FIBRA ⟷';
+
+        var pad = 24;
+        var scale = Math.min((760 - pad * 2) / W, (310 - pad * 2) / H);
+        var sw = W * scale, sh = H * scale;
+        var ox = (760 - sw) / 2, oy = (310 - sh) / 2;
+
+        /* Compute exact row Y coordinates with real head-to-head flap interlocking */
+        var rowYs = [], curY = 0;
+        for (var rr = 0; rr < rows; rr++) {
+          rowYs.push(curY);
+          if (mode === 'grid') {
+            curY += fullH + gap;
+          } else {
+            curY += (rr % 2 === 0) ? (bodyMm + gap) : (bodyMm + flapMm + gap);
+          }
+        }
+        var totalUsedH = rowYs[rows - 1] + fullH;
+        var gridW = cols * itemW + (cols - 1) * gap;
+        var startX = ox + ((W - gridW) / 2) * scale;
+        var startY = oy + (margin + Math.max(0, (usableH - totalUsedH) / 2)) * scale;
+
+        var html = [];
+        html.push('<rect x="' + ox.toFixed(1) + '" y="' + oy.toFixed(1) + '" width="' + sw.toFixed(1) + '" height="' + sh.toFixed(1) + '" rx="4" fill="#0B111D" stroke="#334155" stroke-width="1.5"/>');
+        /* CMYK Control Strip + Registration Marks + Gripper Margin */
+        var gripH = grip * scale;
+        html.push('<rect x="' + ox.toFixed(1) + '" y="' + (oy + sh - gripH).toFixed(1) + '" width="' + sw.toFixed(1) + '" height="' + gripH.toFixed(1) + '" fill="rgba(255,176,32,0.11)" stroke="rgba(255,176,32,0.38)" stroke-width="0.8"/>');
+        var cmyk = ['#00E5FF','#FF2E93','#FFD600','#94A3B8'];
+        for (var cb = 0; cb < 16; cb++) {
+          html.push('<rect x="' + (ox + 16 + cb * 9) + '" y="' + (oy + 4).toFixed(1) + '" width="7" height="3.5" fill="' + cmyk[cb % 4] + '" opacity="0.75"/>');
+        }
+        html.push('<circle cx="' + (ox + 8).toFixed(1) + '" cy="' + (oy + sh / 2).toFixed(1) + '" r="3.2" stroke="#7CC4FF" stroke-width="0.8" fill="none"/>');
+        html.push('<circle cx="' + (ox + sw - 8).toFixed(1) + '" cy="' + (oy + sh / 2).toFixed(1) + '" r="3.2" stroke="#7CC4FF" stroke-width="0.8" fill="none"/>');
+
+        for (var r = 0; r < rows; r++) {
+          var inv = (mode !== 'grid') && (r % 2 === 1);
+          for (var c = 0; c < cols; c++) {
+            var px = startX + c * (itemW + gap) * scale;
+            var py = startY + rowYs[r] * scale;
+            var pw = itemW * scale, bH = bodyMm * scale, fH = flapMm * scale;
+            var fW = 68 * scale;
+            /* Row 0 (0°): body on top, tuck flap protruding down on LEFT shoulder.
+               Row 1 (180°): body on bottom, tuck flap protruding up on RIGHT shoulder — true interlocking! */
+            var bodyY = inv ? (py + fH) : py;
+            var flapY = inv ? py : (py + bH);
+            var flapX = inv ? (px + pw - fW - pw * 0.04) : (px + pw * 0.04);
+            var cutCol = mode === 'single' ? '#38BDF8' : '#FF3B4E';
+
+            html.push('<rect x="' + px.toFixed(1) + '" y="' + bodyY.toFixed(1) + '" width="' + pw.toFixed(1) + '" height="' + bH.toFixed(1) + '" fill="rgba(30,107,255,0.13)" stroke="' + cutCol + '" stroke-width="1.05"/>');
+            html.push('<rect x="' + flapX.toFixed(1) + '" y="' + flapY.toFixed(1) + '" width="' + fW.toFixed(1) + '" height="' + fH.toFixed(1) + '" fill="rgba(0,229,153,0.12)" stroke="#FF3B4E" stroke-width="1"/>');
+            html.push('<line x1="' + flapX.toFixed(1) + '" y1="' + (inv ? bodyY : flapY).toFixed(1) + '" x2="' + (flapX + fW).toFixed(1) + '" y2="' + (inv ? bodyY : flapY).toFixed(1) + '" stroke="#00E599" stroke-width="0.95" stroke-dasharray="2 2"/>');
+            html.push('<line x1="' + (px + pw*0.26).toFixed(1) + '" y1="' + bodyY.toFixed(1) + '" x2="' + (px + pw*0.26).toFixed(1) + '" y2="' + (bodyY + bH).toFixed(1) + '" stroke="#00E599" stroke-width="0.8" stroke-dasharray="2 2"/>');
+            html.push('<line x1="' + (px + pw*0.52).toFixed(1) + '" y1="' + bodyY.toFixed(1) + '" x2="' + (px + pw*0.52).toFixed(1) + '" y2="' + (bodyY + bH).toFixed(1) + '" stroke="#00E599" stroke-width="0.8" stroke-dasharray="2 2"/>');
+            html.push('<line x1="' + (px + pw*0.78).toFixed(1) + '" y1="' + bodyY.toFixed(1) + '" x2="' + (px + pw*0.78).toFixed(1) + '" y2="' + (bodyY + bH).toFixed(1) + '" stroke="#00E599" stroke-width="0.8" stroke-dasharray="2 2"/>');
+          }
+        }
+        svg.innerHTML = html.join('');
+      }
+      renderImposition();
+
+      document.querySelectorAll('#imp-sheets .imp-chip').forEach(function(b) {
+        b.addEventListener('click', function() {
+          document.querySelectorAll('#imp-sheets .imp-chip').forEach(function(x){
+            x.classList.remove('active'); x.setAttribute('aria-pressed', 'false');
+          });
+          b.classList.add('active'); b.setAttribute('aria-pressed', 'true');
+          impState.w = Number(b.dataset.w); impState.h = Number(b.dataset.h); impState.name = b.dataset.name;
+          renderImposition();
+        });
+      });
+      document.querySelectorAll('#imp-modes .imp-chip').forEach(function(b) {
+        b.addEventListener('click', function() {
+          document.querySelectorAll('#imp-modes .imp-chip').forEach(function(x){
+            x.classList.remove('active'); x.setAttribute('aria-pressed', 'false');
+          });
+          b.classList.add('active'); b.setAttribute('aria-pressed', 'true');
+          impState.mode = b.dataset.mode;
+          renderImposition();
+        });
+      });
+
+      /* ---------- 5. Scroll Reveal & Sticky Stage Highlight ---------- */
+      if ('IntersectionObserver' in window) {
+        var revObs = new IntersectionObserver(function(entries) {
+          entries.forEach(function(en) {
+            if (en.isIntersecting) { en.target.classList.add('in'); revObs.unobserve(en.target); }
+          });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(function(el) { revObs.observe(el); });
+
+        var navItems = document.querySelectorAll('.stage-nav-item');
+        var stObs = new IntersectionObserver(function(entries) {
+          entries.forEach(function(en) {
+            if (en.isIntersecting) {
+              var id = '#' + en.target.id;
+              navItems.forEach(function(a) { a.classList.toggle('active', a.getAttribute('href') === id); });
+            }
+          });
+        }, { rootMargin: '-30% 0px -55% 0px' });
+        ['st-01','st-02','st-03','st-04'].forEach(function(id) {
+          var el = document.getElementById(id); if (el) stObs.observe(el);
+        });
+      } else {
+        document.querySelectorAll('.reveal').forEach(function(el) { el.classList.add('in'); });
+      }
+    })();
   </script>
 </body>
 </html>

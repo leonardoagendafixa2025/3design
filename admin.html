@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Admin Multi-Tenant • 3DESIGN</title>
-  <link rel="icon" type="image/png" href="/favicon.png" />
+  <title>Console Admin Multi-Tenant • VEXOR 3D</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <style>
-    :root { --bg:#070b14; --card:#111827; --border:#1f2937; --text:#f8fafc; --muted:#94a3b8; --blue:#3b82f6; --green:#22c55e; --orange:#ff6b00; --red:#ef4444; }
+    :root { --bg:#06080d; --card:#101623; --border:#1e293b; --text:#f2f5fa; --muted:#94a3b8; --blue:#1e6bff; --green:#00c885; --orange:#1e6bff; --red:#ef4444; }
     * { box-sizing:border-box; }
     body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:24px; }
     .wrap { max-width:1120px; margin:0 auto; }
@@ -34,8 +34,8 @@
 <body>
   <div class="wrap">
     <div id="login-box" class="card">
-      <img src="/logo-3design.png" alt="3DESIGN" style="height:64px;width:auto;border-radius:10px;background:#fff;padding:6px 12px;margin:0 auto 14px;display:block;" />
-      <h2 style="margin-top:0;">Painel Admin • 3DESIGN</h2>
+      <img src="/logo-vexor.svg" alt="VEXOR 3D" style="height:40px;width:auto;margin:0 auto 16px;display:block;" />
+      <h2 style="margin-top:0;">Console Admin • VEXOR 3D</h2>
       <p class="muted">Digite a senha administrativa para gerenciar clientes, testes de 3 dias e IPs.</p>
       <div style="display:flex;gap:8px;margin-top:14px;">
         <input id="pwd" type="password" placeholder="Senha admin" style="flex:1;" />
@@ -47,9 +47,9 @@
     <div id="app" style="display:none;">
       <div class="top">
         <div style="display:flex;align-items:center;gap:14px;">
-          <img src="/logo-3design.png" alt="3DESIGN" style="height:52px;width:auto;border-radius:10px;background:#fff;padding:4px 10px;" />
+          <img src="/logo-vexor.svg" alt="VEXOR 3D" style="height:34px;width:auto;" />
           <div>
-            <h1>Gestão Multi-Tenant &amp; Teste Grátis (3 Dias)</h1>
+            <h1>Gestão Multi-Tenant &amp; Homologação 72h</h1>
             <div class="muted">Controle de IPs em teste gratuito e assinaturas fechadas (1, 2, 3+ máquinas)</div>
           </div>
         </div>
@@ -179,7 +179,7 @@
           action: 'update_tenant',
           id,
           name,
-          company: 'Assinante 3DESIGN',
+          company: 'Assinante VEXOR 3D',
           max_machines,
           plan_label: max_machines + ' Máquina(s)',
           active: true,
