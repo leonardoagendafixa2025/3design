@@ -1143,15 +1143,16 @@ body.cep-mode canvas#gl { width: 100% !important; height: 100% !important; displ
 </style>
 </head><body>
 <!-- IP_GATE_START -->
-<div id="ip-gate-overlay" style="position:fixed;inset:0;z-index:999999;background:#0a0d14;color:#f1f5f9;display:flex;align-items:center;justify-content:center;font-family:'Barlow',system-ui,sans-serif;padding:24px;">
-  <div style="max-width:460px;width:100%;background:#111827;border:1px solid #1e293b;border-radius:16px;padding:32px;text-align:center;box-shadow:0 25px 50px -12px rgba(0,0,0,0.6);">
-    <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(59,130,246,0.12);color:#60a5fa;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:16px;">3DESIGN • MULTI-TENANT</div>
-    <h2 id="ip-gate-title" style="margin:0 0 10px;font-size:22px;font-weight:700;">Verificando licença por IP...</h2>
-    <p id="ip-gate-msg" style="margin:0 0 20px;color:#94a3b8;font-size:14px;line-height:1.6;">Aguarde um instante enquanto validamos o acesso desta máquina.</p>
-    <div id="ip-gate-ip" style="display:none;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px 14px;font-family:monospace;font-size:14px;color:#38bdf8;margin-bottom:20px;"></div>
+<div id="ip-gate-overlay" style="position:fixed;inset:0;z-index:999999;background:#060911;color:#f8fafc;display:flex;align-items:center;justify-content:center;font-family:'Barlow',system-ui,sans-serif;padding:24px;">
+  <div style="max-width:480px;width:100%;background:#0f172a;border:1px solid rgba(255,107,0,0.3);border-radius:20px;padding:34px 30px;text-align:center;box-shadow:0 25px 60px -12px rgba(0,0,0,0.75);">
+    <img src="/logo-3design.png" alt="3DESIGN" style="height:58px;width:auto;background:#fff;padding:6px 12px;border-radius:12px;margin:0 auto 16px;display:block;box-shadow:0 6px 18px rgba(0,0,0,0.35);" />
+    <div id="ip-gate-badge" style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,107,0,0.14);color:#ff8a2b;padding:5px 14px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:14px;">3DESIGN • CONTROLE POR IP</div>
+    <h2 id="ip-gate-title" style="margin:0 0 10px;font-size:23px;font-weight:700;">Validando seu acesso...</h2>
+    <p id="ip-gate-msg" style="margin:0 0 20px;color:#94a3b8;font-size:15px;line-height:1.6;">Verificando licença ou liberando seu teste gratuito de 3 dias.</p>
+    <div id="ip-gate-ip" style="display:none;background:#080d1a;border:1px solid #1e293b;border-radius:10px;padding:11px 14px;font-family:monospace;font-size:14px;color:#38bdf8;margin-bottom:20px;"></div>
     <div id="ip-gate-actions" style="display:none;flex-direction:column;gap:10px;">
-      <a id="ip-gate-wa" href="https://wa.me/5531993305095" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#16a34a;color:#fff;text-decoration:none;font-weight:700;padding:13px 20px;border-radius:10px;font-size:15px;">Liberar meu IP via WhatsApp</a>
-      <a href="/" style="color:#94a3b8;text-decoration:none;font-size:13px;padding:8px;">Voltar para a página inicial</a>
+      <a id="ip-gate-wa" href="https://wa.me/5531993305095" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#ff6b00,#e8590c);color:#fff;text-decoration:none;font-weight:700;padding:14px 20px;border-radius:12px;font-size:15px;box-shadow:0 10px 25px -8px rgba(255,107,0,0.5);">Assinar Agora via WhatsApp</a>
+      <a href="/#planos" style="display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#e2e8f0;text-decoration:none;font-weight:600;padding:11px 16px;border-radius:12px;font-size:14px;">Ver Planos por Máquina (1, 2, 3+ IPs)</a>
     </div>
   </div>
 </div>
@@ -1160,28 +1161,51 @@ body.cep-mode canvas#gl { width: 100% !important; height: 100% !important; displ
   var overlay = document.getElementById('ip-gate-overlay');
   var title = document.getElementById('ip-gate-title');
   var msg = document.getElementById('ip-gate-msg');
+  var badge = document.getElementById('ip-gate-badge');
   var ipBox = document.getElementById('ip-gate-ip');
   var actions = document.getElementById('ip-gate-actions');
   var wa = document.getElementById('ip-gate-wa');
+
+  function showTrialBanner(data) {
+    var bar = document.createElement('div');
+    var restText = (data.hours_left && data.hours_left <= 24)
+      ? ('restam ' + data.hours_left + 'h')
+      : ('restam ' + (data.days_left || 3) + ' dia(s)');
+    var waUrl = 'https://wa.me/5531993305095?text=' + encodeURIComponent('Olá! Estou usando o Teste Grátis do 3DESIGN no IP ' + data.ip + ' e quero assinar um plano.');
+    bar.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:99990;background:rgba(15,23,42,0.94);backdrop-filter:blur(12px);border:1px solid rgba(255,107,0,0.45);color:#f8fafc;padding:9px 14px;border-radius:999px;font-family:Barlow,system-ui,sans-serif;font-size:13px;display:flex;align-items:center;gap:10px;box-shadow:0 12px 30px rgba(0,0,0,0.45);';
+    bar.innerHTML = '<span style="width:8px;height:8px;border-radius:99px;background:#ff6b00;box-shadow:0 0 8px #ff6b00;display:inline-block;"></span>'
+      + '<span><strong>Teste Grátis:</strong> ' + restText + '</span>'
+      + '<a href="' + waUrl + '" target="_blank" rel="noopener" style="background:#ff6b00;color:#fff;text-decoration:none;font-weight:700;padding:4px 11px;border-radius:999px;font-size:12px;">Assinar ↗</a>'
+      + '<button title="Ocultar aviso" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:16px;line-height:1;padding:0 2px;" onclick="this.parentElement.remove()">×</button>';
+    document.body.appendChild(bar);
+  }
+
   fetch('/api/verify-ip', { cache: 'no-store' })
     .then(function(r){ return r.json().then(function(d){ return { ok: r.ok, data: d }; }); })
     .then(function(res){
       if (res.ok && res.data && res.data.allowed) {
         window.__PRIMACOR_TENANT__ = res.data.tenant;
         overlay.remove();
+        if (res.data.is_trial) {
+          showTrialBanner(res.data);
+        }
       } else {
-        var ip = (res.data && res.data.ip) ? res.data.ip : 'desconhecido';
-        title.textContent = 'Acesso restrito por IP';
-        msg.textContent = (res.data && res.data.message) ? res.data.message : 'Este IP não possui uma assinatura ativa.';
+        var d = res.data || {};
+        var ip = d.ip || 'desconhecido';
+        if (d.reason === 'TRIAL_EXPIRED') {
+          badge.textContent = 'TESTE GRÁTIS ENCERRADO';
+        }
+        title.textContent = d.title || 'Período gratuito encerrado';
+        msg.textContent = d.message || 'Seu período gratuito de 3 dias encerrou. Fale conosco para assinar um plano.';
         ipBox.style.display = 'block';
         ipBox.textContent = 'Seu IP atual: ' + ip;
-        wa.href = 'https://wa.me/5531993305095?text=' + encodeURIComponent('Olá! Gostaria de liberar o acesso ao 3DESIGN para o meu IP: ' + ip);
+        wa.href = 'https://wa.me/5531993305095?text=' + encodeURIComponent('Olá! Meu teste gratuito de 3 dias no 3DESIGN terminou e quero assinar um plano para liberar meu IP: ' + ip);
         actions.style.display = 'flex';
       }
     })
     .catch(function(){
       title.textContent = 'Erro ao validar IP';
-      msg.textContent = 'Não foi possível verificar sua licença no momento. Tente novamente ou fale conosco.';
+      msg.textContent = 'Não foi possível verificar sua licença no momento. Tente atualizar a página ou fale conosco.';
       actions.style.display = 'flex';
     });
 })();

@@ -59,33 +59,34 @@
 
     /* Fluid Island Navbar */
     .nav-wrap {
-      position: fixed; top: 18px; left: 0; right: 0; z-index: 50;
+      position: fixed; top: 14px; left: 0; right: 0; z-index: 50;
       display: flex; justify-content: center; padding: 0 16px;
       pointer-events: none;
     }
     .island-nav {
       pointer-events: auto;
       display: flex; align-items: center; justify-content: space-between; gap: 28px;
-      background: rgba(10, 16, 29, 0.78);
+      background: rgba(10, 16, 29, 0.84);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      border-radius: 999px;
-      padding: 8px 10px 8px 18px;
-      max-width: 960px; width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 22px 50px -15px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      border-radius: 22px;
+      padding: 10px 18px;
+      max-width: 1140px; width: 100%;
     }
     .brand {
-      display: flex; align-items: center; gap: 10px;
-      font-family: 'Space Grotesk', sans-serif;
-      font-weight: 700; font-size: 18px; letter-spacing: 0.03em;
+      display: flex; align-items: center; gap: 12px;
+      flex-shrink: 0;
     }
     .brand img {
-      height: 44px; width: auto; border-radius: 10px;
-      background: #fff; padding: 4px 10px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+      height: 68px; width: auto; border-radius: 14px;
+      background: #ffffff; padding: 6px 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 107, 0, 0.28);
       display: block;
+      transition: transform .3s var(--ease-spring);
     }
+    .brand:hover img { transform: scale(1.03); }
     .nav-links {
       display: flex; align-items: center; gap: 24px;
       font-size: 14px; font-weight: 600; color: var(--muted);
@@ -201,7 +202,7 @@
     .hero {
       min-height: 100dvh;
       display: flex; align-items: center;
-      padding: 128px 0 72px;
+      padding: 148px 0 72px;
     }
     .hero-grid {
       display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 40px; align-items: center;
@@ -441,7 +442,8 @@
     @media (max-width: 640px) {
       .pricing-grid { grid-template-columns: 1fr; }
       section.pad { padding: 72px 0; }
-      .hero { padding: 110px 0 48px; }
+      .hero { padding: 126px 0 48px; }
+      .brand img { height: 54px; padding: 5px 10px; }
     }
   </style>
 </head>
@@ -461,12 +463,12 @@
         <a href="#faq">Dúvidas</a>
       </div>
       <div class="nav-actions">
-        <a href="/vinco" class="btn-pill btn-glass btn-sm nav-desktop-cta">
-          <span>Acessar Sistema</span>
+        <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Quero%20conhecer%20os%20planos%20do%203DESIGN." target="_blank" rel="noopener" class="btn-pill btn-glass btn-sm nav-desktop-cta">
+          <span>WhatsApp</span>
           <span class="circle-arrow" aria-hidden="true">↗</span>
         </a>
-        <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Quero%20conhecer%20o%203DESIGN." target="_blank" rel="noopener" class="btn-pill btn-orange btn-sm nav-desktop-cta">
-          <span>WhatsApp</span>
+        <a href="/vinco" class="btn-pill btn-orange btn-sm nav-desktop-cta">
+          <span>Testar Grátis 3 Dias</span>
           <span class="circle-arrow" aria-hidden="true">↗</span>
         </a>
         <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menu" aria-expanded="false">
@@ -481,7 +483,7 @@
     <a href="#recursos" onclick="closeMenu()">Recursos</a>
     <a href="#planos" onclick="closeMenu()">Planos por IP</a>
     <a href="#faq" onclick="closeMenu()">Dúvidas</a>
-    <a href="/vinco" style="color:var(--orange-bright);">Acessar Sistema ↗</a>
+    <a href="/vinco" style="color:var(--orange-bright);">Testar Grátis 3 Dias ↗</a>
   </div>
 
   <main>
@@ -489,23 +491,23 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <div class="eyebrow"><span class="eyebrow-dot"></span> CAD 3D de Embalagens • Multi-Tenant por IP</div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Teste Grátis por 3 Dias • Liberação Automática por IP</div>
           <h1>Dobre, visualize e aprove embalagens em <span class="highlight">3D em segundos</span>.</h1>
-          <p class="hero-lead">O estúdio WebGL feito para gráficas, convertedoras e designers de embalagens. Importe facas em PDF, DXF, DWG ou SVG, aplique a arte e envie um protótipo 3D interativo para seu cliente aprovar sem instalar nada.</p>
+          <p class="hero-lead">Experimente o estúdio completo gratuitamente por <strong>3 dias</strong> — liberado na hora pelo seu IP, sem cadastro e sem cartão. Importe facas em PDF, DXF, DWG ou SVG, aplique a arte e envie um protótipo 3D interativo para seu cliente aprovar na hora.</p>
           <div class="hero-ctas">
-            <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Quero%20contratar%20o%203DESIGN%20e%20liberar%20meu%20IP." target="_blank" rel="noopener" class="btn-pill btn-orange">
-              <span>Solicitar Liberação de IP</span>
+            <a href="/vinco" class="btn-pill btn-orange">
+              <span>Testar Grátis por 3 Dias</span>
               <span class="circle-arrow" aria-hidden="true">↗</span>
             </a>
-            <a href="/vinco" class="btn-pill btn-glass">
-              <span>Entrar no Sistema</span>
+            <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20a%20assinatura%20do%203DESIGN." target="_blank" rel="noopener" class="btn-pill btn-glass">
+              <span>Falar no WhatsApp</span>
               <span class="circle-arrow" aria-hidden="true">↗</span>
             </a>
           </div>
           <div class="hero-meta">
+            <div><strong>3 Dias Grátis</strong><span>Liberado na hora por IP</span></div>
             <div><strong>100% WebGL</strong><span>Zero instalação</span></div>
             <div><strong>PDF / DXF / DWG</strong><span>Leitura direta de facas</span></div>
-            <div><strong>Acesso por IP</strong><span>Segurança por máquina</span></div>
           </div>
         </div>
 
@@ -626,13 +628,13 @@
     <section id="planos" class="pad">
       <div class="container">
         <div class="sec-head reveal">
-          <div class="eyebrow"><span class="eyebrow-dot"></span> Licenciamento por Máquina</div>
-          <h2>Planos simples por IP autorizado.</h2>
-          <p>Escolha quantas máquinas da sua gráfica vão operar o 3DESIGN.</p>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> 3 Dias Grátis + Planos por Máquina</div>
+          <h2>Teste grátis por 3 dias. Depois, assine por IP.</h2>
+          <p>Ao entrar no sistema, seu IP recebe 3 dias de acesso gratuito automático. Após esse prazo, o IP é bloqueado e você escolhe quantas máquinas da sua gráfica deseja assinar.</p>
         </div>
 
         <div class="notice-pill reveal">
-          Sem pagamentos online — Todas as assinaturas são fechadas pessoalmente comigo via WhatsApp, com liberação imediata do seu IP.
+          Sem pagamentos online — Após o seu teste gratuito de 3 dias, todas as assinaturas são fechadas pessoalmente comigo via WhatsApp, com liberação imediata do IP.
         </div>
 
         <div class="pricing-grid">
@@ -729,15 +731,22 @@
       <div class="container">
         <div class="sec-head reveal">
           <div class="eyebrow"><span class="eyebrow-dot"></span> Perguntas Frequentes</div>
-          <h2>Como funciona a liberação por IP.</h2>
+          <h2>Teste grátis de 3 dias e liberação por IP.</h2>
         </div>
         <div class="faq-list reveal">
-          <div class="faq-item">
+          <div class="faq-item open">
             <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">
-              <span>Como funciona o acesso por IP sem senha?</span>
+              <span>Como funciona o teste gratuito de 3 dias?</span>
               <span class="faq-icon">+</span>
             </button>
-            <div class="faq-a">Após fecharmos sua assinatura pessoalmente via WhatsApp, eu cadastro os IPs das máquinas contratadas no sistema. Basta abrir o 3DESIGN no navegador da máquina liberada e o acesso entra direto.</div>
+            <div class="faq-a">Basta clicar em "Testar Grátis por 3 Dias". O sistema identifica o IP da sua máquina automaticamente e libera 100% dos recursos por 72 horas, sem pedir cartão ou cadastro. Passados os 3 dias, o seu IP é bloqueado automaticamente e aparece na tela o botão para assinar seu plano via WhatsApp.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+              <span>Como funciona a assinatura depois dos 3 dias?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-a">Não há pagamentos online. Você fecha diretamente comigo pelo WhatsApp escolhendo 1, 2, 3 ou mais máquinas, e o IP da sua empresa é desbloqueado imediatamente como assinante ativo.</div>
           </div>
           <div class="faq-item">
             <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">
@@ -751,7 +760,7 @@
               <span>Posso trocar um IP se mudar de computador ou internet?</span>
               <span class="faq-icon">+</span>
             </button>
-            <div class="faq-a">Sim! Sempre que precisar atualizar o IP de uma máquina, basta me chamar no WhatsApp que a substituição é feita na hora.</div>
+            <div class="faq-a">Sim! Sempre que um assinante precisar atualizar o IP de uma máquina, basta me chamar no WhatsApp que a substituição é feita na hora.</div>
           </div>
         </div>
       </div>
@@ -762,12 +771,18 @@
       <div class="container">
         <div class="bezel-shell reveal">
           <div class="bezel-core cta-core">
-            <h2>Pronto para acelerar as aprovações da sua gráfica?</h2>
-            <p>Fale comigo no WhatsApp, defina quantas máquinas vão usar o 3DESIGN e comece hoje mesmo.</p>
-            <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Quero%20liberar%20o%203DESIGN%20na%20minha%20empresa." target="_blank" rel="noopener" class="btn-pill btn-orange">
-              <span>Falar Agora (31) 99330-5095</span>
-              <span class="circle-arrow" aria-hidden="true">↗</span>
-            </a>
+            <h2>Comece agora seus 3 dias gratuitos no 3DESIGN.</h2>
+            <p>Clique abaixo para abrir o sistema liberado automaticamente pelo seu IP — ou fale comigo no WhatsApp para fechar o plano da sua gráfica.</p>
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;">
+              <a href="/vinco" class="btn-pill btn-orange">
+                <span>Testar Grátis por 3 Dias</span>
+                <span class="circle-arrow" aria-hidden="true">↗</span>
+              </a>
+              <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Quero%20liberar%20o%203DESIGN%20na%20minha%20empresa." target="_blank" rel="noopener" class="btn-pill btn-glass">
+                <span>WhatsApp (31) 99330-5095</span>
+                <span class="circle-arrow" aria-hidden="true">↗</span>
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -776,9 +791,12 @@
 
   <footer>
     <div class="container footer-row">
-      <div>© 2026 3DESIGN — Embalagens • Fechamento 3D • Projetos.</div>
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <img src="/logo-3design.png" alt="3DESIGN" style="height:52px;width:auto;background:#fff;padding:5px 11px;border-radius:10px;" />
+        <span>© 2026 3DESIGN — Embalagens • Fechamento 3D • Projetos.</span>
+      </div>
       <div style="display:flex;gap:20px;">
-        <a href="/vinco">Acessar Sistema</a>
+        <a href="/vinco">Testar Grátis / Entrar</a>
         <a href="/admin">Painel Admin</a>
       </div>
     </div>

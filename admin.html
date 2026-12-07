@@ -6,56 +6,62 @@
   <title>Admin Multi-Tenant • 3DESIGN</title>
   <link rel="icon" type="image/png" href="/favicon.png" />
   <style>
-    :root { --bg:#090d16; --card:#111827; --border:#1f2937; --text:#f8fafc; --muted:#94a3b8; --blue:#3b82f6; --green:#22c55e; --red:#ef4444; }
+    :root { --bg:#070b14; --card:#111827; --border:#1f2937; --text:#f8fafc; --muted:#94a3b8; --blue:#3b82f6; --green:#22c55e; --orange:#ff6b00; --red:#ef4444; }
     * { box-sizing:border-box; }
     body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:24px; }
-    .wrap { max-width:1100px; margin:0 auto; }
+    .wrap { max-width:1120px; margin:0 auto; }
     .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; gap:12px; flex-wrap:wrap; }
     h1 { margin:0; font-size:22px; }
     .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:20px; }
     input, select, button { font:inherit; border-radius:8px; border:1px solid var(--border); background:#0b1220; color:var(--text); padding:10px 12px; }
     button { cursor:pointer; font-weight:600; border:none; background:var(--blue); color:#fff; }
     button.green { background:var(--green); }
+    button.orange { background:var(--orange); }
     button.red { background:var(--red); }
     button.ghost { background:#1e293b; }
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
     .tenant { border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:14px; background:#0d1424; }
     .tenant-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
-    .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:700; }
+    .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:700; margin-left:6px; }
     .badge.on { background:rgba(34,197,94,0.15); color:#4ade80; }
+    .badge.trial { background:rgba(255,107,0,0.18); color:#fb923c; }
     .badge.off { background:rgba(239,68,68,0.15); color:#f87171; }
-    .ip-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 12px; background:#090d16; border:1px solid var(--border); border-radius:8px; margin-top:8px; font-size:14px; }
+    .ip-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 12px; background:#090d16; border:1px solid var(--border); border-radius:8px; margin-top:8px; font-size:14px; flex-wrap:wrap; }
     .muted { color:var(--muted); font-size:13px; }
-    #login-box { max-width:380px; margin:80px auto; }
+    #login-box { max-width:390px; margin:80px auto; text-align:center; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div id="login-box" class="card">
-      <img src="/logo-3design.png" alt="3DESIGN" style="height:44px;width:auto;border-radius:8px;background:#fff;padding:4px 8px;margin-bottom:10px;" />
+      <img src="/logo-3design.png" alt="3DESIGN" style="height:64px;width:auto;border-radius:10px;background:#fff;padding:6px 12px;margin:0 auto 14px;display:block;" />
       <h2 style="margin-top:0;">Painel Admin • 3DESIGN</h2>
-      <p class="muted">Digite a senha administrativa para gerenciar clientes e IPs.</p>
+      <p class="muted">Digite a senha administrativa para gerenciar clientes, testes de 3 dias e IPs.</p>
       <div style="display:flex;gap:8px;margin-top:14px;">
         <input id="pwd" type="password" placeholder="Senha admin" style="flex:1;" />
-        <button onclick="login()">Entrar</button>
+        <button class="orange" onclick="login()">Entrar</button>
       </div>
       <p id="login-err" style="color:#f87171;font-size:13px;margin-bottom:0;"></p>
     </div>
 
     <div id="app" style="display:none;">
       <div class="top">
-        <div>
-          <h1>Gestão Multi-Tenant &amp; IPs</h1>
-          <div class="muted">Controle de assinaturas presenciais (1, 2, 3+ máquinas)</div>
+        <div style="display:flex;align-items:center;gap:14px;">
+          <img src="/logo-3design.png" alt="3DESIGN" style="height:52px;width:auto;border-radius:10px;background:#fff;padding:4px 10px;" />
+          <div>
+            <h1>Gestão Multi-Tenant &amp; Teste Grátis (3 Dias)</h1>
+            <div class="muted">Controle de IPs em teste gratuito e assinaturas fechadas (1, 2, 3+ máquinas)</div>
+          </div>
         </div>
         <div style="display:flex;gap:8px;">
           <a href="/" style="text-decoration:none;"><button class="ghost">Landing Page</button></a>
-          <button class="ghost" onclick="loadTenants()">Atualizar</button>
+          <a href="/vinco" style="text-decoration:none;"><button class="ghost">Abrir /vinco</button></a>
+          <button class="orange" onclick="loadTenants()">Atualizar</button>
         </div>
       </div>
 
       <div class="card">
-        <h3 style="margin-top:0;">Novo Cliente (Tenant)</h3>
+        <h3 style="margin-top:0;">Novo Cliente Assinante</h3>
         <div class="grid">
           <input id="t-name" placeholder="Nome do cliente *" />
           <input id="t-company" placeholder="Gráfica / Empresa" />
@@ -68,7 +74,7 @@
             <option value="10">10 Máquinas (Corporativo)</option>
           </select>
           <input id="t-expires" type="date" title="Validade (opcional)" />
-          <button class="green" onclick="createTenant()">Cadastrar Cliente</button>
+          <button class="green" onclick="createTenant()">Cadastrar Assinante</button>
         </div>
       </div>
 
@@ -103,23 +109,39 @@
       }
     }
 
+    function getStatusBadge(t) {
+      const expired = t.expires_at && new Date(t.expires_at).getTime() <= Date.now();
+      const isTrial = t.notes === 'AUTO_TRIAL' || String(t.plan_label || '').toLowerCase().includes('teste');
+      if (!t.active) return '<span class="badge off">Bloqueado</span>';
+      if (expired) return `<span class="badge off">${isTrial ? 'Teste 3 Dias Expirado' : 'Assinatura Expirada'}</span>`;
+      if (isTrial) return '<span class="badge trial">Em Teste Grátis (3 Dias)</span>';
+      return '<span class="badge on">Assinante Ativo</span>';
+    }
+
     async function loadTenants() {
       const { tenants } = await api('GET');
       const el = document.getElementById('tenants-list');
       if (!tenants.length) {
-        el.innerHTML = '<div class="card muted">Nenhum cliente cadastrado ainda.</div>';
+        el.innerHTML = '<div class="card muted">Nenhum cliente ou visitante em teste registrado ainda.</div>';
         return;
       }
-      el.innerHTML = tenants.map(t => `
+      el.innerHTML = tenants.map(t => {
+        const isTrial = t.notes === 'AUTO_TRIAL' || String(t.plan_label || '').toLowerCase().includes('teste');
+        return `
         <div class="tenant">
           <div class="tenant-head">
             <div>
               <strong>${t.name}</strong> ${t.company ? '• ' + t.company : ''}
-              <span class="badge ${t.active ? 'on' : 'off'}">${t.active ? 'Ativo' : 'Bloqueado'}</span>
-              <div class="muted">Plano: ${t.plan_label} (${(t.tenant_ips||[]).filter(i=>i.active).length}/${t.max_machines} IPs) ${t.whatsapp ? '• WA: ' + t.whatsapp : ''} ${t.expires_at ? '• Expira: ' + t.expires_at.slice(0,10) : ''}</div>
+              ${getStatusBadge(t)}
+              <div class="muted" style="margin-top:4px;">
+                Plano: ${t.plan_label} (${(t.tenant_ips||[]).filter(i=>i.active).length}/${t.max_machines} IPs)
+                ${t.whatsapp ? ' • WA: ' + t.whatsapp : ''}
+                ${t.expires_at ? ' • Expira em: ' + new Date(t.expires_at).toLocaleString('pt-BR') : ' • Sem expiração'}
+              </div>
             </div>
-            <div style="display:flex;gap:8px;">
-              <button class="ghost" onclick="toggleTenant('${t.id}', ${!t.active})">${t.active ? 'Bloquear' : 'Ativar'}</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              ${isTrial ? `<button class="green" onclick="convertTrial('${t.id}', '${(t.name||'').replace(/'/g,'')}')">Ativar Assinatura</button>` : ''}
+              <button class="ghost" onclick="toggleTenant('${t.id}', ${!t.active})">${t.active ? 'Bloquear' : 'Desbloquear'}</button>
               <button class="red" onclick="deleteTenant('${t.id}')">Excluir</button>
             </div>
           </div>
@@ -130,12 +152,42 @@
           </div>
           ${(t.tenant_ips || []).map(ip => `
             <div class="ip-row">
-              <div><code>${ip.ip_address}</code> ${ip.label ? '<span class="muted">(' + ip.label + ')</span>' : ''}</div>
+              <div>
+                <code>${ip.ip_address}</code>
+                ${ip.label ? '<span class="muted">(' + ip.label + ')</span>' : ''}
+                ${ip.last_seen_at ? '<span class="muted"> • Último acesso: ' + new Date(ip.last_seen_at).toLocaleString('pt-BR') + '</span>' : ''}
+              </div>
               <button class="red" style="padding:5px 10px;font-size:12px;" onclick="deleteIp('${ip.id}')">Remover</button>
             </div>
           `).join('')}
         </div>
-      `).join('');
+      `}).join('');
+    }
+
+    async function convertTrial(id, currentName) {
+      const name = prompt('Nome do cliente / gráfica assinante:', currentName.startsWith('Teste Grátis') ? '' : currentName);
+      if (!name) return;
+      const machinesStr = prompt('Quantidade de máquinas contratadas (1, 2, 3...):', '1');
+      const max_machines = Math.max(1, Number(machinesStr) || 1);
+      const daysStr = prompt('Validade em dias (deixe em branco para assinatura contínua sem data limite, ou ex: 30):', '30');
+      const expires_at = daysStr && Number(daysStr) > 0
+        ? new Date(Date.now() + Number(daysStr) * 86400000).toISOString()
+        : null;
+
+      try {
+        await api('POST', {
+          action: 'update_tenant',
+          id,
+          name,
+          company: 'Assinante 3DESIGN',
+          max_machines,
+          plan_label: max_machines + ' Máquina(s)',
+          active: true,
+          expires_at,
+          notes: 'CONVERTED_FROM_TRIAL'
+        });
+        loadTenants();
+      } catch (e) { alert(e.message); }
     }
 
     async function createTenant() {
@@ -160,7 +212,7 @@
     }
 
     async function deleteTenant(id) {
-      if (!confirm('Excluir este cliente e todos os seus IPs?')) return;
+      if (!confirm('Excluir este registro e todos os seus IPs? (Atenção: se excluir um IP de teste, ele poderá iniciar outro teste caso acesse novamente).')) return;
       await api('POST', { action: 'delete_tenant', id });
       loadTenants();
     }
