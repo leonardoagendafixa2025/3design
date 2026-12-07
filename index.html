@@ -252,31 +252,64 @@
       background-size: 24px 24px;
     }
     .box-3d {
-      position: relative; width: 120px; height: 120px;
+      position: relative; width: 110px; height: 155px;
       transform-style: preserve-3d;
-      transform: rotateX(-24deg) rotateY(34deg);
-      transition: transform .5s var(--ease-spring);
+      transform: rotateX(-22deg) rotateY(32deg);
+      transition: transform .45s var(--ease-spring);
       cursor: grab;
     }
     .face {
-      position: absolute; inset: 0;
-      border: 1.5px solid rgba(255, 138, 43, 0.85);
-      background: linear-gradient(135deg, rgba(14, 22, 40, 0.88), rgba(255, 107, 0, 0.16));
+      position: absolute;
+      border: 1.5px solid rgba(255, 107, 0, 0.85);
+      background: linear-gradient(155deg, rgba(14, 22, 40, 0.94), rgba(255, 107, 0, 0.14));
       display: flex; align-items: center; justify-content: center;
-      font-family: 'Space Grotesk', sans-serif; font-size: 11px; font-weight: 700;
-      letter-spacing: 0.08em; color: rgba(255,255,255,0.85);
+      font-family: 'Space Grotesk', sans-serif; font-size: 10px; font-weight: 700;
+      letter-spacing: 0.08em; color: rgba(255,255,255,0.88);
       backface-visibility: visible;
-      transition: transform .6s var(--ease-spring);
+      transition: transform .35s var(--ease-spring);
     }
-    .face-front  { transform: translateZ(60px); }
-    .face-back   { transform: rotateY(180deg) translateZ(60px); }
-    .face-right  { transform: rotateY(90deg) translateZ(60px); border-color: rgba(56,189,248,0.75); }
-    .face-left   { transform: rotateY(-90deg) translateZ(60px); border-color: rgba(56,189,248,0.75); }
-    .face-bottom { transform: rotateX(-90deg) translateZ(60px); }
-    .face-top    {
+    .face-front  { width: 110px; height: 155px; transform: translateZ(42.5px); }
+    .face-back   { width: 110px; height: 155px; transform: rotateY(180deg) translateZ(42.5px); }
+    .face-right  { width: 85px; height: 155px; left: 12.5px; transform: rotateY(90deg) translateZ(55px); border-color: rgba(56,189,248,0.75); }
+    .face-left   { width: 85px; height: 155px; left: 12.5px; transform: rotateY(-90deg) translateZ(55px); border-color: rgba(56,189,248,0.75); }
+    .face-bottom {
+      width: 110px; height: 85px; top: 35px;
+      transform: rotateX(-90deg) translateZ(77.5px);
+      background: linear-gradient(135deg, rgba(14,22,40,0.96), rgba(34,197,94,0.18));
+      border-color: rgba(34,197,94,0.75);
+    }
+    /* Abas de poeira (laterais superiores) */
+    .dust-left {
+      width: 85px; height: 42px; left: 12.5px; top: -42px;
       transform-origin: center bottom;
-      transform: translate3d(0, -120px, -60px) rotateX(calc(-90deg + var(--lid-angle, 45deg)));
-      background: linear-gradient(135deg, rgba(255,107,0,0.48), rgba(255,138,43,0.22));
+      transform: rotateY(-90deg) translateZ(55px) rotateX(var(--dust-angle, 65deg));
+      border-color: rgba(56,189,248,0.85);
+      background: rgba(56,189,248,0.14);
+    }
+    .dust-right {
+      width: 85px; height: 42px; left: 12.5px; top: -42px;
+      transform-origin: center bottom;
+      transform: rotateY(90deg) translateZ(55px) rotateX(var(--dust-angle, 65deg));
+      border-color: rgba(56,189,248,0.85);
+      background: rgba(56,189,248,0.14);
+    }
+    /* Tampa superior + Lingueta (tuck flap) */
+    .face-top {
+      width: 110px; height: 85px; top: -85px;
+      transform-origin: center bottom;
+      transform: translateZ(-42.5px) rotateX(calc(-90deg + var(--lid-angle, 40deg)));
+      background: linear-gradient(135deg, rgba(255,107,0,0.45), rgba(255,138,43,0.18));
+      transform-style: preserve-3d;
+    }
+    .tuck-flap {
+      position: absolute; left: 0; right: 0; top: -22px; height: 22px;
+      border: 1.5px solid rgba(255, 107, 0, 0.9);
+      border-bottom: 1.5px dashed rgba(34, 197, 94, 0.9);
+      border-radius: 8px 8px 0 0;
+      background: rgba(255, 107, 0, 0.35);
+      transform-origin: center bottom;
+      transform: rotateX(var(--tuck-angle, -55deg));
+      transition: transform .35s var(--ease-spring);
     }
 
     .cad-controls {
@@ -480,22 +513,27 @@
           <div class="bezel-core cad-preview-core">
             <div class="cad-topbar">
               <div class="cad-dots"><i></i><i></i><i></i></div>
-              <span>PREVIEW 3D INTERATIVO • FEFCO / CARTUCHO</span>
+              <span>CARTUCHO FUNDO AUTOMÁTICO • 3D REAL</span>
             </div>
             <div class="cad-stage" id="cad-stage">
-              <div class="box-3d" id="box-3d" style="--lid-angle: 45deg;">
+              <div class="box-3d" id="box-3d" style="--dust-angle: 70deg; --lid-angle: 35deg; --tuck-angle: -55deg;">
                 <div class="face face-front">FRENTE</div>
                 <div class="face face-back">VERSO</div>
                 <div class="face face-right">LATERAL</div>
                 <div class="face face-left">LATERAL</div>
-                <div class="face face-bottom">FUNDO</div>
-                <div class="face face-top">TAMPA</div>
+                <div class="face face-bottom">FUNDO AUTO</div>
+                <div class="face dust-left">ABA</div>
+                <div class="face dust-right">ABA</div>
+                <div class="face face-top">
+                  TAMPA
+                  <div class="tuck-flap"></div>
+                </div>
               </div>
             </div>
             <div class="cad-controls">
-              <label for="fold-range">Abertura da Tampa</label>
-              <input id="fold-range" type="range" min="0" max="110" value="45" />
-              <span class="cad-badge" id="fold-val">45°</span>
+              <label for="fold-range">Fechamento 3D</label>
+              <input id="fold-range" type="range" min="0" max="100" value="65" />
+              <span class="cad-badge" id="fold-val">65%</span>
             </div>
           </div>
         </div>
@@ -769,9 +807,17 @@
     var rotX = -24, rotY = 34, dragging = false, sx = 0, sy = 0;
 
     range.addEventListener('input', function() {
-      var v = range.value;
-      valEl.textContent = v + '°';
-      box.style.setProperty('--lid-angle', v + 'deg');
+      var p = Number(range.value); // 0 = aberta, 100 = fechada
+      valEl.textContent = p + '%';
+      // 0..50%: abas de poeira dobram de 0° a 90°
+      var dust = Math.min(90, (p / 50) * 90);
+      // 30..100%: tampa fecha de 90° (aberta) até 0° (fechada)
+      var lid = Math.max(0, 90 - Math.max(0, (p - 25) / 75) * 90);
+      // 70..100%: lingueta dobra para dentro (-90°)
+      var tuck = -Math.max(0, (p - 60) / 40) * 90;
+      box.style.setProperty('--dust-angle', dust.toFixed(1) + 'deg');
+      box.style.setProperty('--lid-angle', lid.toFixed(1) + 'deg');
+      box.style.setProperty('--tuck-angle', tuck.toFixed(1) + 'deg');
     });
 
     stage.addEventListener('pointerdown', function(e) {
