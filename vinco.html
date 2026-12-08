@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="pt-BR"><head><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="VEXOR 3D"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VEXOR 3D — Engenharia Estrutural &amp; Fechamento 3D</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="alternate icon" type="image/png" href="/favicon.png">
 <link rel="shortcut icon" href="favicon.ico">
@@ -5918,4 +5918,4 @@ montarMontagem(); montarCampos(); montarFaces(); reconstruir(false); setFold(100
 requestAnimationFrame(() => { enquadrarVista(); window.dispatchEvent(new Event('resize')); });
 })();
 </script>
-</body></html>
+<script src="/pwa.js" defer></script></body></html>
