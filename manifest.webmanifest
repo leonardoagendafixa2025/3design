@@ -20,7 +20,7 @@
     { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ],
   "shortcuts": [
-    { "name": "Abrir Estúdio 3D", "short_name": "Estúdio", "url": "/vinco?source=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Abrir Estúdio 3D", "short_name": "Estúdio", "url": "/studio?source=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Ver Planos", "short_name": "Planos", "url": "/?source=shortcut#licenciamento", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ],
   "prefer_related_applications": false

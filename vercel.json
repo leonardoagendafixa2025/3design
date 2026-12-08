@@ -12,12 +12,19 @@
       "destination": "/index.html"
     },
     {
-      "source": "/vinco",
+      "source": "/studio",
       "destination": "/vinco.html"
     },
     {
       "source": "/admin",
       "destination": "/admin.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/vinco",
+      "destination": "/studio",
+      "permanent": true
     }
   ],
   "headers": [

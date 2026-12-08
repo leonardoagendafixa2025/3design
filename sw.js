@@ -1,5 +1,5 @@
 /* VEXOR 3D — Service Worker */
-const VERSION = 'vexor-v1';
+const VERSION = 'vexor-v2';
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 const PRECACHE = [
