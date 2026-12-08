@@ -43,6 +43,17 @@ module.exports = async (req, res) => {
         }),
       });
 
+      // Anti-duplicidade: se duas requisições simultâneas criaram teste para o mesmo IP,
+      // mantém só o registro mais antigo e apaga o meu.
+      const all = await supabaseFetch(
+        `tenant_ips?ip_address=eq.${encodeURIComponent(ip)}&select=id,tenant_id,created_at&order=created_at.asc,id.asc`
+      );
+      if (Array.isArray(all) && all.length > 1 && all[0].tenant_id !== trialTenant.id) {
+        await supabaseFetch(`tenant_ips?tenant_id=eq.${trialTenant.id}`, { method: 'DELETE' }).catch(() => {});
+        await supabaseFetch(`tenants?id=eq.${trialTenant.id}`, { method: 'DELETE' }).catch(() => {});
+        return module.exports(req, res);
+      }
+
       return res.status(200).json({
         allowed: true,
         is_trial: true,
