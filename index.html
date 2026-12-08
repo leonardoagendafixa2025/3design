@@ -471,39 +471,121 @@
       color: var(--vx-muted); margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.05);
     }
 
-    /* ==================== ACT III: INTERACTIVE SHEET IMPOSITION LAB ==================== */
+    /* ==================== ACT III: INDUSTRIAL CAD IMPOSITION STUDIO ==================== */
+    .imp-head-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px;
+      margin-bottom: 32px;
+    }
+    .imp-sync-pill {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 9px 14px; border-radius: 12px;
+      background: rgba(30, 107, 255, 0.10); border: 1px solid rgba(30, 107, 255, 0.30);
+      font-size: 12px; color: var(--vx-photon);
+    }
+    .imp-sync-pill b { color: #fff; }
+
     .imp-layout {
-      margin-top: 44px;
-      display: grid; grid-template-columns: minmax(0, 7.5fr) minmax(0, 4.5fr); gap: 24px; align-items: stretch;
+      display: grid; grid-template-columns: minmax(0, 7.6fr) minmax(0, 4.4fr); gap: 22px; align-items: stretch;
     }
     .imp-canvas-wrap {
-      padding: 24px; background: #080c14; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+      padding: 20px; background: linear-gradient(180deg, #0b101b, #070a12);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
     }
-    .imp-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .imp-toolbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--vx-line);
+    }
     .imp-btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
     .imp-chip {
       background: rgba(255,255,255,0.03); border: 1px solid var(--vx-line);
-      color: var(--vx-steel); padding: 7px 12px; border-radius: 8px;
-      font-size: 12px; font-weight: 600; cursor: pointer; min-height: 36px;
+      color: var(--vx-steel); padding: 6px 11px; border-radius: 8px;
+      font-size: 11.5px; font-weight: 600; cursor: pointer; min-height: 34px;
       transition: all .2s ease;
     }
-    .imp-chip:hover { color: var(--vx-text); }
-    .imp-chip.active { background: rgba(30,107,255,0.18); border-color: var(--vx-electric); color: #fff; }
+    .imp-chip:hover { color: var(--vx-text); border-color: rgba(124,196,255,0.35); }
+    .imp-chip.active { background: rgba(30,107,255,0.20); border-color: var(--vx-electric); color: #fff; }
+
+    .imp-draftboard {
+      position: relative; border-radius: 14px; overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(30, 107, 255, 0.08), rgba(4, 6, 11, 0.98) 75%);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .imp-draftboard::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .imp-hud-bar {
+      position: relative; z-index: 2;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 9px 14px; background: rgba(6, 8, 13, 0.78);
+      border-bottom: 1px solid var(--vx-line); font-size: 11px; color: var(--vx-steel);
+    }
+    .imp-toggle-row { display: flex; align-items: center; gap: 10px; }
+    .imp-mini-toggle {
+      display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+      font-size: 11px; color: var(--vx-steel); user-select: none;
+    }
+    .imp-mini-toggle input { accent-color: var(--vx-electric); cursor: pointer; }
 
     #vx-imp-svg {
-      width: 100%; height: 310px; display: block;
-      background: #05070c; border: 1px solid var(--vx-line); border-radius: 12px;
+      position: relative; z-index: 1;
+      width: 100%; height: 420px; display: block;
     }
+    #vx-imp-svg .imp-pose-g { cursor: pointer; transition: opacity .2s ease; }
+    #vx-imp-svg .imp-pose-g.off { opacity: 0.20; }
+    #vx-imp-svg .imp-pose-g:hover .pose-fill { fill: #1d3154; }
 
-    .imp-telemetry { padding: 28px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
-    .imp-kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .imp-footer-legend {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      font-size: 11px; color: var(--vx-muted);
+    }
+    .imp-leg-items { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .imp-leg-items span { display: inline-flex; align-items: center; gap: 5px; }
+
+    .imp-telemetry { padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+    .imp-hero-meter {
+      background: linear-gradient(135deg, rgba(30, 107, 255, 0.14), rgba(6, 8, 13, 0.75));
+      border: 1px solid rgba(30, 107, 255, 0.35);
+      border-radius: 14px; padding: 16px 18px;
+    }
+    .imp-meter-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+    .imp-meter-top small { font-size: 10.5px; color: var(--vx-photon); letter-spacing: 0.08em; text-transform: uppercase; }
+    .imp-meter-top strong { font-size: 28px; font-weight: 700; color: #fff; line-height: 1; }
+    .imp-bar-track { height: 7px; border-radius: 99px; background: rgba(255,255,255,0.07); overflow: hidden; margin-bottom: 8px; }
+    .imp-bar-fill {
+      height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, var(--vx-electric), var(--vx-crease));
+      transition: width .35s var(--ease-out);
+    }
+    .imp-meter-sub { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--vx-steel); }
+
+    .imp-kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .imp-kpi {
       background: rgba(6, 8, 13, 0.65); border: 1px solid var(--vx-line);
-      border-radius: 12px; padding: 14px;
+      border-radius: 11px; padding: 12px 13px;
     }
-    .imp-kpi span { display: block; font-size: 10.5px; color: var(--vx-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
-    .imp-kpi strong { font-size: 22px; color: var(--vx-text); font-weight: 700; }
-    .imp-kpi strong.accent { color: var(--vx-crease); }
+    .imp-kpi.full { grid-column: span 2; }
+    .imp-kpi span { display: block; font-size: 10px; color: var(--vx-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 3px; }
+    .imp-kpi strong { font-size: 17px; color: var(--vx-text); font-weight: 700; }
+    .imp-kpi small.econ-tag { display: block; color: var(--vx-crease); font-size: 11px; margin-top: 3px; }
+
+    .imp-rank-list { display: flex; flex-direction: column; gap: 7px; }
+    .imp-rank-card {
+      width: 100%; text-align: left; background: rgba(6, 8, 13, 0.5);
+      border: 1px solid var(--vx-line); border-radius: 10px; padding: 9px 12px;
+      cursor: pointer; transition: all .2s ease;
+    }
+    .imp-rank-card:hover { border-color: rgba(124, 196, 255, 0.35); }
+    .imp-rank-card.active {
+      background: rgba(30, 107, 255, 0.15); border-color: var(--vx-electric);
+      box-shadow: inset 2px 0 0 var(--vx-photon);
+    }
+    .imp-rank-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--vx-text); }
+    .imp-rank-card small { display: block; font-size: 11px; color: var(--vx-muted); margin-top: 2px; }
 
     /* ==================== ACT IV: VERIFIABLE SPEC MATRIX (3 : 9) ==================== */
     .spec-section { background: var(--vx-chamber); }
@@ -829,8 +911,8 @@
         <div class="chassis-outer">
           <div class="chassis-inner stage-chassis">
             <div class="stage-top-tabs mono" role="tablist" aria-label="Estruturas reais ECMA em WebGL">
-              <button class="model-tab active" role="tab" aria-selected="true" data-model="0"><small>A20.20</small>Cartucho Tuck-In</button>
-              <button class="model-tab" role="tab" aria-selected="false" data-model="1"><small>A60.20</small>Fundo Automático</button>
+              <button class="model-tab active" role="tab" aria-selected="true" data-model="0"><small>PDF REAL</small>Fundo Automático</button>
+              <button class="model-tab" role="tab" aria-selected="false" data-model="1"><small>A20.20</small>Cartucho Tuck-In</button>
               <button class="model-tab" role="tab" aria-selected="false" data-model="2"><small>F30.51</small>Prisma Hexagonal</button>
               <button class="model-tab" role="tab" aria-selected="false" data-model="3"><small>F70.01</small>Pillow Curvo</button>
               <button class="model-tab" role="tab" aria-selected="false" data-model="4"><small>A20.75</small>Maleta Gable</button>
@@ -839,8 +921,8 @@
             <div class="webgl-viewport">
               <div class="viewport-reticles" aria-hidden="true"></div>
               <div class="hud-specs mono">
-                <strong id="hud-model-title">ECMA A20.20 — Cartucho Cosmético Tuck-In</strong>
-                <span id="hud-model-meta">13 PAINÉIS • 96 SEGMENTOS • 100×50×156 mm</span>
+                <strong id="hud-model-title">FACA REAL • PDF — Cartucho Fundo Automático</strong>
+                <span id="hud-model-meta">15 PAINÉIS • 94 SEGMENTOS • 100×80×151 mm</span>
                 <div class="hud-legend">
                   <b><i class="dot-cut"></i>CORTE</b>
                   <b><i class="dot-crease"></i>VINCO</b>
@@ -1049,39 +1131,60 @@
       </div>
     </section>
 
-    <!-- ==================== 03. INTERACTIVE SHEET IMPOSITION WORKBENCH ==================== -->
+    <!-- ==================== 03. INDUSTRIAL CAD SHEET IMPOSITION STUDIO ==================== -->
     <section class="sec-pad" id="imposicao">
       <div class="container">
-        <div class="reveal" style="max-width: 760px;">
-          <div class="eyebrow"><i></i> MOTOR DE IMPOSIÇÃO &amp; NESTING POLIGONAL</div>
-          <h2 class="sec-title">Aproveitamento máximo de folha e deduplicação de faca única.</h2>
-          <p class="sec-lead">
-            Simule na hora como o algoritmo de imposição posiciona múltiplos cartuchos respeitando pinça de impressão, sentido de fibra, rotação cabeça-com-pé (<code>0°/180°</code>) e faca compartilhada.
-          </p>
+        <div class="imp-head-row reveal">
+          <div style="max-width: 740px;">
+            <div class="eyebrow"><i></i> MOTOR REAL DE IMPOSIÇÃO &amp; ENCAIXE POLIGONAL</div>
+            <h2 class="sec-title">A mesma faca do 3D, encaixada ao milímetro na folha.</h2>
+            <p class="sec-lead">
+              Veja o algoritmo de colisão poligonal encaixando as abas e tampas arredondadas do cartucho em pares invertidos (<code>0°/180°</code> e <code>90°/270°</code>), respeitando pinça, sentido de fibra e deduplicação de lâmina comum.
+            </p>
+          </div>
+          <div class="imp-sync-pill mono">
+            <span>MATRIZ SINCRONIZADA:</span>
+            <b id="imp-active-model-badge">FACA REAL • PDF (375 × 305 mm)</b>
+          </div>
         </div>
 
         <div class="imp-layout reveal">
           <div class="chassis-outer">
             <div class="chassis-inner imp-canvas-wrap">
               <div class="imp-toolbar mono">
-                <div class="imp-btn-group" id="imp-sheets" role="group" aria-label="Formato da folha">
+                <div class="imp-btn-group" id="imp-sheets" role="group" aria-label="Formato industrial da folha">
                   <button class="imp-chip active" aria-pressed="true" data-w="960" data-h="660" data-name="BB Brasil">BB 960×660</button>
+                  <button class="imp-chip" aria-pressed="false" data-w="1200" data-h="800" data-name="Chapa 1200×800">1200×800</button>
                   <button class="imp-chip" aria-pressed="false" data-w="1000" data-h="700" data-name="B1 Cheio">B1 1000×700</button>
-                  <button class="imp-chip" aria-pressed="false" data-w="700" data-h="500" data-name="B2">B2 700×500</button>
-                  <button class="imp-chip" aria-pressed="false" data-w="480" data-h="330" data-name="SRA3+">SRA3+ 480×330</button>
+                  <button class="imp-chip" aria-pressed="false" data-w="1400" data-h="1000" data-name="B0 Cartonagem">B0 1400×1000</button>
                 </div>
-                <div class="imp-btn-group" id="imp-modes" role="group" aria-label="Estratégia de encaixe">
-                  <button class="imp-chip" aria-pressed="false" data-mode="grid">Grade 0°</button>
-                  <button class="imp-chip active" aria-pressed="true" data-mode="nest">Invertido 0°/180°</button>
+                <div class="imp-btn-group" id="imp-modes" role="group" aria-label="Estratégia de encaixe da facaria">
+                  <button class="imp-chip active" aria-pressed="true" data-mode="interlock">Encaixe 0°/180°</button>
+                  <button class="imp-chip" aria-pressed="false" data-mode="free">Livre Multi-Ângulo</button>
                   <button class="imp-chip" aria-pressed="false" data-mode="single">Faca Única (0 mm)</button>
+                  <button class="imp-chip" aria-pressed="false" data-mode="grid">Grade Reta 0°</button>
                 </div>
               </div>
 
-              <svg id="vx-imp-svg" viewBox="0 0 760 310" preserveAspectRatio="xMidYMid meet" aria-label="Diagrama vetorial de imposição na chapa"></svg>
+              <div class="imp-draftboard">
+                <div class="imp-hud-bar mono">
+                  <span id="imp-hover-readout">PASSE O CURSOR OU CLIQUE EM UMA FACA PARA INSPECIONAR / DESATIVAR POSE</span>
+                  <div class="imp-toggle-row">
+                    <label class="imp-mini-toggle"><input type="checkbox" id="imp-chk-bleed" checked /> Sangria 3 mm</label>
+                    <label class="imp-mini-toggle"><input type="checkbox" id="imp-chk-dims" checked /> Cotas &amp; Pinça</label>
+                  </div>
+                </div>
+                <svg id="vx-imp-svg" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-label="Prancha técnica de imposição com encaixe real da faca"></svg>
+              </div>
 
-              <div class="diagram-cap mono" style="margin:0;border:none;padding:0;">
-                <span id="imp-sheet-label">FOLHA: BB BRASIL (960 × 660 mm) • PINÇA 15 mm</span>
-                <span>EXPORTAÇÃO NATIVA: DXF &amp; SVG FACARIA</span>
+              <div class="imp-footer-legend mono">
+                <div class="imp-leg-items">
+                  <span><i class="dot-cut"></i>Corte Lâmina</span>
+                  <span><i class="dot-crease"></i>Vinco Dobra</span>
+                  <span><i style="width:8px;height:2px;background:#38bdf8;display:inline-block;"></i>Faca Comum / Cota</span>
+                  <span><i style="width:8px;height:6px;background:rgba(255,59,78,0.28);border:1px solid #ff3b4e;display:inline-block;"></i>Pinça 15 mm</span>
+                </div>
+                <span id="imp-sheet-label">BB BRASIL (960 × 660 mm)</span>
               </div>
             </div>
           </div>
@@ -1089,35 +1192,50 @@
           <div class="chassis-outer">
             <div class="chassis-inner imp-telemetry">
               <div>
-                <span class="eng-num mono">TELEMETRIA DE CHAPA EM TEMPO REAL</span>
-                <h3 style="font-family:'Space Grotesk',sans-serif;font-size:22px;margin-bottom:8px;">Cálculo instantâneo para orçamento e facaria.</h3>
-                <p style="font-size:14.5px;color:var(--vx-steel);">
-                  No estúdio completo, o motor executa colisão poligonal exata (<em>Interlocking Twin Lattice</em>), impõe kits combinados na mesma folha e calcula metragem linear de lâmina economizada.
-                </p>
+                <span class="eng-num mono">RELATÓRIO DE FACARIA &amp; APROVEITAMENTO</span>
+                <div class="imp-hero-meter mono">
+                  <div class="imp-meter-top">
+                    <small>Aproveitamento Real da Folha</small>
+                    <strong id="kpi-eff">54,5%</strong>
+                  </div>
+                  <div class="imp-bar-track"><div class="imp-bar-fill" id="kpi-eff-bar" style="width:54.5%;"></div></div>
+                  <div class="imp-meter-sub">
+                    <span id="kpi-poses-summary">4 poses ativas</span>
+                    <span id="kpi-waste">Apara: 45,5%</span>
+                  </div>
+                </div>
               </div>
 
               <div class="imp-kpi-grid mono">
                 <div class="imp-kpi">
-                  <span>POSES / FOLHA</span>
-                  <strong id="kpi-poses">12 un</strong>
+                  <span>MANCHA IMPOSTA</span>
+                  <strong id="kpi-mancha">815 × 515 mm</strong>
                 </div>
                 <div class="imp-kpi">
-                  <span>OCUPAÇÃO ÚTIL</span>
-                  <strong id="kpi-eff" class="accent">78.4%</strong>
+                  <span>CONSUMO / MILHEIRO</span>
+                  <strong id="kpi-sheets">250 fls</strong>
                 </div>
-                <div class="imp-kpi">
-                  <span>FOLHAS / MILHEIRO</span>
-                  <strong id="kpi-sheets">84 fls</strong>
-                </div>
-                <div class="imp-kpi">
-                  <span>CALHA / LÂMINA</span>
-                  <strong id="kpi-gap">6.0 mm</strong>
+                <div class="imp-kpi full">
+                  <span>METRAGEM DE LÂMINA &amp; VINCO</span>
+                  <strong id="kpi-blades" style="font-size:15px;">Corte: 6,96 m · Vinco: 4,22 m</strong>
+                  <small class="econ-tag" id="kpi-econ" style="display:none;"></small>
                 </div>
               </div>
 
+              <div>
+                <span class="mono" style="display:block;font-size:10.5px;color:var(--vx-muted);letter-spacing:0.08em;margin-bottom:7px;">RANKING DE ARRANJOS ENCONTRADOS</span>
+                <div class="imp-rank-list mono" id="imp-rank-list"></div>
+              </div>
+
               <a href="/vinco" class="btn-vx btn-electric" style="width:100%;">
-                <span>Testar Imposição com Minha Faca</span>
+                <span>Abrir Imposição Completa no Estúdio</span>
                 <span class="vx-arrow" aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
               </a>
             </div>
           </div>
@@ -1625,6 +1743,7 @@
             });
             btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
             loadShowcaseModel(Number(btn.dataset.model), true);
+            if (typeof window.syncImpositionModel === 'function') window.syncImpositionModel(Number(btn.dataset.model));
           });
         });
 
@@ -1674,103 +1793,266 @@
         }
       }
 
-      /* ---------- 4. Interactive Sheet Imposition Simulator (Real Interlocking Nesting) ---------- */
-      var impState = { w: 960, h: 660, name: 'BB Brasil', mode: 'nest' };
-      function renderImposition() {
-        var svg = document.getElementById('vx-imp-svg');
-        if (!svg) return;
-        var W = impState.w, H = impState.h, mode = impState.mode;
-        var grip = 15, margin = 10;
-        var gap = mode === 'single' ? 0 : 6;
-        /* Authentic carton blank: body 152x88 mm + asymmetric tuck flap 68x28 mm (total blank height 116 mm) */
-        var itemW = 152, bodyMm = 88, flapMm = 28, fullH = bodyMm + flapMm;
-        /* In Head-to-Head 0°/180° nesting, opposing tuck flaps interlock side-by-side inside the 28 mm flap band! */
-        var pairPitch = mode === 'grid'
-          ? (fullH * 2 + gap * 2)
-          : (bodyMm * 2 + flapMm + gap * 2);
+      /* ---------- 4. Real Polygon Sheet Imposition Studio (Synced with 3D PDF Die-Line) ---------- */
+      var Imp = window.VEXOR_IMPOSICAO;
+      var pecaCache = {}, pairCaches = {};
+      var impState = {
+        modelIdx: 0, w: 960, h: 660, name: 'BB Brasil',
+        mode: 'interlock', layoutIdx: 0, layouts: [],
+        disabled: new Set(), showBleed: true, showDims: true
+      };
 
-        var usableW = W - margin * 2, usableH = H - grip - margin;
-        var cols = Math.max(1, Math.floor((usableW + gap) / (itemW + gap)));
-        var pairs = Math.floor((usableH + gap) / pairPitch);
-        var remH = usableH - pairs * pairPitch + (pairs > 0 ? gap : 0);
-        var extraRow = remH >= fullH ? 1 : 0;
-        var rows = Math.max(1, pairs * 2 + extraRow);
-        var poses = cols * rows;
-
-        /* Exact polygon blank area = body (152x88) + tuck flap (68x28) */
-        var trueBlankArea = (itemW * bodyMm) + (68 * flapMm);
-        var eff = ((poses * trueBlankArea) / (W * H)) * 100;
-        var sheetsPerK = Math.ceil(1000 / poses);
-        var sharedMeters = mode === 'single'
-          ? (((cols - 1) * rows * bodyMm + Math.floor(rows / 2) * cols * 68) / 1000).toFixed(1)
-          : '0.0';
-
-        document.getElementById('kpi-poses').textContent = poses + ' un';
-        document.getElementById('kpi-eff').textContent = eff.toFixed(1) + '%';
-        document.getElementById('kpi-sheets').textContent = sheetsPerK + ' fls';
-        document.getElementById('kpi-gap').textContent = mode === 'single'
-          ? ('0 mm (−' + sharedMeters + 'm lâmina)')
-          : '6.0 mm';
-        document.getElementById('imp-sheet-label').textContent =
-          'FOLHA: ' + impState.name.toUpperCase() + ' (' + W + ' × ' + H + ' mm) • PINÇA 15 mm • FIBRA ⟷';
-
-        var pad = 24;
-        var scale = Math.min((760 - pad * 2) / W, (310 - pad * 2) / H);
-        var sw = W * scale, sh = H * scale;
-        var ox = (760 - sw) / 2, oy = (310 - sh) / 2;
-
-        /* Compute exact row Y coordinates with real head-to-head flap interlocking */
-        var rowYs = [], curY = 0;
-        for (var rr = 0; rr < rows; rr++) {
-          rowYs.push(curY);
-          if (mode === 'grid') {
-            curY += fullH + gap;
-          } else {
-            curY += (rr % 2 === 0) ? (bodyMm + gap) : (bodyMm + flapMm + gap);
-          }
+      function getPreparedPeca(mIdx) {
+        if (!Imp || !models[mIdx]) return null;
+        if (!pecaCache[mIdx]) {
+          var m = models[mIdx];
+          pecaCache[mIdx] = Imp.prepararPeca(m.panels, {
+            bbox: m.bbox, area: m.area, cortes: m.cortes, vincos: m.vincos, picotes: []
+          }, []);
+          pairCaches[mIdx] = new Map();
         }
-        var totalUsedH = rowYs[rows - 1] + fullH;
-        var gridW = cols * itemW + (cols - 1) * gap;
-        var startX = ox + ((W - gridW) / 2) * scale;
-        var startY = oy + (margin + Math.max(0, (usableH - totalUsedH) / 2)) * scale;
-
-        var html = [];
-        html.push('<rect x="' + ox.toFixed(1) + '" y="' + oy.toFixed(1) + '" width="' + sw.toFixed(1) + '" height="' + sh.toFixed(1) + '" rx="4" fill="#0B111D" stroke="#334155" stroke-width="1.5"/>');
-        /* CMYK Control Strip + Registration Marks + Gripper Margin */
-        var gripH = grip * scale;
-        html.push('<rect x="' + ox.toFixed(1) + '" y="' + (oy + sh - gripH).toFixed(1) + '" width="' + sw.toFixed(1) + '" height="' + gripH.toFixed(1) + '" fill="rgba(255,176,32,0.11)" stroke="rgba(255,176,32,0.38)" stroke-width="0.8"/>');
-        var cmyk = ['#00E5FF','#FF2E93','#FFD600','#94A3B8'];
-        for (var cb = 0; cb < 16; cb++) {
-          html.push('<rect x="' + (ox + 16 + cb * 9) + '" y="' + (oy + 4).toFixed(1) + '" width="7" height="3.5" fill="' + cmyk[cb % 4] + '" opacity="0.75"/>');
-        }
-        html.push('<circle cx="' + (ox + 8).toFixed(1) + '" cy="' + (oy + sh / 2).toFixed(1) + '" r="3.2" stroke="#7CC4FF" stroke-width="0.8" fill="none"/>');
-        html.push('<circle cx="' + (ox + sw - 8).toFixed(1) + '" cy="' + (oy + sh / 2).toFixed(1) + '" r="3.2" stroke="#7CC4FF" stroke-width="0.8" fill="none"/>');
-
-        for (var r = 0; r < rows; r++) {
-          var inv = (mode !== 'grid') && (r % 2 === 1);
-          for (var c = 0; c < cols; c++) {
-            var px = startX + c * (itemW + gap) * scale;
-            var py = startY + rowYs[r] * scale;
-            var pw = itemW * scale, bH = bodyMm * scale, fH = flapMm * scale;
-            var fW = 68 * scale;
-            /* Row 0 (0°): body on top, tuck flap protruding down on LEFT shoulder.
-               Row 1 (180°): body on bottom, tuck flap protruding up on RIGHT shoulder — true interlocking! */
-            var bodyY = inv ? (py + fH) : py;
-            var flapY = inv ? py : (py + bH);
-            var flapX = inv ? (px + pw - fW - pw * 0.04) : (px + pw * 0.04);
-            var cutCol = mode === 'single' ? '#38BDF8' : '#FF3B4E';
-
-            html.push('<rect x="' + px.toFixed(1) + '" y="' + bodyY.toFixed(1) + '" width="' + pw.toFixed(1) + '" height="' + bH.toFixed(1) + '" fill="rgba(30,107,255,0.13)" stroke="' + cutCol + '" stroke-width="1.05"/>');
-            html.push('<rect x="' + flapX.toFixed(1) + '" y="' + flapY.toFixed(1) + '" width="' + fW.toFixed(1) + '" height="' + fH.toFixed(1) + '" fill="rgba(0,229,153,0.12)" stroke="#FF3B4E" stroke-width="1"/>');
-            html.push('<line x1="' + flapX.toFixed(1) + '" y1="' + (inv ? bodyY : flapY).toFixed(1) + '" x2="' + (flapX + fW).toFixed(1) + '" y2="' + (inv ? bodyY : flapY).toFixed(1) + '" stroke="#00E599" stroke-width="0.95" stroke-dasharray="2 2"/>');
-            html.push('<line x1="' + (px + pw*0.26).toFixed(1) + '" y1="' + bodyY.toFixed(1) + '" x2="' + (px + pw*0.26).toFixed(1) + '" y2="' + (bodyY + bH).toFixed(1) + '" stroke="#00E599" stroke-width="0.8" stroke-dasharray="2 2"/>');
-            html.push('<line x1="' + (px + pw*0.52).toFixed(1) + '" y1="' + bodyY.toFixed(1) + '" x2="' + (px + pw*0.52).toFixed(1) + '" y2="' + (bodyY + bH).toFixed(1) + '" stroke="#00E599" stroke-width="0.8" stroke-dasharray="2 2"/>');
-            html.push('<line x1="' + (px + pw*0.78).toFixed(1) + '" y1="' + bodyY.toFixed(1) + '" x2="' + (px + pw*0.78).toFixed(1) + '" y2="' + (bodyY + bH).toFixed(1) + '" stroke="#00E599" stroke-width="0.8" stroke-dasharray="2 2"/>');
-          }
-        }
-        svg.innerHTML = html.join('');
+        return pecaCache[mIdx];
       }
-      renderImposition();
+
+      function rotTf(ang, w0, h0) {
+        if (ang === 90) return 'translate(' + h0.toFixed(2) + ',0) rotate(90)';
+        if (ang === 180) return 'translate(' + w0.toFixed(2) + ',' + h0.toFixed(2) + ') rotate(180)';
+        if (ang === 270) return 'translate(0,' + w0.toFixed(2) + ') rotate(270)';
+        return '';
+      }
+
+      function fmtPt(n) { return Number(n).toFixed(1).replace('.0', '').replace('.', ','); }
+
+      function recomputeImposition() {
+        var peca = getPreparedPeca(impState.modelIdx);
+        if (!peca) return;
+        var mode = impState.mode;
+        var cfg = {
+          sheetW: impState.w, sheetH: impState.h,
+          gripper: 15, margL: 10, margR: 10, margT: 10,
+          centerVert: true,
+          gap: mode === 'single' ? 0 : 3,
+          grain: mode === 'grid' ? '0_only' : (mode === 'free' ? 'free' : '0_180'),
+          dedup: mode === 'single'
+        };
+        var res = Imp.otimizar(peca, cfg, false, pairCaches[impState.modelIdx]);
+        var list = res.layouts || [];
+        /* When interlock/single is selected, prioritize true inverted/interlocked layouts if count ties */
+        if (mode === 'interlock' || mode === 'single') {
+          list.sort(function(a, b) {
+            if (b.count !== a.count) return b.count - a.count;
+            var aInv = /pair|altrow|altcol/.test(a.id) ? 1 : 0;
+            var bInv = /pair|altrow|altcol/.test(b.id) ? 1 : 0;
+            if (bInv !== aInv) return bInv - aInv;
+            var aArea = (a.bbox.x1 - a.bbox.x0) * (a.bbox.y1 - a.bbox.y0);
+            var bArea = (b.bbox.x1 - b.bbox.x0) * (b.bbox.y1 - b.bbox.y0);
+            return aArea - bArea;
+          });
+        }
+        impState.cfg = cfg;
+        impState.layouts = list.slice(0, 3);
+        impState.layoutIdx = 0;
+        impState.disabled.clear();
+        drawImpositionStudio();
+      }
+
+      function drawImpositionStudio() {
+        var svg = document.getElementById('vx-imp-svg');
+        var m = models[impState.modelIdx];
+        var peca = getPreparedPeca(impState.modelIdx);
+        if (!svg || !m || !peca) return;
+
+        var cfg = impState.cfg;
+        var W = cfg.sheetW, H = cfg.sheetH;
+        var layout = impState.layouts[impState.layoutIdx];
+        var padX = impState.showDims ? 64 : 28;
+        var padTop = impState.showDims ? 54 : 24;
+        var padBot = 28;
+        svg.setAttribute('viewBox', (-padX) + ' ' + (-padTop) + ' ' + (W + padX * 2) + ' ' + (H + padTop + padBot));
+
+        var px = Math.max(W, H) / 680;
+        var bx = m.bbox.x, by = m.bbox.y, w0 = peca.w0, h0 = peca.h0;
+        var o0 = peca.orientacoes[0];
+        var normPoly = function(pts) {
+          return 'M' + pts.map(function(q){ return (q[0] - bx).toFixed(2) + ' ' + (q[1] - by).toFixed(2); }).join('L') + 'Z';
+        };
+        var segPath = function(segs) {
+          return segs.map(function(s){ return 'M' + s[0][0].toFixed(2) + ' ' + s[0][1].toFixed(2) + 'L' + s[1][0].toFixed(2) + ' ' + s[1][1].toFixed(2); }).join('');
+        };
+        var panelsD = m.panels.map(function(p){ return normPoly(p.pts); }).join('');
+        var creasesD = segPath(o0.creases);
+        var cutsD = segPath(o0.cuts);
+
+        var out = [];
+        out.push('<defs>');
+        out.push('<pattern id="vxGripPat" width="' + (10*px).toFixed(2) + '" height="' + (10*px).toFixed(2) + '" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">');
+        out.push('<line x1="0" y1="0" x2="0" y2="' + (10*px).toFixed(2) + '" stroke="#FF3B4E" stroke-opacity="0.34" stroke-width="' + (1.8*px).toFixed(2) + '"/></pattern>');
+        out.push('<g id="vxImpPoseBase">');
+        out.push('<path class="pose-fill" d="' + panelsD + '" fill="#132036"/>');
+        if (creasesD) out.push('<path d="' + creasesD + '" fill="none" stroke="#00E599" stroke-width="' + (1.25*px).toFixed(2) + '" stroke-dasharray="' + (5*px).toFixed(1) + ' ' + (3.2*px).toFixed(1) + '"/>');
+        if (!cfg.dedup && cutsD) out.push('<path d="' + cutsD + '" fill="none" stroke="#FF3B4E" stroke-width="' + (1.45*px).toFixed(2) + '" stroke-linejoin="round"/>');
+        out.push('</g></defs>');
+
+        /* Sheet drop shadow + Paperboard Sheet */
+        out.push('<rect x="' + (6*px).toFixed(1) + '" y="' + (8*px).toFixed(1) + '" width="' + W + '" height="' + H + '" rx="' + (3*px).toFixed(1) + '" fill="#000000" opacity="0.45"/>');
+        out.push('<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="' + (2*px).toFixed(1) + '" fill="#0B1220" stroke="#475569" stroke-width="' + (1.6*px).toFixed(2) + '"/>');
+
+        /* CMYK Control Bar + Registration Crosshairs */
+        var cmyk = ['#00E5FF','#FF2E93','#FFD600','#E2E8F0'];
+        for (var cb = 0; cb < 20; cb++) {
+          out.push('<rect x="' + (18*px + cb * 14*px).toFixed(1) + '" y="' + (3*px).toFixed(1) + '" width="' + (11*px).toFixed(1) + '" height="' + (4*px).toFixed(1) + '" fill="' + cmyk[cb % 4] + '" opacity="0.72"/>');
+        }
+        var regMarks = [[6*px, H*0.5], [W - 6*px, H*0.5]];
+        regMarks.forEach(function(pt) {
+          out.push('<circle cx="' + pt[0].toFixed(1) + '" cy="' + pt[1].toFixed(1) + '" r="' + (4*px).toFixed(1) + '" stroke="#7CC4FF" stroke-width="' + (0.9*px).toFixed(2) + '" fill="none"/>');
+          out.push('<line x1="' + (pt[0]-6*px).toFixed(1) + '" y1="' + pt[1].toFixed(1) + '" x2="' + (pt[0]+6*px).toFixed(1) + '" y2="' + pt[1].toFixed(1) + '" stroke="#7CC4FF" stroke-width="' + (0.8*px).toFixed(2) + '"/>');
+          out.push('<line x1="' + pt[0].toFixed(1) + '" y1="' + (pt[1]-6*px).toFixed(1) + '" x2="' + pt[0].toFixed(1) + '" y2="' + (pt[1]+6*px).toFixed(1) + '" stroke="#7CC4FF" stroke-width="' + (0.8*px).toFixed(2) + '"/>');
+        });
+
+        /* Gripper Margin (Pinça 15 mm) + Usable Area Border */
+        out.push('<rect x="0" y="' + (H - cfg.gripper) + '" width="' + W + '" height="' + cfg.gripper + '" fill="url(#vxGripPat)"/>');
+        out.push('<line x1="0" y1="' + (H - cfg.gripper) + '" x2="' + W + '" y2="' + (H - cfg.gripper) + '" stroke="#FF3B4E" stroke-opacity="0.65" stroke-width="' + px.toFixed(2) + '" stroke-dasharray="' + (6*px).toFixed(1) + ' ' + (4*px).toFixed(1) + '"/>');
+        if (impState.showDims) {
+          var gFs = Math.min(10.5 * px, cfg.gripper * 0.72);
+          out.push('<text x="' + (W / 2) + '" y="' + (H - cfg.gripper / 2 + gFs * 0.34).toFixed(1) + '" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="' + gFs.toFixed(1) + '" fill="#FF6B78" font-weight="700">PINÇA DE IMPRESSÃO (' + cfg.gripper + ' mm)</text>');
+        }
+        var uw = W - cfg.margL - cfg.margR, uh = H - cfg.margT - cfg.gripper;
+        out.push('<rect x="' + cfg.margL + '" y="' + cfg.margT + '" width="' + uw + '" height="' + uh + '" fill="none" stroke="#64748B" stroke-opacity="0.35" stroke-width="' + px.toFixed(2) + '" stroke-dasharray="' + (4*px).toFixed(1) + ' ' + (4*px).toFixed(1) + '"/>');
+
+        var activePoses = [];
+        if (layout) {
+          layout.poses.forEach(function(p, idx) {
+            var isOff = impState.disabled.has(idx);
+            if (!isOff) activePoses.push(p);
+            var tf = 'translate(' + p.x.toFixed(2) + ',' + p.y.toFixed(2) + ') ' + rotTf(p.s.ang, w0, h0);
+            out.push('<g class="imp-pose-g' + (isOff ? ' off' : '') + '" data-pose-idx="' + idx + '" transform="' + tf + '">');
+            if (impState.showBleed && !isOff) {
+              out.push('<path d="' + panelsD + '" fill="none" stroke="#00E599" stroke-opacity="0.24" stroke-width="6" stroke-linejoin="round"/>');
+            }
+            out.push('<use href="#vxImpPoseBase"/>');
+            out.push('</g>');
+            if (impState.showDims && !isOff) {
+              var lblFs = 10.5 * px;
+              out.push('<text x="' + (p.x + p.s.w / 2).toFixed(1) + '" y="' + (p.y + p.s.h / 2 + lblFs * 0.35).toFixed(1) + '" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="' + lblFs.toFixed(1) + '" font-weight="700" fill="#E2E8F0" paint-order="stroke" stroke="#09101D" stroke-width="' + (3.2*px).toFixed(1) + '" pointer-events="none">#' + (idx + 1) + ' · ' + p.s.ang + '°</text>');
+            }
+          });
+
+          /* Unified Common-Knife Cut Rendering when Faca Única (0 mm) is active */
+          var allCuts = [];
+          activePoses.forEach(function(p) {
+            p.s.cuts.forEach(function(seg) {
+              allCuts.push([[seg[0][0] + p.x, seg[0][1] + p.y], [seg[1][0] + p.x, seg[1][1] + p.y]]);
+            });
+          });
+          var finalCuts = cfg.dedup ? Imp.mesclarSegmentos(allCuts) : allCuts;
+          if (cfg.dedup && finalCuts.length) {
+            out.push('<path d="' + segPath(finalCuts) + '" fill="none" stroke="#38BDF8" stroke-width="' + (1.55*px).toFixed(2) + '" stroke-linecap="round" pointer-events="none"/>');
+          }
+
+          /* Mancha Imposta Bounding Box & Outer Sheet Dimensions */
+          if (activePoses.length && impState.showDims) {
+            var bb = activePoses.reduce(function(u, p) {
+              return { x0: Math.min(u.x0, p.x), y0: Math.min(u.y0, p.y), x1: Math.max(u.x1, p.x + p.s.w), y1: Math.max(u.y1, p.y + p.s.h) };
+            }, { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity });
+            out.push('<rect x="' + bb.x0.toFixed(1) + '" y="' + bb.y0.toFixed(1) + '" width="' + (bb.x1 - bb.x0).toFixed(1) + '" height="' + (bb.y1 - bb.y0).toFixed(1) + '" fill="none" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="' + px.toFixed(2) + '" stroke-dasharray="' + (5*px).toFixed(1) + ' ' + (3*px).toFixed(1) + '" pointer-events="none"/>');
+          }
+
+          if (impState.showDims) {
+            var fs = 11.5 * px, off = 22 * px;
+            out.push('<line x1="0" y1="0" x2="0" y2="' + (-off).toFixed(1) + '" stroke="#38BDF8" stroke-opacity="0.6" stroke-width="' + (0.9*px).toFixed(2) + '"/>');
+            out.push('<line x1="' + W + '" y1="0" x2="' + W + '" y2="' + (-off).toFixed(1) + '" stroke="#38BDF8" stroke-opacity="0.6" stroke-width="' + (0.9*px).toFixed(2) + '"/>');
+            out.push('<line x1="0" y1="' + (-off).toFixed(1) + '" x2="' + W + '" y2="' + (-off).toFixed(1) + '" stroke="#38BDF8" stroke-opacity="0.7" stroke-width="' + px.toFixed(2) + '"/>');
+            out.push('<text x="' + (W / 2) + '" y="' + (-off - 6*px).toFixed(1) + '" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="' + fs.toFixed(1) + '" fill="#7CC4FF">FOLHA ' + W + ' mm</text>');
+
+            out.push('<line x1="0" y1="0" x2="' + (-off).toFixed(1) + '" y2="0" stroke="#38BDF8" stroke-opacity="0.6" stroke-width="' + (0.9*px).toFixed(2) + '"/>');
+            out.push('<line x1="0" y1="' + H + '" x2="' + (-off).toFixed(1) + '" y2="' + H + '" stroke="#38BDF8" stroke-opacity="0.6" stroke-width="' + (0.9*px).toFixed(2) + '"/>');
+            out.push('<line x1="' + (-off).toFixed(1) + '" y1="0" x2="' + (-off).toFixed(1) + '" y2="' + H + '" stroke="#38BDF8" stroke-opacity="0.7" stroke-width="' + px.toFixed(2) + '"/>');
+            out.push('<g transform="rotate(-90 ' + (-off - 7*px).toFixed(1) + ' ' + (H / 2) + ')"><text x="' + (-off - 7*px).toFixed(1) + '" y="' + (H / 2) + '" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="' + fs.toFixed(1) + '" fill="#7CC4FF">ALTURA ' + H + ' mm</text></g>');
+
+            var gLabel = cfg.grain === '0_180' ? 'FIBRA TRAVADA 0°/180° ↔' : (cfg.grain === '0_only' ? 'SENTIDO ÚNICO 0°' : 'FIBRA LIVRE MULTI-ÂNGULO ↻');
+            out.push('<text x="' + W + '" y="' + (-7*px).toFixed(1) + '" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="' + (10.5*px).toFixed(1) + '" fill="#00E599" font-weight="700">' + gLabel + '</text>');
+          }
+
+          /* Telemetry KPIs */
+          var cnt = activePoses.length;
+          var aprov = (cnt * peca.area) / (W * H) * 100;
+          var waste = Math.max(0, 100 - aprov);
+          var rawCut = cnt * peca.cutLen;
+          var cutLen = finalCuts.reduce(function(s, seg){ return s + Math.hypot(seg[1][0]-seg[0][0], seg[1][1]-seg[0][1]); }, 0);
+          var econ = Math.max(0, rawCut - cutLen);
+          var creaseLen = cnt * peca.creaseLen;
+
+          var manchaStr = '—';
+          if (cnt) {
+            var mb = activePoses.reduce(function(u, p) {
+              return { x0: Math.min(u.x0, p.x), y0: Math.min(u.y0, p.y), x1: Math.max(u.x1, p.x + p.s.w), y1: Math.max(u.y1, p.y + p.s.h) };
+            }, { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity });
+            manchaStr = Math.round(mb.x1 - mb.x0) + ' × ' + Math.round(mb.y1 - mb.y0) + ' mm';
+          }
+
+          document.getElementById('kpi-eff').textContent = fmtPt(aprov) + '%';
+          document.getElementById('kpi-eff-bar').style.width = Math.min(100, aprov).toFixed(1) + '%';
+          document.getElementById('kpi-poses-summary').textContent = cnt + ' pose' + (cnt === 1 ? '' : 's') + ' ativa' + (cnt === 1 ? '' : 's');
+          document.getElementById('kpi-waste').textContent = 'Apara: ' + fmtPt(waste) + '%';
+          document.getElementById('kpi-mancha').textContent = manchaStr;
+          document.getElementById('kpi-sheets').textContent = cnt ? (Math.ceil(1000 / cnt) + ' fls') : '—';
+          document.getElementById('kpi-blades').textContent =
+            'Corte: ' + (cutLen / 1000).toFixed(2).replace('.', ',') + ' m · Vinco: ' + (creaseLen / 1000).toFixed(2).replace('.', ',') + ' m';
+          var econEl = document.getElementById('kpi-econ');
+          if (cfg.dedup && econ > 5) {
+            econEl.style.display = 'block';
+            econEl.textContent = '✓ Economia de ' + (econ / 1000).toFixed(2).replace('.', ',') + ' m de lâmina por corte compartilhado';
+          } else {
+            econEl.style.display = 'none';
+          }
+        }
+
+        svg.innerHTML = out.join('');
+        document.getElementById('imp-sheet-label').textContent = impState.name.toUpperCase() + ' (' + W + ' × ' + H + ' mm)';
+        document.getElementById('imp-active-model-badge').textContent =
+          m.code + ' (' + Math.round(m.bbox.w) + ' × ' + Math.round(m.bbox.h) + ' mm)';
+
+        /* Render Top 3 Ranked Layouts */
+        var rankEl = document.getElementById('imp-rank-list');
+        rankEl.innerHTML = impState.layouts.map(function(l, i) {
+          var mw = Math.round(l.bbox.x1 - l.bbox.x0), mh = Math.round(l.bbox.y1 - l.bbox.y0);
+          return '<button type="button" class="imp-rank-card' + (i === impState.layoutIdx ? ' active' : '') + '" data-ridx="' + i + '">' +
+            '<span class="imp-rank-row"><span>#' + (i + 1) + ' · ' + l.titulo + '</span><span style="color:var(--vx-photon);">' + l.count + ' un · ' + fmtPt(l.aprov) + '%</span></span>' +
+            '<small>Mancha ' + mw + ' × ' + mh + ' mm — ' + l.desc + '</small></button>';
+        }).join('');
+
+        rankEl.querySelectorAll('.imp-rank-card').forEach(function(card) {
+          card.addEventListener('click', function() {
+            impState.layoutIdx = Number(card.dataset.ridx);
+            impState.disabled.clear();
+            drawImpositionStudio();
+          });
+        });
+
+        /* Interactive Pose Hover & Click Toggle */
+        var readout = document.getElementById('imp-hover-readout');
+        svg.querySelectorAll('.imp-pose-g').forEach(function(g) {
+          var idx = Number(g.dataset.poseIdx);
+          g.addEventListener('pointerenter', function() {
+            var p = layout.poses[idx];
+            if (!p) return;
+            readout.innerHTML = '<strong style="color:#fff;">POSE #' + (idx + 1) + '</strong> • ROTAÇÃO ' + p.s.ang + '° • X: ' + p.x.toFixed(1) + ' mm, Y: ' + p.y.toFixed(1) + ' mm (clique para ativar/desativar)';
+          });
+          g.addEventListener('pointerleave', function() {
+            readout.textContent = 'PASSE O CURSOR OU CLIQUE EM UMA FACA PARA INSPECIONAR / DESATIVAR POSE';
+          });
+          g.addEventListener('click', function() {
+            if (impState.disabled.has(idx)) impState.disabled.delete(idx);
+            else impState.disabled.add(idx);
+            drawImpositionStudio();
+          });
+        });
+      }
+
+      window.syncImpositionModel = function(mIdx) {
+        impState.modelIdx = mIdx;
+        recomputeImposition();
+      };
 
       document.querySelectorAll('#imp-sheets .imp-chip').forEach(function(b) {
         b.addEventListener('click', function() {
@@ -1779,7 +2061,7 @@
           });
           b.classList.add('active'); b.setAttribute('aria-pressed', 'true');
           impState.w = Number(b.dataset.w); impState.h = Number(b.dataset.h); impState.name = b.dataset.name;
-          renderImposition();
+          recomputeImposition();
         });
       });
       document.querySelectorAll('#imp-modes .imp-chip').forEach(function(b) {
@@ -1789,9 +2071,17 @@
           });
           b.classList.add('active'); b.setAttribute('aria-pressed', 'true');
           impState.mode = b.dataset.mode;
-          renderImposition();
+          recomputeImposition();
         });
       });
+      document.getElementById('imp-chk-bleed').addEventListener('change', function(e) {
+        impState.showBleed = e.target.checked; drawImpositionStudio();
+      });
+      document.getElementById('imp-chk-dims').addEventListener('change', function(e) {
+        impState.showDims = e.target.checked; drawImpositionStudio();
+      });
+
+      recomputeImposition();
 
       /* ---------- 5. Scroll Reveal & Sticky Stage Highlight ---------- */
       if ('IntersectionObserver' in window) {
