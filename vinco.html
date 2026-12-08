@@ -1215,6 +1215,33 @@ body.cep-mode canvas#gl { width: 100% !important; height: 100% !important; displ
   var actions = document.getElementById('ip-gate-actions');
   var wa = document.getElementById('ip-gate-wa');
 
+  function startPresenceHeartbeat() {
+    var PING_MS = 35000;
+    function ping(state) {
+      if (state === 'offline' && navigator.sendBeacon) {
+        try {
+          var blob = new Blob([JSON.stringify({ state: 'offline' })], { type: 'application/json' });
+          navigator.sendBeacon('/api/heartbeat', blob);
+          return;
+        } catch (e) {}
+      }
+      fetch('/api/heartbeat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ state: state || 'online' }),
+        keepalive: state === 'offline',
+        cache: 'no-store'
+      }).catch(function(){});
+    }
+    setInterval(function() {
+      if (document.visibilityState !== 'hidden') ping('online');
+    }, PING_MS);
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'visible') ping('online');
+    });
+    window.addEventListener('pagehide', function() { ping('offline'); });
+  }
+
   function showTrialBanner(data) {
     var bar = document.createElement('div');
     var restText = (data.hours_left && data.hours_left <= 24)
@@ -1238,6 +1265,7 @@ body.cep-mode canvas#gl { width: 100% !important; height: 100% !important; displ
         if (res.data.is_trial) {
           showTrialBanner(res.data);
         }
+        startPresenceHeartbeat();
       } else {
         var d = res.data || {};
         var ip = d.ip || 'desconhecido';

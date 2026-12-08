@@ -155,22 +155,53 @@
 
     /* KPI Strip */
     .kpi-grid {
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px;
       margin-bottom: 22px;
     }
     .kpi-card {
       background: var(--core); border: 1px solid var(--line);
-      border-radius: 14px; padding: 16px 18px;
+      border-radius: 14px; padding: 16px 18px; position: relative;
     }
+    .kpi-card.clickable { cursor: pointer; transition: border-color .2s ease, transform .2s ease; }
+    .kpi-card.clickable:hover { border-color: var(--green); transform: translateY(-1px); }
     .kpi-card span {
-      display: block; font-size: 10.5px; color: var(--muted);
+      display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--muted);
       text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;
     }
     .kpi-card strong { font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; }
+    .kpi-live { border-color: rgba(0, 229, 153, 0.35); background: radial-gradient(ellipse 90% 90% at 50% 0%, rgba(0, 229, 153, 0.12), var(--core) 75%); }
+    .kpi-live strong { color: var(--green); }
     .kpi-green strong { color: var(--green); }
     .kpi-amber strong { color: var(--amber); }
     .kpi-red strong { color: #ff6b78; }
     .kpi-blue strong { color: var(--photon); }
+
+    @keyframes livePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0, 229, 153, 0.65); }
+      50% { box-shadow: 0 0 0 6px rgba(0, 229, 153, 0); }
+    }
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0;
+      background: var(--green); box-shadow: 0 0 8px var(--green);
+      animation: livePulse 1.8s infinite;
+    }
+    .off-dot {
+      width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0;
+      background: rgba(148, 163, 184, 0.35);
+    }
+    .live-strip {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;
+    }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 12px; border-radius: 999px;
+      background: rgba(0, 229, 153, 0.10); border: 1px solid rgba(0, 229, 153, 0.32);
+      font-size: 12.5px; color: var(--text);
+    }
+    .live-pill small { color: var(--steel); font-size: 11.5px; }
+    .badge.live {
+      background: rgba(0, 229, 153, 0.18); color: #5ff5be; border: 1px solid rgba(0, 229, 153, 0.45);
+    }
 
     /* Create Form */
     .create-core { padding: 22px 24px; margin-bottom: 22px; }
@@ -247,12 +278,12 @@
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
-    @media (max-width: 980px) {
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
       .create-grid { grid-template-columns: 1fr 1fr; }
     }
-    @media (max-width: 600px) {
-      .kpi-grid { grid-template-columns: 1fr; }
+    @media (max-width: 680px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
       .create-grid, .add-ip-row { grid-template-columns: 1fr; }
     }
   </style>
@@ -300,6 +331,7 @@
           </div>
         </div>
         <div class="topbar-actions">
+          <span class="mono" id="auto-sync-label" style="font-size:11px;color:var(--muted);margin-right:4px;">Ao vivo • 15s</span>
           <a href="/" class="btn btn-ghost btn-sm">Home Pública</a>
           <a href="/vinco" class="btn btn-ghost btn-sm">Estúdio /vinco</a>
           <button class="btn btn-primary btn-sm" onclick="loadTenants()">Atualizar</button>
@@ -310,11 +342,29 @@
 
     <!-- KPI Telemetry Strip -->
     <div class="kpi-grid mono">
-      <div class="kpi-card"><span>Total Registros</span><strong id="kpi-total">0</strong></div>
-      <div class="kpi-card kpi-green"><span>Assinantes Ativos</span><strong id="kpi-active">0</strong></div>
-      <div class="kpi-card kpi-amber"><span>Em teste grátis</span><strong id="kpi-trial">0</strong></div>
-      <div class="kpi-card kpi-red"><span>Vencidos</span><strong id="kpi-blocked">0</strong></div>
+      <div class="kpi-card kpi-live clickable" onclick="setFilter('online')" title="Clique para filtrar quem está usando agora">
+        <span><i class="live-dot"></i> Online agora</span>
+        <strong id="kpi-online">0</strong>
+      </div>
+      <div class="kpi-card clickable" onclick="setFilter('all')"><span>Total Registros</span><strong id="kpi-total">0</strong></div>
+      <div class="kpi-card kpi-green clickable" onclick="setFilter('active')"><span>Assinantes Ativos</span><strong id="kpi-active">0</strong></div>
+      <div class="kpi-card kpi-amber clickable" onclick="setFilter('trial')"><span>Em teste grátis</span><strong id="kpi-trial">0</strong></div>
+      <div class="kpi-card kpi-red clickable" onclick="setFilter('blocked')"><span>Vencidos</span><strong id="kpi-blocked">0</strong></div>
       <div class="kpi-card kpi-blue"><span>Computadores liberados</span><strong id="kpi-ips">0</strong></div>
+    </div>
+
+    <!-- Live Online Panel -->
+    <div id="live-box" class="chassis" style="margin-bottom:20px;display:none;">
+      <div class="core" style="padding:16px 20px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;">
+            <i class="live-dot"></i>
+            <span>Usando o estúdio neste momento</span>
+          </div>
+          <span class="mono" style="font-size:11px;color:var(--muted);">ATUALIZAÇÃO AUTOMÁTICA</span>
+        </div>
+        <div id="live-list" class="live-strip"></div>
+      </div>
     </div>
 
     <!-- New Subscriber Form -->
@@ -360,6 +410,7 @@
     <div class="filter-bar">
       <div class="tabs" id="filter-tabs">
         <button class="tab-btn active" data-filter="all">Todos</button>
+        <button class="tab-btn" data-filter="online"><i class="live-dot" style="margin-right:6px;"></i>Online agora (<span id="tab-online-count">0</span>)</button>
         <button class="tab-btn" data-filter="active">Assinantes Ativos</button>
         <button class="tab-btn" data-filter="trial">Em teste grátis</button>
         <button class="tab-btn" data-filter="blocked">Expirados / Bloqueados</button>
@@ -421,6 +472,30 @@
     let ADMIN_PWD = sessionStorage.getItem('vexor_admin_pwd') || '';
     let ALL_TENANTS = [];
     let ACTIVE_FILTER = 'all';
+    let AUTO_REFRESH_TIMER = null;
+    const ONLINE_WINDOW_MS = 95 * 1000;
+
+    function isIpOnline(ip, tenant) {
+      if (!ip || !ip.active || !ip.last_seen_at) return false;
+      if (tenant) {
+        const st = classifyTenant(tenant);
+        if (st.kind === 'blocked') return false;
+      }
+      return (Date.now() - new Date(ip.last_seen_at).getTime()) <= ONLINE_WINDOW_MS;
+    }
+
+    function isTenantOnline(t) {
+      return (t.tenant_ips || []).some(ip => isIpOnline(ip, t));
+    }
+
+    function formatRelativeSeen(iso) {
+      if (!iso) return 'Nunca acessou';
+      const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+      if (diffSec <= 95) return 'Online agora';
+      if (diffSec < 3600) return 'há ' + Math.max(1, Math.floor(diffSec / 60)) + ' min';
+      if (diffSec < 86400) return 'há ' + Math.floor(diffSec / 3600) + ' h';
+      return new Date(iso).toLocaleString('pt-BR');
+    }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -479,9 +554,19 @@
       document.getElementById('app').style.display = 'block';
       document.getElementById('logged-user-badge').textContent = 'Logado: ' + ADMIN_USER.toUpperCase();
       loadTenants();
+      clearInterval(AUTO_REFRESH_TIMER);
+      AUTO_REFRESH_TIMER = setInterval(() => {
+        if (document.visibilityState === 'hidden') return;
+        const activeEl = document.activeElement;
+        const typing = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'SELECT') && activeEl.id !== 'search-input';
+        if (!typing && !document.getElementById('convert-modal').classList.contains('open')) {
+          loadTenants(true);
+        }
+      }, 15000);
     }
 
     function logout() {
+      clearInterval(AUTO_REFRESH_TIMER);
       sessionStorage.removeItem('vexor_admin_user');
       sessionStorage.removeItem('vexor_admin_pwd');
       ADMIN_USER = ''; ADMIN_PWD = '';
@@ -500,32 +585,44 @@
 
     function getStatusBadge(t) {
       const st = classifyTenant(t);
-      if (!t.active) return '<span class="badge off">Bloqueado</span>';
-      if (st.expired) return `<span class="badge off">${st.isTrial ? 'Teste vencido' : 'Assinatura vencida'}</span>`;
-      if (st.isTrial) return '<span class="badge trial">Em teste grátis</span>';
-      return '<span class="badge on">Assinante Ativo</span>';
+      let main = '<span class="badge on">Assinante Ativo</span>';
+      if (!t.active) main = '<span class="badge off">Bloqueado</span>';
+      else if (st.expired) main = `<span class="badge off">${st.isTrial ? 'Teste vencido' : 'Assinatura vencida'}</span>`;
+      else if (st.isTrial) main = '<span class="badge trial">Em teste grátis</span>';
+      if (isTenantOnline(t)) {
+        main += '<span class="badge live"><i class="live-dot" style="width:6px;height:6px;"></i>Online agora</span>';
+      }
+      return main;
     }
 
-    async function loadTenants() {
+    async function loadTenants(silent) {
       try {
         const { tenants } = await api('GET');
         ALL_TENANTS = tenants || [];
         updateKpis();
+        renderLiveStrip();
         renderTenants();
+        const lbl = document.getElementById('auto-sync-label');
+        if (lbl) lbl.textContent = 'Ao vivo • ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       } catch (e) {
-        showToast(e.message);
+        if (!silent) showToast(e.message);
       }
     }
 
     function updateKpis() {
-      let active = 0, trial = 0, blocked = 0, ips = 0;
+      let active = 0, trial = 0, blocked = 0, ips = 0, onlineIps = 0;
       ALL_TENANTS.forEach(t => {
         const st = classifyTenant(t);
         if (st.kind === 'active') active++;
         else if (st.kind === 'trial') trial++;
         else blocked++;
-        ips += (t.tenant_ips || []).filter(i => i.active).length;
+        (t.tenant_ips || []).forEach(i => {
+          if (i.active) ips++;
+          if (isIpOnline(i, t)) onlineIps++;
+        });
       });
+      document.getElementById('kpi-online').textContent = onlineIps;
+      document.getElementById('tab-online-count').textContent = onlineIps;
       document.getElementById('kpi-total').textContent = ALL_TENANTS.length;
       document.getElementById('kpi-active').textContent = active;
       document.getElementById('kpi-trial').textContent = trial;
@@ -533,11 +630,52 @@
       document.getElementById('kpi-ips').textContent = ips;
     }
 
+    function renderLiveStrip() {
+      const box = document.getElementById('live-box');
+      const list = document.getElementById('live-list');
+      const onlineEntries = [];
+      ALL_TENANTS.forEach(t => {
+        const st = classifyTenant(t);
+        (t.tenant_ips || []).forEach(ip => {
+          if (isIpOnline(ip, t)) {
+            onlineEntries.push({ tenant: t, ip, isTrial: st.isTrial });
+          }
+        });
+      });
+      if (!onlineEntries.length) {
+        box.style.display = 'none';
+        list.innerHTML = '';
+        return;
+      }
+      box.style.display = 'block';
+      list.innerHTML = onlineEntries.map(({ tenant, ip, isTrial }) => `
+        <div class="live-pill">
+          <i class="live-dot"></i>
+          <strong>${tenant.name}</strong>
+          ${ip.label ? `<small>• ${ip.label}</small>` : ''}
+          <small class="mono">(${ip.ip_address})</small>
+          <small style="color:${isTrial ? 'var(--amber)' : 'var(--green)'};font-weight:700;">${isTrial ? 'Teste' : 'Assinante'}</small>
+        </div>
+      `).join('');
+    }
+
+    function setFilter(filter) {
+      ACTIVE_FILTER = filter;
+      document.querySelectorAll('#filter-tabs .tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.filter === filter);
+      });
+      renderTenants();
+    }
+
     function renderTenants() {
       const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
       const filtered = ALL_TENANTS.filter(t => {
         const st = classifyTenant(t);
-        if (ACTIVE_FILTER !== 'all' && st.kind !== ACTIVE_FILTER) return false;
+        if (ACTIVE_FILTER === 'online') {
+          if (!isTenantOnline(t)) return false;
+        } else if (ACTIVE_FILTER !== 'all' && st.kind !== ACTIVE_FILTER) {
+          return false;
+        }
         if (!q) return true;
         const ipStr = (t.tenant_ips || []).map(i => i.ip_address + ' ' + (i.label || '')).join(' ').toLowerCase();
         return (
@@ -587,28 +725,28 @@
               <button class="btn btn-green btn-sm" onclick="addIp('${t.id}')">+ Liberar computador</button>
             </div>
 
-            ${(t.tenant_ips || []).map(ip => `
-              <div class="ip-item">
-                <div class="mono">
+            ${(t.tenant_ips || []).map(ip => {
+              const online = isIpOnline(ip, t);
+              return `
+              <div class="ip-item" style="${online ? 'border-color:rgba(0,229,153,0.4);background:rgba(0,229,153,0.05);' : ''}">
+                <div class="mono" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <i class="${online ? 'live-dot' : 'off-dot'}" title="${online ? 'Online agora' : 'Offline'}"></i>
                   <span class="ip-code">${ip.ip_address}</span>
-                  ${ip.label ? '<span style="color:var(--steel);"> • ' + ip.label + '</span>' : ''}
-                  ${ip.last_seen_at ? '<span style="color:var(--muted);font-size:12px;"> • Último acesso: ' + new Date(ip.last_seen_at).toLocaleString('pt-BR') + '</span>' : ''}
+                  ${ip.label ? '<span style="color:var(--steel);">• ' + ip.label + '</span>' : ''}
+                  <span style="color:${online ? 'var(--green)' : 'var(--muted)'};font-size:12px;font-weight:${online ? '700' : '400'};">
+                    • ${online ? 'Online agora' : 'Visto ' + formatRelativeSeen(ip.last_seen_at)}
+                  </span>
                 </div>
                 <button class="btn btn-red btn-sm" onclick="deleteIp('${ip.id}')">Remover</button>
-              </div>
-            `).join('')}
+              </div>`;
+            }).join('')}
           </div>
         </div>`;
       }).join('');
     }
 
     document.querySelectorAll('#filter-tabs .tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#filter-tabs .tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        ACTIVE_FILTER = btn.dataset.filter;
-        renderTenants();
-      });
+      btn.addEventListener('click', () => setFilter(btn.dataset.filter));
     });
     document.getElementById('search-input').addEventListener('input', renderTenants);
 
