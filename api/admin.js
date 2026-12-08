@@ -1,12 +1,12 @@
 const { supabaseFetch } = require('./_supabase');
 
-const ADMIN_USER = (process.env.ADMIN_USER || 'admin').trim().toLowerCase();
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'primacor2026admin';
+const ADMIN_USER = (process.env.ADMIN_USER || '').trim().toLowerCase();
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 
 function isAuthorized(req) {
   const user = String(req.headers['x-admin-user'] || '').trim().toLowerCase();
   const pwd = String(req.headers['x-admin-password'] || '');
-  return (user === ADMIN_USER && pwd === ADMIN_PASSWORD) || (user === 'toyesterdayagencia@gmail.com' && pwd === 'LEO2011a@@');
+  return !!ADMIN_USER && !!ADMIN_PASSWORD && user === ADMIN_USER && pwd === ADMIN_PASSWORD;
 }
 
 module.exports = async (req, res) => {
