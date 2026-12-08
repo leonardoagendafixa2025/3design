@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="7.0" ExtensionBundleId="com.primacor.cad3d" ExtensionBundleVersion="1.0.0" ExtensionBundleName="Primacor CAD 3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<ExtensionManifest Version="7.0" ExtensionBundleId="com.vexor3d.illustrator" ExtensionBundleVersion="2.0.0" ExtensionBundleName="VEXOR 3D" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <ExtensionList>
-    <Extension Id="com.primacor.cad3d.panel" Version="1.0.0" />
+    <Extension Id="com.vexor3d.illustrator.panel" Version="2.0.0" />
   </ExtensionList>
   <ExecutionEnvironment>
     <HostList>
@@ -15,7 +15,7 @@
     </RequiredRuntimeList>
   </ExecutionEnvironment>
   <DispatchInfoList>
-    <Extension Id="com.primacor.cad3d.panel">
+    <Extension Id="com.vexor3d.illustrator.panel">
       <DispatchInfo>
         <Resources>
           <MainPath>./index.html</MainPath>
@@ -30,7 +30,7 @@
         </Lifecycle>
         <UI>
           <Type>Panel</Type>
-          <Menu>Primacor CAD 3D</Menu>
+          <Menu>VEXOR 3D</Menu>
           <Geometry>
             <Size>
               <Height>860</Height>

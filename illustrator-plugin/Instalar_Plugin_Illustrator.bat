@@ -1,12 +1,14 @@
 @echo off
-title Instalador Primacor CAD 3D - Adobe Illustrator
+title Instalador VEXOR 3D - Adobe Illustrator
 echo ===================================================
-echo   Instalando Plugin Primacor CAD 3D no Illustrator
+echo   Instalando Plugin VEXOR 3D no Adobe Illustrator
 echo ===================================================
 echo.
 
-set "DEST=%APPDATA%\Adobe\CEP\extensions\Plugin_Primacor3D_Illustrator"
+set "OLD=%APPDATA%\Adobe\CEP\extensions\Plugin_Primacor3D_Illustrator"
+set "DEST=%APPDATA%\Adobe\CEP\extensions\Plugin_VEXOR3D_Illustrator"
 if not exist "%APPDATA%\Adobe\CEP\extensions" mkdir "%APPDATA%\Adobe\CEP\extensions"
+if exist "%OLD%" rmdir /s /q "%OLD%"
 if exist "%DEST%" rmdir /s /q "%DEST%"
 mkdir "%DEST%"
 
@@ -20,9 +22,9 @@ reg add HKCU\Software\Adobe\CSXS.11 /v PlayerDebugMode /t REG_SZ /d 1 /f >nul 2>
 reg add HKCU\Software\Adobe\CSXS.12 /v PlayerDebugMode /t REG_SZ /d 1 /f >nul 2>&1
 
 echo.
-echo [OK] Plugin instalado com sucesso!
+echo [OK] Plugin VEXOR 3D instalado com sucesso!
 echo.
 echo Agora abra (ou reinicie) o Adobe Illustrator e acesse:
-echo   Janela ^> Extensoes ^> Primacor CAD 3D
+echo   Janela ^> Extensoes ^> VEXOR 3D
 echo.
 pause

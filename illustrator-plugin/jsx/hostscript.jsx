@@ -1,4 +1,4 @@
-/* ExtendScript para Adobe Illustrator — Ponte Primacor CAD 3D */
+/* ExtendScript para Adobe Illustrator — Ponte VEXOR 3D */
 var PT_TO_MM = 25.4 / 72;
 var MM_TO_PT = 72 / 25.4;
 
@@ -173,7 +173,7 @@ function alternarLadoArte(lado) {
 function _getDocUid(doc) {
   try {
     var n = doc.artboards[0].name || '';
-    var m = n.match(/\[PRIMACOR:([^\]]+)\]/);
+    var m = n.match(/\[(?:VEXOR|PRIMACOR):([^\]]+)\]/);
     return m ? m[1] : '';
   } catch (e) { return ''; }
 }
@@ -181,8 +181,8 @@ function _getDocUid(doc) {
 function _setDocUid(doc, uid, nome) {
   try {
     if (!uid) return;
-    var clean = (nome || 'Peca').replace(/\[PRIMACOR:[^\]]+\]/g, '').replace(/^\s+|\s+$/g, '');
-    doc.artboards[0].name = (clean || 'Peca') + ' [PRIMACOR:' + uid + ']';
+    var clean = (nome || 'Peca').replace(/\[(?:VEXOR|PRIMACOR):[^\]]+\]/g, '').replace(/^\s+|\s+$/g, '');
+    doc.artboards[0].name = (clean || 'Peca') + ' [VEXOR:' + uid + ']';
   } catch (e) {}
 }
 
@@ -345,7 +345,7 @@ function exportarArteDocumento(lado) {
   var ab = doc.artboards[doc.artboards.getActiveArtboardIndex()];
   var origRect = ab.artboardRect;
   var ts = (new Date()).getTime();
-  var file = new File(Folder.temp + '/primacor_arte_' + (isInt ? 'int' : 'ext') + '_' + ts + '.png');
+  var file = new File(Folder.temp + '/vexor3d_arte_' + (isInt ? 'int' : 'ext') + '_' + ts + '.png');
   var opts = new ExportOptionsPNG24();
   opts.artBoardClipping = true;
   opts.transparency = true;

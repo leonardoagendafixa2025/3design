@@ -1135,6 +1135,55 @@ body.cep-mode.cep-open-mtg aside.params h2,
 body.cep-mode.cep-open-ang #painelBox h2 { margin-top: 0; margin-bottom: 6px; font-size: 11px; }
 .ang-chips { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 0 6px; }
 .ang-chips button { flex: 1; min-height: 26px; padding: 2px 6px; font-size: 11px; border-radius: 7px; }
+body.cep-mode {
+  --chrome: #06080d;
+  --panel: rgba(15, 21, 34, 0.88);
+  --panel-solid: #0f1522;
+  --glass-inner: rgba(19, 27, 43, 0.75);
+  --glass-edge: rgba(226, 236, 255, 0.10);
+  --tray: rgba(148, 163, 184, 0.08);
+  --ink: #f2f5fa;
+  --mute: #9ba9bf;
+  --line: rgba(148, 163, 184, 0.15);
+  --line-strong: rgba(148, 163, 184, 0.26);
+  --accent: #1e6bff;
+  --accent-2: #7cc4ff;
+  --accent-grad: linear-gradient(135deg, #1e6bff 0%, #0047d1 100%);
+  --accent-soft: rgba(30, 107, 255, 0.20);
+  --accent-hover: #0047d1;
+  --on-accent: #ffffff;
+  --pill-active-bg: #1e6bff;
+  --pill-active-fg: #ffffff;
+  --sheet: #0f1522;
+  --table: #06080d;
+  --grid: #192338;
+  --cut: #ff3b4e;
+  --crease: #00e599;
+  --perf: #ffb020;
+  --bleed: #00e599;
+  --dim: #7cc4ff;
+  --field: rgba(10, 14, 23, 0.85);
+  --field-focus: #131b2b;
+  --glow-accent: 0 10px 24px -6px rgba(30, 107, 255, 0.55);
+  background: radial-gradient(ellipse 80% 50% at 50% 15%, rgba(30, 107, 255, 0.14), transparent 70%), #06080d !important;
+  color: #f2f5fa !important;
+  color-scheme: dark;
+}
+body.cep-mode .pane3d {
+  background:
+    radial-gradient(ellipse 75% 55% at 50% 42%, rgba(30, 107, 255, 0.13), transparent 70%),
+    linear-gradient(180deg, #0a0e17 0%, #06080d 100%) !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
+}
+body.cep-mode #tearBtn {
+  background: rgba(255, 176, 32, 0.14);
+  border-color: rgba(255, 176, 32, 0.38);
+  color: #f2f5fa;
+}
+body.cep-mode #tearBtn.active {
+  background: linear-gradient(135deg, #ffb020, #e11d48);
+  color: #fff;
+}
 body.cep-mode #app { display: flex !important; flex-direction: column !important; height: 100vh !important; width: 100vw !important; padding: 6px !important; gap: 6px !important; }
 body.cep-mode header.top { flex: 0 0 auto !important; width: 100% !important; order: -1 !important; }
 body.cep-mode main.stage { flex: 1 1 0% !important; min-height: 0 !important; width: 100% !important; display: flex !important; flex-direction: column !important; order: 1 !important; }
@@ -1146,13 +1195,13 @@ body.cep-mode canvas#gl { width: 100% !important; height: 100% !important; displ
 <div id="ip-gate-overlay" style="position:fixed;inset:0;z-index:999999;background:#06080d;color:#f2f5fa;display:flex;align-items:center;justify-content:center;font-family:'Barlow',system-ui,sans-serif;padding:24px;">
   <div style="max-width:480px;width:100%;background:#101623;border:1px solid rgba(30,107,255,0.34);border-radius:20px;padding:34px 30px;text-align:center;box-shadow:0 28px 64px -12px rgba(0,0,0,0.85),inset 0 1px 0 rgba(255,255,255,0.08);">
     <img src="/logo-vexor.svg" alt="VEXOR 3D" style="height:40px;width:auto;margin:0 auto 18px;display:block;" />
-    <div id="ip-gate-badge" style="display:inline-flex;align-items:center;gap:8px;background:rgba(30,107,255,0.14);border:1px solid rgba(30,107,255,0.32);color:#7cc4ff;padding:5px 14px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:14px;">VEXOR 3D • NODE-LOCK POR IP</div>
-    <h2 id="ip-gate-title" style="margin:0 0 10px;font-size:23px;font-weight:700;">Autenticando estação de trabalho...</h2>
-    <p id="ip-gate-msg" style="margin:0 0 20px;color:#94a3b8;font-size:15px;line-height:1.6;">Verificando licença corporativa ou iniciando suas 72 horas gratuitas por IP.</p>
+    <div id="ip-gate-badge" style="display:inline-flex;align-items:center;gap:8px;background:rgba(30,107,255,0.14);border:1px solid rgba(30,107,255,0.32);color:#7cc4ff;padding:5px 14px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:14px;">VEXOR 3D • ACESSO LIBERADO</div>
+    <h2 id="ip-gate-title" style="margin:0 0 10px;font-size:23px;font-weight:700;">Abrindo o estúdio...</h2>
+    <p id="ip-gate-msg" style="margin:0 0 20px;color:#94a3b8;font-size:15px;line-height:1.6;">Verificando seu plano ou liberando seus 3 dias grátis.</p>
     <div id="ip-gate-ip" style="display:none;background:#070a12;border:1px solid #1e293b;border-radius:10px;padding:11px 14px;font-family:monospace;font-size:14px;color:#7cc4ff;margin-bottom:20px;"></div>
     <div id="ip-gate-actions" style="display:none;flex-direction:column;gap:10px;">
-      <a id="ip-gate-wa" href="https://wa.me/5531993305095" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#1e6bff,#0047d1);color:#fff;text-decoration:none;font-weight:700;padding:14px 20px;border-radius:12px;font-size:15px;box-shadow:0 12px 28px -8px rgba(30,107,255,0.55);">Ativar Assinatura via WhatsApp ↗</a>
-      <a href="/#licenciamento" style="display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#e2e8f0;text-decoration:none;font-weight:600;padding:11px 16px;border-radius:12px;font-size:14px;">Ver Licenciamento por Máquina (1, 2, 3+ IPs)</a>
+      <a id="ip-gate-wa" href="https://wa.me/5531993305095" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#1e6bff,#0047d1);color:#fff;text-decoration:none;font-weight:700;padding:14px 20px;border-radius:12px;font-size:15px;box-shadow:0 12px 28px -8px rgba(30,107,255,0.55);">Assinar pelo WhatsApp ↗</a>
+      <a href="/#licenciamento" style="display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#e2e8f0;text-decoration:none;font-weight:600;padding:11px 16px;border-radius:12px;font-size:14px;">Ver planos e preços</a>
     </div>
   </div>
 </div>
@@ -1262,7 +1311,7 @@ body.cep-mode canvas#gl { width: 100% !important; height: 100% !important; displ
         <span>Exportar</span>
         <svg class="ico ico-shift" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
       </button>
-      <a id="btnPluginAi" href="Plugin_Primacor3D_Illustrator.zip" download style="text-decoration:none"><button type="button" title="Baixar Plugin para Adobe Illustrator (1 clique)">Plugin AI</button></a>
+      <a id="btnPluginAi" href="Plugin_VEXOR3D_Illustrator.zip" download="Plugin_VEXOR3D_Illustrator.zip" style="text-decoration:none"><button type="button" title="Baixar Plugin para Adobe Illustrator (1 clique)">Plugin AI</button></a>
       <button id="themeBtn" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro"></button>
       <input id="fProj" type="file" accept=".json,application/json" hidden>
     </div>
@@ -5862,6 +5911,7 @@ $('#btnAngCep')?.addEventListener('click', () => {
 });
 if (location.search.includes('cep=1') || window.self !== window.top) {
   document.body.classList.add('cep-mode');
+  applyTheme('dark');
   const btnAi = document.getElementById('btnPluginAi');
   if (btnAi) btnAi.style.display = 'none';
   document.querySelector('[data-view="3d"]')?.click();
