@@ -2109,6 +2109,16 @@ Não. O HTML 3D exportado abre em qualquer lugar sem gastar o seu plano.
       } else {
         document.querySelectorAll('.reveal').forEach(function(el) { el.classList.add('in'); });
       }
+
+      // Ping silencioso em segundo plano para manter o banco Supabase ativo no plano gratuito
+      setTimeout(function() {
+        try {
+          if (!sessionStorage.getItem('vx_ka')) {
+            sessionStorage.setItem('vx_ka', '1');
+            fetch('/api/keepalive', { cache: 'no-store' }).catch(function() {});
+          }
+        } catch (e) {}
+      }, 2500);
     })();
   </script>
 <script src="/pwa.js" defer></script></body>

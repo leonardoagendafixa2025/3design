@@ -1,0 +1,19 @@
+name: Supabase Keep-Alive
+
+on:
+  schedule:
+    # Roda automaticamente todos os dias às 09:15 UTC (06:15 BRT)
+    - cron: '15 9 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping VEXOR 3D Supabase Keep-Alive
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 25 "https://vexor3d.vercel.app/api/keepalive")
+          echo "Keepalive HTTP status: $STATUS"
+          if [ "$STATUS" -ne 200 ]; then
+            exit 1
+          fi
