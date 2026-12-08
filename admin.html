@@ -281,7 +281,7 @@
               <button type="button" class="pwd-toggle mono" id="pwd-toggle">Ver</button>
             </div>
           </div>
-          <button type="submit" id="btn-login" class="btn btn-primary" style="width:100%;margin-top:4px;">Entrar no Console ↗</button>
+          <button type="submit" id="btn-login" class="btn btn-primary" style="width:100%;margin-top:4px;">Entrar ↗</button>
         </form>
         <div id="login-err" class="login-err"></div>
       </div>
@@ -295,8 +295,8 @@
         <div class="topbar-left">
           <img src="/logo-vexor.svg" alt="VEXOR 3D" />
           <div class="topbar-title">
-            <h1>Console Multi-Tenant &amp; IPs</h1>
-            <span class="mono" id="logged-user-badge">OPERADOR: ADMIN</span>
+            <h1>Painel de Clientes</h1>
+            <span class="mono" id="logged-user-badge">ADMIN</span>
           </div>
         </div>
         <div class="topbar-actions">
@@ -312,9 +312,9 @@
     <div class="kpi-grid mono">
       <div class="kpi-card"><span>Total Registros</span><strong id="kpi-total">0</strong></div>
       <div class="kpi-card kpi-green"><span>Assinantes Ativos</span><strong id="kpi-active">0</strong></div>
-      <div class="kpi-card kpi-amber"><span>Em Teste (72h)</span><strong id="kpi-trial">0</strong></div>
-      <div class="kpi-card kpi-red"><span>Expirados / Bloq.</span><strong id="kpi-blocked">0</strong></div>
-      <div class="kpi-card kpi-blue"><span>IPs Autorizados</span><strong id="kpi-ips">0</strong></div>
+      <div class="kpi-card kpi-amber"><span>Em teste grátis</span><strong id="kpi-trial">0</strong></div>
+      <div class="kpi-card kpi-red"><span>Vencidos</span><strong id="kpi-blocked">0</strong></div>
+      <div class="kpi-card kpi-blue"><span>Computadores liberados</span><strong id="kpi-ips">0</strong></div>
     </div>
 
     <!-- New Subscriber Form -->
@@ -322,7 +322,7 @@
       <div class="core create-core">
         <div class="section-head">
           <h2>Novo Cliente Assinante</h2>
-          <span class="mono" style="font-size:11.5px;color:var(--muted);">CADASTRO DIRETO DE ESTAÇÕES IP</span>
+          <span class="mono" style="font-size:11.5px;color:var(--muted);">CADASTRO MANUAL</span>
         </div>
         <div class="create-grid">
           <div>
@@ -338,13 +338,13 @@
             <input id="t-wa" placeholder="(31) 99999-9999" />
           </div>
           <div>
-            <label class="field-lbl mono" for="t-machines">Estações (IPs)</label>
+            <label class="field-lbl mono" for="t-machines">Computadores</label>
             <select id="t-machines">
-              <option value="1">1 Máquina (1 IP)</option>
-              <option value="2">2 Máquinas (2 IPs)</option>
-              <option value="3">3 Máquinas (3 IPs)</option>
-              <option value="5">5 Máquinas (Parque)</option>
-              <option value="10">10 Máquinas (Parque)</option>
+              <option value="1">1 computador</option>
+              <option value="2">2 computadores</option>
+              <option value="3">3 computadores</option>
+              <option value="5">5 computadores</option>
+              <option value="10">10 computadores</option>
             </select>
           </div>
           <div>
@@ -361,11 +361,11 @@
       <div class="tabs" id="filter-tabs">
         <button class="tab-btn active" data-filter="all">Todos</button>
         <button class="tab-btn" data-filter="active">Assinantes Ativos</button>
-        <button class="tab-btn" data-filter="trial">Em Teste (72h)</button>
+        <button class="tab-btn" data-filter="trial">Em teste grátis</button>
         <button class="tab-btn" data-filter="blocked">Expirados / Bloqueados</button>
       </div>
       <div class="search-box">
-        <input id="search-input" type="search" placeholder="Buscar por nome, empresa, WhatsApp ou IP..." />
+        <input id="search-input" type="search" placeholder="Buscar por nome, empresa ou WhatsApp..." />
       </div>
     </div>
 
@@ -378,7 +378,7 @@
     <div class="chassis modal-box">
       <div class="core modal-core">
         <h3 style="font-family:'Space Grotesk',sans-serif;font-size:20px;margin-bottom:6px;">Ativar Assinatura Definitiva</h3>
-        <p style="font-size:13.5px;color:var(--steel);margin-bottom:18px;">Converta este IP de teste gratuito em cliente assinante mantendo o IP já registrado.</p>
+        <p style="font-size:13.5px;color:var(--steel);margin-bottom:18px;">Transforme este teste grátis em assinatura.</p>
         <input type="hidden" id="conv-id" />
         <div class="form-stack">
           <div>
@@ -391,13 +391,13 @@
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
             <div>
-              <label class="field-lbl mono" for="conv-machines">Máquinas (IPs)</label>
+              <label class="field-lbl mono" for="conv-machines">Computadores</label>
               <select id="conv-machines">
-                <option value="1">1 Máquina</option>
-                <option value="2">2 Máquinas</option>
-                <option value="3">3 Máquinas</option>
-                <option value="5">5 Máquinas</option>
-                <option value="10">10 Máquinas</option>
+                <option value="1">1 computador</option>
+                <option value="2">2 computadores</option>
+                <option value="3">3 computadores</option>
+                <option value="5">5 computadores</option>
+                <option value="10">10 computadores</option>
               </select>
             </div>
             <div>
@@ -470,14 +470,14 @@
         err.textContent = ex.message;
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Entrar no Console ↗';
+        btn.textContent = 'Entrar ↗';
       }
     });
 
     function enterDashboard() {
       document.getElementById('login-screen').style.display = 'none';
       document.getElementById('app').style.display = 'block';
-      document.getElementById('logged-user-badge').textContent = 'OPERADOR: ' + ADMIN_USER.toUpperCase();
+      document.getElementById('logged-user-badge').textContent = 'Logado: ' + ADMIN_USER.toUpperCase();
       loadTenants();
     }
 
@@ -501,8 +501,8 @@
     function getStatusBadge(t) {
       const st = classifyTenant(t);
       if (!t.active) return '<span class="badge off">Bloqueado</span>';
-      if (st.expired) return `<span class="badge off">${st.isTrial ? 'Teste 72h Expirado' : 'Assinatura Expirada'}</span>`;
-      if (st.isTrial) return '<span class="badge trial">Em Teste (72h)</span>';
+      if (st.expired) return `<span class="badge off">${st.isTrial ? 'Teste vencido' : 'Assinatura vencida'}</span>`;
+      if (st.isTrial) return '<span class="badge trial">Em teste grátis</span>';
       return '<span class="badge on">Assinante Ativo</span>';
     }
 
@@ -582,9 +582,9 @@
             </div>
 
             <div class="add-ip-row">
-              <input id="ip-${t.id}" class="mono" placeholder="Novo IP (ex: 177.55.224.155)" />
-              <input id="lbl-${t.id}" placeholder="Estação (ex: PC Pré-Impressão)" />
-              <button class="btn btn-green btn-sm" onclick="addIp('${t.id}')">+ Liberar IP</button>
+              <input id="ip-${t.id}" class="mono" placeholder="Novo endereço (ex: 177.55.224.155)" />
+              <input id="lbl-${t.id}" placeholder="Nome (ex: PC Pré-Impressão)" />
+              <button class="btn btn-green btn-sm" onclick="addIp('${t.id}')">+ Liberar computador</button>
             </div>
 
             ${(t.tenant_ips || []).map(ip => `
