@@ -1,17 +1,19 @@
 const { supabaseFetch } = require('./_supabase');
 
+const ADMIN_USER = (process.env.ADMIN_USER || 'admin').trim().toLowerCase();
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'primacor2026admin';
 
 function isAuthorized(req) {
-  const header = req.headers['x-admin-password'] || '';
-  return header && header === ADMIN_PASSWORD;
+  const user = String(req.headers['x-admin-user'] || '').trim().toLowerCase();
+  const pwd = String(req.headers['x-admin-password'] || '');
+  return user === ADMIN_USER && pwd === ADMIN_PASSWORD;
 }
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store, max-age=0');
 
   if (!isAuthorized(req)) {
-    return res.status(401).json({ error: 'Senha administrativa inválida.' });
+    return res.status(401).json({ error: 'Usuário ou senha administrativa inválidos.' });
   }
 
   try {

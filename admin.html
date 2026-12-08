@@ -5,90 +5,439 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Console Admin Multi-Tenant • VEXOR 3D</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="alternate icon" type="image/png" href="/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root { --bg:#06080d; --card:#101623; --border:#1e293b; --text:#f2f5fa; --muted:#94a3b8; --blue:#1e6bff; --green:#00c885; --orange:#1e6bff; --red:#ef4444; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:24px; }
-    .wrap { max-width:1120px; margin:0 auto; }
-    .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; gap:12px; flex-wrap:wrap; }
-    h1 { margin:0; font-size:22px; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:20px; }
-    input, select, button { font:inherit; border-radius:8px; border:1px solid var(--border); background:#0b1220; color:var(--text); padding:10px 12px; }
-    button { cursor:pointer; font-weight:600; border:none; background:var(--blue); color:#fff; }
-    button.green { background:var(--green); }
-    button.orange { background:var(--orange); }
-    button.red { background:var(--red); }
-    button.ghost { background:#1e293b; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
-    .tenant { border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:14px; background:#0d1424; }
-    .tenant-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
-    .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:700; margin-left:6px; }
-    .badge.on { background:rgba(34,197,94,0.15); color:#4ade80; }
-    .badge.trial { background:rgba(255,107,0,0.18); color:#fb923c; }
-    .badge.off { background:rgba(239,68,68,0.15); color:#f87171; }
-    .ip-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 12px; background:#090d16; border:1px solid var(--border); border-radius:8px; margin-top:8px; font-size:14px; flex-wrap:wrap; }
-    .muted { color:var(--muted); font-size:13px; }
-    #login-box { max-width:390px; margin:80px auto; text-align:center; }
+    :root {
+      --bg: #06080d;
+      --chamber: #0a0e17;
+      --shell: rgba(255, 255, 255, 0.025);
+      --core: #111827;
+      --core-2: #0d1320;
+      --line: rgba(148, 163, 184, 0.13);
+      --line-strong: rgba(148, 163, 184, 0.24);
+      --text: #f2f5fa;
+      --steel: #9ba9bf;
+      --muted: #7c8ca6;
+      --blue: #1e6bff;
+      --blue-deep: #0047d1;
+      --photon: #7cc4ff;
+      --green: #00e599;
+      --amber: #ffb020;
+      --red: #ff3b4e;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg); color-scheme: dark; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse 65% 45% at 80% 0%, rgba(30, 107, 255, 0.14), transparent 60%),
+        radial-gradient(ellipse 50% 40% at 10% 100%, rgba(56, 189, 248, 0.07), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Double-Bezel Chassis */
+    .chassis {
+      background: var(--shell);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 5px;
+    }
+    .core {
+      background: var(--core);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 15px;
+      box-shadow: inset 0 1px 0 rgba(226, 236, 255, 0.08);
+    }
+
+    /* Inputs & Buttons */
+    input, select {
+      width: 100%;
+      font: inherit;
+      font-size: 14px;
+      background: #080c14;
+      color: var(--text);
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      padding: 11px 13px;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(30, 107, 255, 0.22);
+    }
+    label.field-lbl {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--steel);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      font: inherit; font-size: 13.5px; font-weight: 700;
+      padding: 10px 16px; border-radius: 10px; min-height: 42px;
+      border: 1px solid transparent; cursor: pointer; white-space: nowrap;
+      transition: transform .18s ease, background .2s ease, border-color .2s ease, opacity .2s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue), var(--blue-deep));
+      color: #fff;
+      border-color: rgba(124, 196, 255, 0.28);
+      box-shadow: 0 10px 24px -8px rgba(30, 107, 255, 0.55);
+    }
+    .btn-primary:hover { border-color: rgba(124, 196, 255, 0.55); }
+    .btn-green { background: rgba(0, 229, 153, 0.16); color: var(--green); border-color: rgba(0, 229, 153, 0.35); }
+    .btn-green:hover { background: rgba(0, 229, 153, 0.24); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.04); color: var(--text); border-color: var(--line-strong); }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.09); }
+    .btn-red { background: rgba(255, 59, 78, 0.14); color: #ff6b78; border-color: rgba(255, 59, 78, 0.32); }
+    .btn-red:hover { background: rgba(255, 59, 78, 0.22); }
+    .btn-sm { min-height: 34px; padding: 6px 12px; font-size: 12.5px; border-radius: 8px; }
+
+    /* ==================== LOGIN VIEW ==================== */
+    .login-screen {
+      min-height: 100dvh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .login-box { max-width: 430px; width: 100%; }
+    .login-core { padding: 34px 30px; }
+    .login-head { text-align: center; margin-bottom: 26px; }
+    .login-head img { height: 38px; width: auto; margin: 0 auto 16px; display: block; }
+    .login-tag {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 4px 12px; border-radius: 999px;
+      background: rgba(30, 107, 255, 0.12); border: 1px solid rgba(30, 107, 255, 0.3);
+      color: var(--photon); font-size: 10.5px; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 12px;
+    }
+    .login-head h1 { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+    .login-head p { font-size: 14px; color: var(--steel); }
+    .form-stack { display: flex; flex-direction: column; gap: 15px; }
+    .pwd-wrap { position: relative; }
+    .pwd-toggle {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--muted); cursor: pointer;
+      font-size: 12px; font-weight: 600; padding: 4px 6px;
+    }
+    .pwd-toggle:hover { color: var(--text); }
+    .login-err {
+      min-height: 20px; font-size: 13px; color: #ff6b78; text-align: center; margin-top: 10px;
+    }
+
+    /* ==================== DASHBOARD VIEW ==================== */
+    .app-wrap { max-width: 1240px; margin: 0 auto; padding: 24px 20px 64px; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+      margin-bottom: 24px; padding: 14px 20px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 16px; }
+    .topbar-left img { height: 32px; width: auto; display: block; }
+    .topbar-title h1 { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; }
+    .topbar-title span { font-size: 12px; color: var(--muted); }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+      margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: var(--core); border: 1px solid var(--line);
+      border-radius: 14px; padding: 16px 18px;
+    }
+    .kpi-card span {
+      display: block; font-size: 10.5px; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;
+    }
+    .kpi-card strong { font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; }
+    .kpi-green strong { color: var(--green); }
+    .kpi-amber strong { color: var(--amber); }
+    .kpi-red strong { color: #ff6b78; }
+    .kpi-blue strong { color: var(--photon); }
+
+    /* Create Form */
+    .create-core { padding: 22px 24px; margin-bottom: 22px; }
+    .section-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .section-head h2 { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; }
+    .create-grid {
+      display: grid; grid-template-columns: 1.2fr 1.1fr 0.9fr 0.95fr 0.85fr auto; gap: 10px; align-items: end;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line);
+      color: var(--steel); padding: 8px 14px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+      transition: all .2s ease;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { background: rgba(30, 107, 255, 0.18); border-color: var(--blue); color: #fff; }
+    .search-box { max-width: 320px; width: 100%; }
+
+    /* Tenant Cards */
+    .tenant-list { display: flex; flex-direction: column; gap: 14px; }
+    .tenant-core { padding: 20px 22px; }
+    .tenant-top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap;
+      margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line);
+    }
+    .tenant-name { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; }
+    .tenant-meta { font-size: 13px; color: var(--steel); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      margin-left: 8px; vertical-align: middle;
+    }
+    .badge.on { background: rgba(0, 229, 153, 0.14); color: var(--green); border: 1px solid rgba(0, 229, 153, 0.3); }
+    .badge.trial { background: rgba(255, 176, 32, 0.15); color: var(--amber); border: 1px solid rgba(255, 176, 32, 0.35); }
+    .badge.off { background: rgba(255, 59, 78, 0.15); color: #ff6b78; border: 1px solid rgba(255, 59, 78, 0.35); }
+
+    .add-ip-row { display: grid; grid-template-columns: 1.2fr 1.2fr auto; gap: 8px; margin-bottom: 10px; }
+    .ip-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 9px 13px; border-radius: 10px;
+      background: #080c14; border: 1px solid var(--line); margin-top: 6px; font-size: 13.5px;
+    }
+    .ip-code { color: var(--photon); font-weight: 600; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(4, 6, 10, 0.82); backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { max-width: 460px; width: 100%; }
+    .modal-core { padding: 26px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 120;
+      background: #0f172a; border: 1px solid var(--blue); color: var(--text);
+      padding: 12px 18px; border-radius: 12px; font-size: 13.5px; font-weight: 600;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      opacity: 0; transform: translateY(12px); pointer-events: none;
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 980px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .create-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .create-grid, .add-ip-row { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div id="login-box" class="card">
-      <img src="/logo-vexor.svg" alt="VEXOR 3D" style="height:40px;width:auto;margin:0 auto 16px;display:block;" />
-      <h2 style="margin-top:0;">Console Admin • VEXOR 3D</h2>
-      <p class="muted">Digite a senha administrativa para gerenciar clientes, testes de 3 dias e IPs.</p>
-      <div style="display:flex;gap:8px;margin-top:14px;">
-        <input id="pwd" type="password" placeholder="Senha admin" style="flex:1;" />
-        <button class="orange" onclick="login()">Entrar</button>
-      </div>
-      <p id="login-err" style="color:#f87171;font-size:13px;margin-bottom:0;"></p>
-    </div>
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="login-screen" class="login-screen">
+    <div class="chassis login-box">
+      <div class="core login-core">
+        <div class="login-head">
+          <img src="/logo-vexor.svg" alt="VEXOR 3D" />
+          <div class="login-tag mono">CONSOLE MULTI-TENANT</div>
+          <h1>Acesso Administrativo</h1>
+          <p>Entre com seu usuário e senha para gerenciar clientes, IPs e homologações de 72h.</p>
+        </div>
 
-    <div id="app" style="display:none;">
-      <div class="top">
-        <div style="display:flex;align-items:center;gap:14px;">
-          <img src="/logo-vexor.svg" alt="VEXOR 3D" style="height:34px;width:auto;" />
+        <form id="login-form" class="form-stack" autocomplete="on">
           <div>
-            <h1>Gestão Multi-Tenant &amp; Homologação 72h</h1>
-            <div class="muted">Controle de IPs em teste gratuito e assinaturas fechadas (1, 2, 3+ máquinas)</div>
+            <label class="field-lbl mono" for="login-user">Usuário</label>
+            <input id="login-user" type="text" placeholder="admin" value="admin" required autocomplete="username" />
           </div>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <a href="/" style="text-decoration:none;"><button class="ghost">Landing Page</button></a>
-          <a href="/vinco" style="text-decoration:none;"><button class="ghost">Abrir /vinco</button></a>
-          <button class="orange" onclick="loadTenants()">Atualizar</button>
-        </div>
+          <div>
+            <label class="field-lbl mono" for="login-pwd">Senha</label>
+            <div class="pwd-wrap">
+              <input id="login-pwd" type="password" placeholder="••••••••••••" required autocomplete="current-password" style="padding-right:64px;" />
+              <button type="button" class="pwd-toggle mono" id="pwd-toggle">Ver</button>
+            </div>
+          </div>
+          <button type="submit" id="btn-login" class="btn btn-primary" style="width:100%;margin-top:4px;">Entrar no Console ↗</button>
+        </form>
+        <div id="login-err" class="login-err"></div>
       </div>
-
-      <div class="card">
-        <h3 style="margin-top:0;">Novo Cliente Assinante</h3>
-        <div class="grid">
-          <input id="t-name" placeholder="Nome do cliente *" />
-          <input id="t-company" placeholder="Gráfica / Empresa" />
-          <input id="t-wa" placeholder="WhatsApp" />
-          <select id="t-machines">
-            <option value="1">1 Máquina (1 IP)</option>
-            <option value="2">2 Máquinas (2 IPs)</option>
-            <option value="3">3 Máquinas (3 IPs)</option>
-            <option value="5">5 Máquinas (Corporativo)</option>
-            <option value="10">10 Máquinas (Corporativo)</option>
-          </select>
-          <input id="t-expires" type="date" title="Validade (opcional)" />
-          <button class="green" onclick="createTenant()">Cadastrar Assinante</button>
-        </div>
-      </div>
-
-      <div id="tenants-list"></div>
     </div>
   </div>
 
+  <!-- ==================== DASHBOARD ==================== -->
+  <div id="app" class="app-wrap" style="display:none;">
+    <div class="chassis" style="margin-bottom:20px;">
+      <div class="core topbar">
+        <div class="topbar-left">
+          <img src="/logo-vexor.svg" alt="VEXOR 3D" />
+          <div class="topbar-title">
+            <h1>Console Multi-Tenant &amp; IPs</h1>
+            <span class="mono" id="logged-user-badge">OPERADOR: ADMIN</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <a href="/" class="btn btn-ghost btn-sm">Home Pública</a>
+          <a href="/vinco" class="btn btn-ghost btn-sm">Estúdio /vinco</a>
+          <button class="btn btn-primary btn-sm" onclick="loadTenants()">Atualizar</button>
+          <button class="btn btn-red btn-sm" onclick="logout()">Sair</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI Telemetry Strip -->
+    <div class="kpi-grid mono">
+      <div class="kpi-card"><span>Total Registros</span><strong id="kpi-total">0</strong></div>
+      <div class="kpi-card kpi-green"><span>Assinantes Ativos</span><strong id="kpi-active">0</strong></div>
+      <div class="kpi-card kpi-amber"><span>Em Teste (72h)</span><strong id="kpi-trial">0</strong></div>
+      <div class="kpi-card kpi-red"><span>Expirados / Bloq.</span><strong id="kpi-blocked">0</strong></div>
+      <div class="kpi-card kpi-blue"><span>IPs Autorizados</span><strong id="kpi-ips">0</strong></div>
+    </div>
+
+    <!-- New Subscriber Form -->
+    <div class="chassis" style="margin-bottom:22px;">
+      <div class="core create-core">
+        <div class="section-head">
+          <h2>Novo Cliente Assinante</h2>
+          <span class="mono" style="font-size:11.5px;color:var(--muted);">CADASTRO DIRETO DE ESTAÇÕES IP</span>
+        </div>
+        <div class="create-grid">
+          <div>
+            <label class="field-lbl mono" for="t-name">Cliente *</label>
+            <input id="t-name" placeholder="Nome do responsável" />
+          </div>
+          <div>
+            <label class="field-lbl mono" for="t-company">Gráfica / Empresa</label>
+            <input id="t-company" placeholder="Razão ou fantasia" />
+          </div>
+          <div>
+            <label class="field-lbl mono" for="t-wa">WhatsApp</label>
+            <input id="t-wa" placeholder="(31) 99999-9999" />
+          </div>
+          <div>
+            <label class="field-lbl mono" for="t-machines">Estações (IPs)</label>
+            <select id="t-machines">
+              <option value="1">1 Máquina (1 IP)</option>
+              <option value="2">2 Máquinas (2 IPs)</option>
+              <option value="3">3 Máquinas (3 IPs)</option>
+              <option value="5">5 Máquinas (Parque)</option>
+              <option value="10">10 Máquinas (Parque)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-lbl mono" for="t-expires">Validade (opcional)</label>
+            <input id="t-expires" type="date" />
+          </div>
+          <button class="btn btn-primary" onclick="createTenant()">+ Cadastrar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter & Search -->
+    <div class="filter-bar">
+      <div class="tabs" id="filter-tabs">
+        <button class="tab-btn active" data-filter="all">Todos</button>
+        <button class="tab-btn" data-filter="active">Assinantes Ativos</button>
+        <button class="tab-btn" data-filter="trial">Em Teste (72h)</button>
+        <button class="tab-btn" data-filter="blocked">Expirados / Bloqueados</button>
+      </div>
+      <div class="search-box">
+        <input id="search-input" type="search" placeholder="Buscar por nome, empresa, WhatsApp ou IP..." />
+      </div>
+    </div>
+
+    <!-- Tenants List -->
+    <div id="tenants-list" class="tenant-list"></div>
+  </div>
+
+  <!-- Convert Trial Modal -->
+  <div id="convert-modal" class="modal-backdrop">
+    <div class="chassis modal-box">
+      <div class="core modal-core">
+        <h3 style="font-family:'Space Grotesk',sans-serif;font-size:20px;margin-bottom:6px;">Ativar Assinatura Definitiva</h3>
+        <p style="font-size:13.5px;color:var(--steel);margin-bottom:18px;">Converta este IP de teste gratuito em cliente assinante mantendo o IP já registrado.</p>
+        <input type="hidden" id="conv-id" />
+        <div class="form-stack">
+          <div>
+            <label class="field-lbl mono" for="conv-name">Nome do Cliente / Gráfica *</label>
+            <input id="conv-name" placeholder="Ex: Gráfica Minas Pack" />
+          </div>
+          <div>
+            <label class="field-lbl mono" for="conv-wa">WhatsApp</label>
+            <input id="conv-wa" placeholder="(31) 99999-9999" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div>
+              <label class="field-lbl mono" for="conv-machines">Máquinas (IPs)</label>
+              <select id="conv-machines">
+                <option value="1">1 Máquina</option>
+                <option value="2">2 Máquinas</option>
+                <option value="3">3 Máquinas</option>
+                <option value="5">5 Máquinas</option>
+                <option value="10">10 Máquinas</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-lbl mono" for="conv-days">Validade (dias)</label>
+              <input id="conv-days" type="number" min="0" value="30" placeholder="0 = sem limite" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost btn-sm" onclick="closeConvertModal()">Cancelar</button>
+          <button class="btn btn-primary btn-sm" onclick="confirmConvert()">Confirmar Ativação</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
   <script>
-    let ADMIN_PWD = sessionStorage.getItem('primacor_admin_pwd') || '';
+    let ADMIN_USER = sessionStorage.getItem('vexor_admin_user') || '';
+    let ADMIN_PWD = sessionStorage.getItem('vexor_admin_pwd') || '';
+    let ALL_TENANTS = [];
+    let ACTIVE_FILTER = 'all';
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.classList.remove('show'), 3200);
+    }
 
     async function api(method, body, query = '') {
       const res = await fetch('/api/admin' + query, {
         method,
-        headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PWD },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-user': ADMIN_USER,
+          'x-admin-password': ADMIN_PWD
+        },
         body: body ? JSON.stringify(body) : undefined
       });
       const data = await res.json();
@@ -96,98 +445,200 @@
       return data;
     }
 
-    async function login() {
-      ADMIN_PWD = document.getElementById('pwd').value.trim();
+    document.getElementById('pwd-toggle').addEventListener('click', function() {
+      const inp = document.getElementById('login-pwd');
+      const isPwd = inp.type === 'password';
+      inp.type = isPwd ? 'text' : 'password';
+      this.textContent = isPwd ? 'Ocultar' : 'Ver';
+    });
+
+    document.getElementById('login-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-login');
+      const err = document.getElementById('login-err');
+      err.textContent = '';
+      btn.disabled = true;
+      btn.textContent = 'Autenticando...';
+      ADMIN_USER = document.getElementById('login-user').value.trim();
+      ADMIN_PWD = document.getElementById('login-pwd').value;
       try {
         await api('GET');
-        sessionStorage.setItem('primacor_admin_pwd', ADMIN_PWD);
-        document.getElementById('login-box').style.display = 'none';
-        document.getElementById('app').style.display = 'block';
-        loadTenants();
-      } catch (e) {
-        document.getElementById('login-err').textContent = e.message;
+        sessionStorage.setItem('vexor_admin_user', ADMIN_USER);
+        sessionStorage.setItem('vexor_admin_pwd', ADMIN_PWD);
+        enterDashboard();
+      } catch (ex) {
+        err.textContent = ex.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Entrar no Console ↗';
       }
+    });
+
+    function enterDashboard() {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      document.getElementById('logged-user-badge').textContent = 'OPERADOR: ' + ADMIN_USER.toUpperCase();
+      loadTenants();
+    }
+
+    function logout() {
+      sessionStorage.removeItem('vexor_admin_user');
+      sessionStorage.removeItem('vexor_admin_pwd');
+      ADMIN_USER = ''; ADMIN_PWD = '';
+      document.getElementById('app').style.display = 'none';
+      document.getElementById('login-screen').style.display = 'flex';
+      document.getElementById('login-pwd').value = '';
+    }
+
+    function classifyTenant(t) {
+      const expired = t.expires_at && new Date(t.expires_at).getTime() <= Date.now();
+      const isTrial = t.notes === 'AUTO_TRIAL' || String(t.plan_label || '').toLowerCase().includes('teste');
+      if (!t.active || expired) return { kind: 'blocked', isTrial, expired };
+      if (isTrial) return { kind: 'trial', isTrial: true, expired: false };
+      return { kind: 'active', isTrial: false, expired: false };
     }
 
     function getStatusBadge(t) {
-      const expired = t.expires_at && new Date(t.expires_at).getTime() <= Date.now();
-      const isTrial = t.notes === 'AUTO_TRIAL' || String(t.plan_label || '').toLowerCase().includes('teste');
+      const st = classifyTenant(t);
       if (!t.active) return '<span class="badge off">Bloqueado</span>';
-      if (expired) return `<span class="badge off">${isTrial ? 'Teste 3 Dias Expirado' : 'Assinatura Expirada'}</span>`;
-      if (isTrial) return '<span class="badge trial">Em Teste Grátis (3 Dias)</span>';
+      if (st.expired) return `<span class="badge off">${st.isTrial ? 'Teste 72h Expirado' : 'Assinatura Expirada'}</span>`;
+      if (st.isTrial) return '<span class="badge trial">Em Teste (72h)</span>';
       return '<span class="badge on">Assinante Ativo</span>';
     }
 
     async function loadTenants() {
-      const { tenants } = await api('GET');
-      const el = document.getElementById('tenants-list');
-      if (!tenants.length) {
-        el.innerHTML = '<div class="card muted">Nenhum cliente ou visitante em teste registrado ainda.</div>';
-        return;
+      try {
+        const { tenants } = await api('GET');
+        ALL_TENANTS = tenants || [];
+        updateKpis();
+        renderTenants();
+      } catch (e) {
+        showToast(e.message);
       }
-      el.innerHTML = tenants.map(t => {
-        const isTrial = t.notes === 'AUTO_TRIAL' || String(t.plan_label || '').toLowerCase().includes('teste');
-        return `
-        <div class="tenant">
-          <div class="tenant-head">
-            <div>
-              <strong>${t.name}</strong> ${t.company ? '• ' + t.company : ''}
-              ${getStatusBadge(t)}
-              <div class="muted" style="margin-top:4px;">
-                Plano: ${t.plan_label} (${(t.tenant_ips||[]).filter(i=>i.active).length}/${t.max_machines} IPs)
-                ${t.whatsapp ? ' • WA: ' + t.whatsapp : ''}
-                ${t.expires_at ? ' • Expira em: ' + new Date(t.expires_at).toLocaleString('pt-BR') : ' • Sem expiração'}
-              </div>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              ${isTrial ? `<button class="green" onclick="convertTrial('${t.id}', '${(t.name||'').replace(/'/g,'')}')">Ativar Assinatura</button>` : ''}
-              <button class="ghost" onclick="toggleTenant('${t.id}', ${!t.active})">${t.active ? 'Bloquear' : 'Desbloquear'}</button>
-              <button class="red" onclick="deleteTenant('${t.id}')">Excluir</button>
-            </div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <input id="ip-${t.id}" placeholder="Ex: 187.45.120.10" style="flex:1;min-width:160px;" />
-            <input id="lbl-${t.id}" placeholder="Rótulo (Ex: PC Criação)" style="flex:1;min-width:140px;" />
-            <button class="green" onclick="addIp('${t.id}')">+ Liberar IP</button>
-          </div>
-          ${(t.tenant_ips || []).map(ip => `
-            <div class="ip-row">
-              <div>
-                <code>${ip.ip_address}</code>
-                ${ip.label ? '<span class="muted">(' + ip.label + ')</span>' : ''}
-                ${ip.last_seen_at ? '<span class="muted"> • Último acesso: ' + new Date(ip.last_seen_at).toLocaleString('pt-BR') + '</span>' : ''}
-              </div>
-              <button class="red" style="padding:5px 10px;font-size:12px;" onclick="deleteIp('${ip.id}')">Remover</button>
-            </div>
-          `).join('')}
-        </div>
-      `}).join('');
     }
 
-    async function convertTrial(id, currentName) {
-      const name = prompt('Nome do cliente / gráfica assinante:', currentName.startsWith('Teste Grátis') ? '' : currentName);
-      if (!name) return;
-      const machinesStr = prompt('Quantidade de máquinas contratadas (1, 2, 3...):', '1');
-      const max_machines = Math.max(1, Number(machinesStr) || 1);
-      const daysStr = prompt('Validade em dias (deixe em branco para assinatura contínua sem data limite, ou ex: 30):', '30');
-      const expires_at = daysStr && Number(daysStr) > 0
-        ? new Date(Date.now() + Number(daysStr) * 86400000).toISOString()
-        : null;
+    function updateKpis() {
+      let active = 0, trial = 0, blocked = 0, ips = 0;
+      ALL_TENANTS.forEach(t => {
+        const st = classifyTenant(t);
+        if (st.kind === 'active') active++;
+        else if (st.kind === 'trial') trial++;
+        else blocked++;
+        ips += (t.tenant_ips || []).filter(i => i.active).length;
+      });
+      document.getElementById('kpi-total').textContent = ALL_TENANTS.length;
+      document.getElementById('kpi-active').textContent = active;
+      document.getElementById('kpi-trial').textContent = trial;
+      document.getElementById('kpi-blocked').textContent = blocked;
+      document.getElementById('kpi-ips').textContent = ips;
+    }
 
+    function renderTenants() {
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const filtered = ALL_TENANTS.filter(t => {
+        const st = classifyTenant(t);
+        if (ACTIVE_FILTER !== 'all' && st.kind !== ACTIVE_FILTER) return false;
+        if (!q) return true;
+        const ipStr = (t.tenant_ips || []).map(i => i.ip_address + ' ' + (i.label || '')).join(' ').toLowerCase();
+        return (
+          (t.name || '').toLowerCase().includes(q) ||
+          (t.company || '').toLowerCase().includes(q) ||
+          (t.whatsapp || '').toLowerCase().includes(q) ||
+          ipStr.includes(q)
+        );
+      });
+
+      const el = document.getElementById('tenants-list');
+      if (!filtered.length) {
+        el.innerHTML = '<div class="chassis"><div class="core" style="padding:28px;text-align:center;color:var(--muted);">Nenhum registro encontrado neste filtro.</div></div>';
+        return;
+      }
+
+      el.innerHTML = filtered.map(t => {
+        const st = classifyTenant(t);
+        const activeCount = (t.tenant_ips || []).filter(i => i.active).length;
+        const waClean = (t.whatsapp || '').replace(/\D/g, '');
+        return `
+        <div class="chassis">
+          <div class="core tenant-core">
+            <div class="tenant-top">
+              <div>
+                <div class="tenant-name">
+                  ${t.name} ${t.company ? '<span style="color:var(--steel);font-weight:500;">• ' + t.company + '</span>' : ''}
+                  ${getStatusBadge(t)}
+                </div>
+                <div class="tenant-meta mono">
+                  <span>PLANO: ${t.plan_label} (${activeCount}/${t.max_machines} IPs)</span>
+                  ${t.whatsapp ? `<span>WA: ${t.whatsapp}</span>` : ''}
+                  <span>${t.expires_at ? 'EXPIRA: ' + new Date(t.expires_at).toLocaleString('pt-BR') : 'SEM EXPIRAÇÃO'}</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                ${waClean ? `<a href="https://wa.me/55${waClean}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">WhatsApp ↗</a>` : ''}
+                ${st.isTrial ? `<button class="btn btn-green btn-sm" onclick="openConvertModal('${t.id}', '${(t.name||'').replace(/'/g,'')}')">Ativar Assinatura</button>` : ''}
+                <button class="btn btn-ghost btn-sm" onclick="toggleTenant('${t.id}', ${!t.active})">${t.active ? 'Bloquear' : 'Desbloquear'}</button>
+                <button class="btn btn-red btn-sm" onclick="deleteTenant('${t.id}')">Excluir</button>
+              </div>
+            </div>
+
+            <div class="add-ip-row">
+              <input id="ip-${t.id}" class="mono" placeholder="Novo IP (ex: 177.55.224.155)" />
+              <input id="lbl-${t.id}" placeholder="Estação (ex: PC Pré-Impressão)" />
+              <button class="btn btn-green btn-sm" onclick="addIp('${t.id}')">+ Liberar IP</button>
+            </div>
+
+            ${(t.tenant_ips || []).map(ip => `
+              <div class="ip-item">
+                <div class="mono">
+                  <span class="ip-code">${ip.ip_address}</span>
+                  ${ip.label ? '<span style="color:var(--steel);"> • ' + ip.label + '</span>' : ''}
+                  ${ip.last_seen_at ? '<span style="color:var(--muted);font-size:12px;"> • Último acesso: ' + new Date(ip.last_seen_at).toLocaleString('pt-BR') + '</span>' : ''}
+                </div>
+                <button class="btn btn-red btn-sm" onclick="deleteIp('${ip.id}')">Remover</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    document.querySelectorAll('#filter-tabs .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#filter-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ACTIVE_FILTER = btn.dataset.filter;
+        renderTenants();
+      });
+    });
+    document.getElementById('search-input').addEventListener('input', renderTenants);
+
+    function openConvertModal(id, currentName) {
+      document.getElementById('conv-id').value = id;
+      document.getElementById('conv-name').value = currentName.startsWith('Teste Grátis') ? '' : currentName;
+      document.getElementById('conv-wa').value = '';
+      document.getElementById('convert-modal').classList.add('open');
+    }
+    function closeConvertModal() {
+      document.getElementById('convert-modal').classList.remove('open');
+    }
+    async function confirmConvert() {
+      const id = document.getElementById('conv-id').value;
+      const name = document.getElementById('conv-name').value.trim();
+      const whatsapp = document.getElementById('conv-wa').value.trim();
+      const max_machines = Number(document.getElementById('conv-machines').value) || 1;
+      const days = Number(document.getElementById('conv-days').value);
+      if (!name) return showToast('Informe o nome do cliente.');
+      const expires_at = days > 0 ? new Date(Date.now() + days * 86400000).toISOString() : null;
       try {
         await api('POST', {
-          action: 'update_tenant',
-          id,
-          name,
-          company: 'Assinante VEXOR 3D',
-          max_machines,
-          plan_label: max_machines + ' Máquina(s)',
-          active: true,
-          expires_at,
-          notes: 'CONVERTED_FROM_TRIAL'
+          action: 'update_tenant', id, name, company: 'Assinante VEXOR 3D',
+          whatsapp: whatsapp || null, max_machines, plan_label: max_machines + ' Máquina(s)',
+          active: true, expires_at, notes: 'CONVERTED_FROM_TRIAL'
         });
+        closeConvertModal();
+        showToast('Assinatura ativada com sucesso!');
         loadTenants();
-      } catch (e) { alert(e.message); }
+      } catch (e) { showToast(e.message); }
     }
 
     async function createTenant() {
@@ -196,48 +647,49 @@
       const whatsapp = document.getElementById('t-wa').value.trim();
       const max_machines = Number(document.getElementById('t-machines').value);
       const expires_at = document.getElementById('t-expires').value || null;
-      if (!name) return alert('Informe o nome do cliente.');
+      if (!name) return showToast('Informe o nome do cliente.');
       try {
         await api('POST', { action: 'create_tenant', name, company, whatsapp, max_machines, plan_label: max_machines + ' Máquina(s)', expires_at });
         document.getElementById('t-name').value = '';
         document.getElementById('t-company').value = '';
         document.getElementById('t-wa').value = '';
+        showToast('Cliente cadastrado!');
         loadTenants();
-      } catch (e) { alert(e.message); }
+      } catch (e) { showToast(e.message); }
     }
 
     async function toggleTenant(id, active) {
       await api('POST', { action: 'update_tenant', id, active });
+      showToast(active ? 'Cliente desbloqueado.' : 'Cliente bloqueado.');
       loadTenants();
     }
 
     async function deleteTenant(id) {
-      if (!confirm('Excluir este registro e todos os seus IPs? (Atenção: se excluir um IP de teste, ele poderá iniciar outro teste caso acesse novamente).')) return;
+      if (!confirm('Excluir este registro e todos os seus IPs?')) return;
       await api('POST', { action: 'delete_tenant', id });
+      showToast('Registro excluído.');
       loadTenants();
     }
 
     async function addIp(tenant_id) {
       const ip_address = document.getElementById('ip-' + tenant_id).value.trim();
       const label = document.getElementById('lbl-' + tenant_id).value.trim();
-      if (!ip_address) return alert('Informe o IP.');
+      if (!ip_address) return showToast('Informe o endereço IP.');
       try {
         await api('POST', { action: 'add_ip', tenant_id, ip_address, label });
+        showToast('IP liberado com sucesso!');
         loadTenants();
-      } catch (e) { alert(e.message); }
+      } catch (e) { showToast(e.message); }
     }
 
     async function deleteIp(id) {
       await api('POST', { action: 'delete_ip', id });
+      showToast('IP removido.');
       loadTenants();
     }
 
-    if (ADMIN_PWD) {
-      api('GET').then(() => {
-        document.getElementById('login-box').style.display = 'none';
-        document.getElementById('app').style.display = 'block';
-        loadTenants();
-      }).catch(() => {});
+    if (ADMIN_USER && ADMIN_PWD) {
+      api('GET').then(enterDashboard).catch(() => {});
     }
   </script>
 </body>
