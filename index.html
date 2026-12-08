@@ -777,7 +777,7 @@
         display: flex; align-items: center; gap: 20px;
         font-size: 13.5px; font-weight: 600; color: var(--vx-steel);
       }
-      .nav-links a { transition: color .25s var(--ease-out); padding: 4px 0; }
+      .nav-links a { white-space: nowrap; } .nav-links a { transition: color .25s var(--ease-out); padding: 4px 0; }
       .nav-links a:hover { color: var(--vx-text); }
       .nav-hide-mobile { display: inline-flex; }
       .nav-only-mobile, .nav-burger, .mobile-ip-note, .mobile-dock { display: none !important; }
@@ -855,12 +855,12 @@
         <a href="#engenharia">Engenharia</a>
         <a href="#imposicao">Imposição</a>
         <a href="#especificacoes">Especificações</a>
-        <a href="#licenciamento">Licenciamento IP</a>
+        <a href="#licenciamento">Licenciamento&nbsp;IP</a>
       </div>
       <div class="nav-right">
         <span class="engine-pill mono">WEBGL • 1.756 ECMA</span>
         <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Gostaria%20de%20provisionar%20o%20licenciamento%20da%20VEXOR%203D." target="_blank" rel="noopener" class="btn-vx btn-graphite btn-compact nav-hide-mobile">
-          <span>Licenciamento</span>
+          <span style="white-space:nowrap">Licenciamento</span>
           <span class="vx-arrow" aria-hidden="true">↗</span>
         </a>
         <a href="/vinco" class="btn-vx btn-titanium btn-compact nav-hide-mobile">
