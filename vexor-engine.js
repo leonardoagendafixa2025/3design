@@ -14,12 +14,16 @@ function Viewer3D(canvas) {
       vn = normalize((V * vec4(nv, 0.)).xyz);
       vp = (V * wp).xyz;
       gl_Position = VP * wp; }`;
-  const fs = `precision mediump float;
+  const fs = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
+    precision mediump float;
+    #endif
     uniform sampler2D ext, int_, fin;
     uniform float hl, finType, finInt;
     uniform vec3 finCol;
     varying vec2 uv; varying vec3 nv, vp, vn;
-    vec2 h2(vec2 p){ p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
+    vec2 h2(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.xx + p3.yz) * p3.zy); }
     vec3 rainbow(float t){ return 0.56 + 0.44 * cos(6.28318 * (t + vec3(0.0, 0.33, 0.67))); }
     void main(){ bool f = gl_FrontFacing;
       vec4 c = f ? texture2D(ext, uv) : texture2D(int_, vec2(1. - uv.x, uv.y));
