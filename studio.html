@@ -1811,8 +1811,8 @@ function Viewer3D(canvas) {
       vp = (V * wp).xyz;
       gl_Position = VP * wp; }`;
   const fs = `precision mediump float;
-    uniform sampler2D ext, int_, fin;
-    uniform float hl, finType, finInt;
+    uniform sampler2D ext, int_, fin, finTex;
+    uniform float hl, finType, finInt, finScale;
     uniform vec3 finCol;
     varying vec2 uv; varying vec3 nv, vp, vn;
     vec2 h2(vec2 p){ p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
@@ -1838,7 +1838,16 @@ function Viewer3D(canvas) {
           vec3 H3 = normalize(L3 + VD);
           float ndv = clamp(dot(NV, VD), 0.0, 1.0);
           float fres = pow(1.0 - ndv, 3.0);
-          if(finType > 5.5) {
+          if(finType > 6.5) {
+            // 7: Foil Personalizado (Imagem JPG/PNG real + brilho metálico 3D + paralaxe sutil)
+            vec2 fuv = fract(uv * finScale + vec2(VD.x * 0.10, -VD.y * 0.10));
+            vec3 texC = texture2D(finTex, fuv).rgb;
+            float env = 0.58 + 0.48 * max(dot(NV, L1), 0.0);
+            float sp1 = pow(max(dot(NV, H1), 0.0), 32.0);
+            float sp2 = pow(max(dot(NV, H2), 0.0), 18.0) * 0.55;
+            vec3 foilImg = texC * (env + sp2 * 0.65) + mix(texC, vec3(1.0), 0.72) * (sp1 * 0.95 + fres * 0.35);
+            col = mix(col, foilImg, clamp(m, 0.0, 1.0));
+          } else if(finType > 5.5) {
             // 6: Verniz UV Localizado (Spot UV) — brilho vítreo transparente preservando a arte abaixo
             float sp1 = pow(max(dot(NV, H1), 0.0), 68.0);
             float sp2 = pow(max(dot(NV, H2), 0.0), 42.0) * 0.55;
@@ -1889,7 +1898,7 @@ function Viewer3D(canvas) {
   const pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
   gl.linkProgram(pr); gl.useProgram(pr);
-  const loc = {}; ['M', 'V', 'VP', 'box', 'z', 'rigid', 'ext', 'int_', 'fin', 'hl', 'finType', 'finCol', 'finInt'].forEach(k => loc[k] = gl.getUniformLocation(pr, k));
+  const loc = {}; ['M', 'V', 'VP', 'box', 'z', 'rigid', 'ext', 'int_', 'fin', 'finTex', 'hl', 'finType', 'finCol', 'finInt', 'finScale'].forEach(k => loc[k] = gl.getUniformLocation(pr, k));
   const aP = gl.getAttribLocation(pr, 'p'), aN = gl.getAttribLocation(pr, 'n'), aR = gl.getAttribLocation(pr, 'r2d');
   [aP, aN, aR].forEach(a => gl.enableVertexAttribArray(a));
   gl.enable(gl.DEPTH_TEST);
@@ -1995,15 +2004,17 @@ function Viewer3D(canvas) {
   let panels = [], byId = {}, box = [0, 0, 1, 1], thick = .5, axis = 'z', fold = 1, tear = 0, hl = null, wire = false, pending = 0, spin = false, spinRaf = 0;
   let mainPos = [0, 0, 0], mainRot = [0, 0, 0], extras = [], explode = 0;
   const cam = { rot: mul(R([1, 0, 0], 0.38), R([0, 1, 0], -0.6)), dist: 2.7, panX: 0, panY: 0 };
-  const tex = [gl.createTexture(), gl.createTexture(), gl.createTexture()];
-  let finState = { type: 0, color: [0.95, 0.76, 0.30], intensity: 1.0 };
+  const tex = [gl.createTexture(), gl.createTexture(), gl.createTexture(), gl.createTexture()];
+  let finState = { type: 0, color: [0.95, 0.76, 0.30], intensity: 1.0, scale: 1.5 };
   (function initEmptyFinish() {
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tex[2]);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tex[3]);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([215, 222, 232, 255]));
   })();
   function setFinish(opts) {
     if (!opts) return;
-    const map = { none: 0, holo: 1, gold: 2, silver: 3, rosegold: 4, foil: 5, uv: 6 };
+    const map = { none: 0, holo: 1, gold: 2, silver: 3, rosegold: 4, foil: 5, uv: 6, custom: 7 };
     if (opts.type !== undefined) finState.type = typeof opts.type === 'number' ? opts.type : (map[opts.type] || 0);
     if (opts.color) {
       const hex = String(opts.color).replace('#', '');
@@ -2012,7 +2023,9 @@ function Viewer3D(canvas) {
       }
     }
     if (opts.intensity !== undefined) finState.intensity = Math.max(0, Math.min(1, Number(opts.intensity)));
+    if (opts.scale !== undefined) finState.scale = Math.max(0.25, Math.min(8, Number(opts.scale)));
     if (opts.mask) uploadTex(tex[2], 2, opts.mask);
+    if (opts.foilTex) uploadTex(tex[3], 3, opts.foilTex);
     draw();
   }
   function uploadTex(tObj, i, src) {
@@ -2291,9 +2304,10 @@ function Viewer3D(canvas) {
     const view = mul(T(cam.panX * radius, cam.panY * radius, -d), mul(cam.rot, T(-c[0], -c[1], -c[2])));
     gl.uniformMatrix4fv(loc.V, false, view);
     gl.uniformMatrix4fv(loc.VP, false, mul(proj, view));
-    gl.uniform1i(loc.ext, 0); gl.uniform1i(loc.int_, 1); gl.uniform1i(loc.fin, 2);
+    gl.uniform1i(loc.ext, 0); gl.uniform1i(loc.int_, 1); gl.uniform1i(loc.fin, 2); gl.uniform1i(loc.finTex, 3);
     gl.uniform3fv(loc.finCol, finState.color);
     gl.uniform1f(loc.finInt, finState.intensity);
+    gl.uniform1f(loc.finScale, finState.scale);
 
     const bindInterleaved = (b) => {
       gl.bindBuffer(gl.ARRAY_BUFFER, b);
@@ -2308,6 +2322,7 @@ function Viewer3D(canvas) {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, pt.tex[0]);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, pt.tex[1]);
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tex[2]);
+      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tex[3]);
       for (const p of pt.panels) {
         const isHl = pt.isMain && hl === p.id;
         if (p.curved) {
@@ -4100,7 +4115,7 @@ const CAMPOS = { L: 'Comprimento (L)', W: 'Largura (W)', D: 'Altura (D)', T: 'L�
 const LIMITES = { L: [20, 800], W: [10, 600], D: [10, 800], T: [6, 60], G: [6, 80], th: [0.1, 7] };
 
 const faceNova = base => ({ base, src: null, nome: '', escala: 100, x: 0, y: 0, rot: 0 });
-const acabamentoNovo = () => ({ tipo: 'none', cor: '#1e6bff', intensidade: 100, inverter: false, src: null, nome: '', escala: 100, x: 0, y: 0, rot: 0, mm: null });
+const acabamentoNovo = () => ({ tipo: 'none', cor: '#1e6bff', intensidade: 100, inverter: false, src: null, nome: '', escala: 100, x: 0, y: 0, rot: 0, mm: null, foilSrc: null, foilNome: '', foilScale: 150 });
 const estado = {
   modelo: 'importada', p: { ...MODELOS.importada.padrao },
   faces: { ext: faceNova('#f4f1ea'), int: faceNova('#b99467') },
@@ -4112,7 +4127,7 @@ const estado = {
     baseP: { L: 100, W: 50, D: 156 }, folga: 1.5, base: null, eixo: 'z', ajustes: {}
   }
 };
-const img = { ext: null, int: null, fin: null };
+const img = { ext: null, int: null, fin: null, foil: null };
 let paineis = [], geo, tool = 'sel', face = 'ext', view = { x: 0, y: 0, s: 3 };
 let painelSel = null, furos = [];
 let selecionado = -1, segsSel = [], hoverSeg = -1, pintarSeg = false, inicio = null, inicioC = null, cursor = [0, 0], medida = null, hover = null, snapOn = true;
@@ -4308,7 +4323,9 @@ function comporAcabamento() {
     type: ac.tipo,
     color: ac.cor,
     intensity: (Number(ac.intensidade) || 100) / 100,
-    mask: c
+    scale: (Number(ac.foilScale) || 150) / 100,
+    mask: c,
+    foilTex: img.foil || undefined
   });
 }
 
@@ -4336,7 +4353,8 @@ function montarFaces() {
     ['silver', '🥈 Prata'],
     ['rosegold', '🌹 Rosé'],
     ['foil', '🎨 Cor'],
-    ['uv', '💧 Verniz UV']
+    ['uv', '💧 Verniz UV'],
+    ['custom', '🖼️ Foil JPG']
   ];
   const acHtml = `<div class="face" style="border-color:color-mix(in srgb,var(--accent) 40%,var(--line));">
     <h3>Acabamento Especial 3D</h3>
@@ -4346,6 +4364,14 @@ function montarFaces() {
     </div>
     <div class="row"><button data-up="fin">Enviar máscara</button><button data-rot="fin">Girar 90°</button><button data-clear="fin">Remover</button></div>
     <input type="file" id="file-fin" data-file="fin" accept="image/png,image/jpeg,image/webp,image/svg+xml,application/pdf,.pdf" hidden>
+    ${ac.tipo === 'custom' ? `
+      <div style="margin:8px 0 4px;padding:8px;border-radius:10px;background:var(--tray);border:1px solid var(--line);">
+        <span class="file" style="margin-bottom:6px;">${esc(ac.foilSrc ? 'Foil: ' + ac.foilNome : 'Envie o JPEG/PNG do seu hot stamping')}</span>
+        <div class="row"><button type="button" data-up="foil">Enviar textura Foil (JPG/PNG)</button></div>
+        <input type="file" id="file-foil" data-file="foil" accept="image/png,image/jpeg,image/webp" hidden>
+        <label style="margin-top:6px;">Escala do Foil<input type="range" data-fin-k="foilScale" min="50" max="400" value="${ac.foilScale || 150}"><output>${ac.foilScale || 150}%</output></label>
+      </div>
+    ` : ''}
     ${ac.tipo === 'foil' ? `<label>Cor metálica<input type="color" data-fin-k="cor" value="${ac.cor}"></label>` : ''}
     <label>Intensidade<input type="range" data-fin-k="intensidade" min="10" max="100" value="${ac.intensidade}"><output>${ac.intensidade}%</output></label>
     <label style="display:flex;align-items:center;gap:6px;margin-top:4px;cursor:pointer;"><input type="checkbox" data-fin-k="inverter" ${ac.inverter ? 'checked' : ''} style="width:14px;height:14px;"> Inverter máscara (claro/escuro)</label>
@@ -4420,7 +4446,11 @@ $('#faces').addEventListener('change', async e => {
   r.onload = async () => {
     try {
       await carregarImagem(f, r.result);
-      if (f === 'fin') {
+      if (f === 'foil') {
+        Object.assign(estado.acabamento, { foilSrc: r.result, foilNome: arq.name, tipo: 'custom' });
+        montarFaces(); comporAcabamento();
+        avisar('Textura de Foil personalizado aplicada! Gire a caixa para ver o efeito metálico 3D.');
+      } else if (f === 'fin') {
         Object.assign(estado.acabamento, { src: r.result, nome: arq.name, escala: 100, x: 0, y: 0, rot: 0, mm: null });
         if (estado.acabamento.tipo === 'none') estado.acabamento.tipo = 'holo';
         montarFaces(); comporAcabamento();
@@ -5124,7 +5154,14 @@ function projetoHTML(nomeCustom) {
   const dados = JSON.stringify({
     model: { panels: paineis, box: [a.x, a.y, a.w, a.h], thickness: estado.p.th, axis: estado.modelo === 'importada' ? estado.importada.eixo : m.eixo },
     ext: url(tex.ext, temJanela), int: url(tex.int, temJanela),
-    finish: hasFinish ? { type: ac.tipo, color: ac.cor, intensity: (Number(ac.intensidade) || 100) / 100, mask: tex.fin.toDataURL('image/png') } : null,
+    finish: hasFinish ? {
+      type: ac.tipo,
+      color: ac.cor,
+      intensity: (Number(ac.intensidade) || 100) / 100,
+      scale: (Number(ac.foilScale) || 150) / 100,
+      mask: tex.fin.toDataURL('image/png'),
+      foilTex: (ac.tipo === 'custom' && ac.foilSrc) ? ac.foilSrc : null
+    } : null,
     mainPos, mainRot, extras: extrasData
   }).replace(/</g, '\\u003c');
   const titulo = esc(nomeCustom || $('#nome').value);
@@ -5161,7 +5198,15 @@ if (v) {
   loadPair(D.ext, D.int).then(([e0, e1]) => { mainImgs = [e0, e1]; v.setTexture(0, e0); v.setTexture(1, e1); });
   if (D.finish && D.finish.mask) {
     const fm = new Image();
-    fm.onload = () => v.setFinish({ type: D.finish.type, color: D.finish.color, intensity: D.finish.intensity, mask: fm });
+    fm.onload = () => {
+      if (D.finish.foilTex) {
+        const ft = new Image();
+        ft.onload = () => v.setFinish({ type: D.finish.type, color: D.finish.color, intensity: D.finish.intensity, scale: D.finish.scale, mask: fm, foilTex: ft });
+        ft.src = D.finish.foilTex;
+      } else {
+        v.setFinish({ type: D.finish.type, color: D.finish.color, intensity: D.finish.intensity, scale: D.finish.scale, mask: fm });
+      }
+    };
     fm.src = D.finish.mask;
   }
 if (D.extras && D.extras.length) {
