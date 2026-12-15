@@ -5822,6 +5822,11 @@ function renderBiblioteca() {
 }
 
 const ECMA_PRESETS = {
+  ecma_a2120: {
+    ajustes: {
+      p7: { angle: 91 }
+    }
+  },
   ecma_x85: {
     base: 'p12',
     ajustes: {
@@ -6172,7 +6177,7 @@ requestAnimationFrame(() => { enquadrarVista(); window.dispatchEvent(new Event('
       folga: 1.5,
       base: null,
       eixo: 'z',
-      ajustes: {}
+      ajustes: { p7: { angle: 91 } }
     };
     estado.modelo = 'importada';
     estado.p = { ...baseP, th: 0.5 };
