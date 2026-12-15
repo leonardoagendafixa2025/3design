@@ -35,7 +35,7 @@ const DEFAULT_SETTINGS = {
     link_label: '',
     link_url: '',
   },
-  whatsapp_number: '5531993305095',
+  whatsapp_number: '5531975385879',
   pricing: {
     1: 59,
     2: 104,

@@ -1200,7 +1200,7 @@ body.cep-mode canvas#gl { width: 100% !important; height: 100% !important; displ
     <p id="ip-gate-msg" style="margin:0 0 20px;color:#94a3b8;font-size:15px;line-height:1.6;">Verificando seu plano ou liberando seu teste grátis.</p>
     <div id="ip-gate-ip" style="display:none;background:#070a12;border:1px solid #1e293b;border-radius:10px;padding:11px 14px;font-family:monospace;font-size:14px;color:#7cc4ff;margin-bottom:20px;"></div>
     <div id="ip-gate-actions" style="display:none;flex-direction:column;gap:10px;">
-      <a id="ip-gate-wa" href="https://wa.me/5531993305095" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#1e6bff,#0047d1);color:#fff;text-decoration:none;font-weight:700;padding:14px 20px;border-radius:12px;font-size:15px;box-shadow:0 12px 28px -8px rgba(30,107,255,0.55);">Assinar pelo WhatsApp ↗</a>
+      <a id="ip-gate-wa" href="https://wa.me/5531975385879" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#1e6bff,#0047d1);color:#fff;text-decoration:none;font-weight:700;padding:14px 20px;border-radius:12px;font-size:15px;box-shadow:0 12px 28px -8px rgba(30,107,255,0.55);">Assinar pelo WhatsApp ↗</a>
       <a href="/#licenciamento" style="display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#e2e8f0;text-decoration:none;font-weight:600;padding:11px 16px;border-radius:12px;font-size:14px;">Ver planos e preços</a>
     </div>
   </div>
@@ -1220,7 +1220,7 @@ body.cep-mode canvas#gl { width: 100% !important; height: 100% !important; displ
   var clientMode = isCepMode ? 'cep' : (isPwaMode ? 'pwa' : 'web');
 
   window.__VEXOR_POLICIES__ = { allow_dxf: true, watermark_html: false };
-  window.__VEXOR_WA__ = '5531993305095';
+  window.__VEXOR_WA__ = '5531975385879';
   window.__VEXOR_IP__ = '';
 
   var pendingEvents = {};
@@ -1230,7 +1230,7 @@ body.cep-mode canvas#gl { width: 100% !important; height: 100% !important; displ
   var flushDebounce = null;
 
   function buildWaLink(num, text) {
-    var digits = String(num || window.__VEXOR_WA__ || '5531993305095').replace(/\D/g, '');
+    var digits = String(num || window.__VEXOR_WA__ || '5531975385879').replace(/\D/g, '');
     if (digits.length === 10 || digits.length === 11) digits = '55' + digits;
     return 'https://wa.me/' + digits + (text ? '?text=' + encodeURIComponent(text) : '');
   }
