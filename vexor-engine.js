@@ -41,7 +41,29 @@ function Viewer3D(canvas) {
           vec3 H1 = normalize(SL1 + VD);
           vec3 H2 = normalize(SL2 + VD);
           float fres = pow(1.0 - clamp(dot(NV, VD), 0.0, 1.0), 3.0);
-          if(finType > 5.5) {
+          if(finType > 8.5) {
+            vec2 g1 = uv * 165.0; vec2 g2 = uv * 280.0 + vec2(17.3, 9.1);
+            vec2 r1 = h2(floor(g1)); vec2 r2 = h2(floor(g2));
+            vec3 n1 = normalize(NV + vec3((r1.x - 0.5) * 1.15, (r1.y - 0.5) * 1.15, 0.0));
+            vec3 n2 = normalize(NV + vec3((r2.x - 0.5) * 1.25, (r2.y - 0.5) * 1.25, 0.0));
+            float spark1 = pow(max(dot(n1, H1), 0.0), 34.0);
+            float spark2 = pow(max(dot(n2, H2), 0.0), 28.0);
+            float glint = smoothstep(0.76, 0.99, spark1) * 1.35 + smoothstep(0.72, 0.98, spark2) * 0.95;
+            vec3 ir1 = rainbow(dot(n1, VD) * 3.8 + r1.x * 6.28);
+            vec3 ir2 = rainbow(dot(n2, VD) * 4.4 + r2.y * 6.28);
+            vec3 silverGrain = vec3(0.74, 0.79, 0.85) * (0.48 + 0.52 * r1.x) * (0.55 + 0.45 * max(dot(NV, SL1), 0.0));
+            vec3 glitter = mix(silverGrain, mix(ir1, ir2, 0.5), 0.42 + 0.35 * fres) + vec3(1.0, 0.98, 0.94) * glint + ir1 * spark1 * 0.85;
+            col = mix(col, glitter, clamp(m, 0.0, 1.0));
+          } else if(finType > 7.5) {
+            float phase = uv.x * 4.2 + dot(NV, VD) * 2.6 + (VD.x * 1.4 - VD.y * 0.8);
+            vec3 irid = rainbow(phase);
+            float env = 0.50 + 0.50 * max(dot(NV, SL1), 0.0);
+            float sp1 = pow(max(dot(NV, H1), 0.0), 38.0);
+            float sp2 = pow(max(dot(NV, H2), 0.0), 20.0) * 0.55;
+            vec3 chrome = vec3(0.84, 0.87, 0.91) * env;
+            vec3 holoReg = mix(chrome, irid, 0.52 + 0.32 * fres) + vec3(1.0) * (sp1 * 0.95 + sp2 * 0.45) + irid * sp1 * 0.45;
+            col = mix(col, holoReg, clamp(m, 0.0, 1.0));
+          } else if(finType > 5.5) {
             float sp1 = pow(max(dot(NV, H1), 0.0), 68.0);
             float sp2 = pow(max(dot(NV, H2), 0.0), 40.0) * 0.55;
             vec3 gloss = col * 1.08 + vec3(1.0) * (sp1 * 0.92 + sp2 * 0.45 + fres * 0.30);
@@ -198,7 +220,7 @@ function Viewer3D(canvas) {
   })();
   function setFinish(opts) {
     if (!opts) return;
-    const map = { none: 0, holo: 1, gold: 2, silver: 3, uv: 6 };
+    const map = { none: 0, holo: 1, holo_diamante: 1, gold: 2, silver: 3, uv: 6, holo_regular: 8, holo_glitter: 9 };
     if (opts.type !== undefined) finState.type = typeof opts.type === 'number' ? opts.type : (map[opts.type] || 0);
     if (opts.intensity !== undefined) finState.intensity = Math.max(0, Math.min(1, Number(opts.intensity)));
     if (opts.mask) uploadTex(tex[2], 2, opts.mask);
