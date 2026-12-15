@@ -6151,6 +6151,46 @@ window.addEventListener('message', e => {
 new ResizeObserver(() => { if (!svg.dataset.ok && svg.clientWidth) { svg.dataset.ok = 1; enquadrarVista(); } else desenhar(); }).observe(svg);
 montarMontagem(); montarCampos(); montarFaces(); reconstruir(false); setFold(100);
 requestAnimationFrame(() => { enquadrarVista(); window.dispatchEvent(new Event('resize')); });
+
+// Carrega caixa de exemplo (ECMA A20.20) automaticamente ao abrir o Estúdio
+(async () => {
+  try {
+    let r = await fetch('ecma/modelos/ecma_a2020_50.json');
+    if (!r.ok) r = await fetch('/ecma/modelos/ecma_a2020_50.json');
+    if (!r.ok) return;
+    if (estado.importada?.segs?.length) return; // Não sobrescreve se o usuário já importou algo
+    const d = await r.json();
+    const segs = d.s.map(([x0, y0, x1, y1, t]) => ({ a: [x0, y0], b: [x1, y1], t: t === 0 ? 'cut' : 'crease' }));
+    const rec = reconhecer(segs, 1.5);
+    if (rec.erro) return;
+    const baseP = estimarDimensoes(rec.paineis, rec.geo);
+    estado.importada = {
+      nome: 'ECMA A20.20 — Cartucho Exemplo',
+      segs,
+      baseSegs: segs,
+      baseP,
+      folga: 1.5,
+      base: null,
+      eixo: 'z',
+      ajustes: {}
+    };
+    estado.modelo = 'importada';
+    estado.p = { ...baseP, th: 0.5 };
+    estado.desenhos = [];
+    estado.exemplo = false;
+    $('#nome').value = 'Cartucho Exemplo (ECMA A20.20)';
+    montarCampos();
+    reconstruir(true);
+    montarFaces();
+    setFold(100);
+    if (pecas[pecaAtiva]) {
+      pecas[pecaAtiva].nome = $('#nome').value;
+      salvarPecaAtual();
+      montarMontagem();
+    }
+    requestAnimationFrame(() => { enquadrarVista(); window.dispatchEvent(new Event('resize')); });
+  } catch {}
+})();
 })();
 </script>
 <script src="/pwa.js" defer></script></body></html>
