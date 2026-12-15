@@ -6181,6 +6181,113 @@ requestAnimationFrame(() => { enquadrarVista(); window.dispatchEvent(new Event('
     $('#nome').value = 'ECMA A2120 — Ecma A2120';
     montarCampos();
     reconstruir(true);
+    // Gera arte editorial VEXOR 3D pegando 100% da caixa (face externa + acabamento interno)
+    try {
+      const a = caixaArte();
+      const cw = 1800, ch = Math.max(900, Math.round(cw * (a.h / Math.max(1, a.w))));
+      const cExt = document.createElement('canvas');
+      cExt.width = cw; cExt.height = ch;
+      const g = cExt.getContext('2d');
+
+      // Fundo editorial azul-noite profundo com gradiente metálico
+      const bg = g.createLinearGradient(0, 0, cw, ch);
+      bg.addColorStop(0, '#070C18');
+      bg.addColorStop(0.45, '#0D1930');
+      bg.addColorStop(1, '#060A14');
+      g.fillStyle = bg;
+      g.fillRect(0, 0, cw, ch);
+
+      // Feixes luminosos azul elétrico contínuos pegando toda a planificação
+      const glow1 = g.createRadialGradient(cw * 0.28, ch * 0.35, 10, cw * 0.28, ch * 0.35, cw * 0.42);
+      glow1.addColorStop(0, 'rgba(30, 107, 255, 0.38)');
+      glow1.addColorStop(0.55, 'rgba(30, 107, 255, 0.10)');
+      glow1.addColorStop(1, 'rgba(30, 107, 255, 0)');
+      g.fillStyle = glow1;
+      g.fillRect(0, 0, cw, ch);
+
+      const glow2 = g.createRadialGradient(cw * 0.78, ch * 0.68, 10, cw * 0.78, ch * 0.68, cw * 0.38);
+      glow2.addColorStop(0, 'rgba(0, 229, 153, 0.22)');
+      glow2.addColorStop(0.55, 'rgba(124, 196, 255, 0.08)');
+      glow2.addColorStop(1, 'rgba(0, 229, 153, 0)');
+      g.fillStyle = glow2;
+      g.fillRect(0, 0, cw, ch);
+
+      // Grade técnica fina em toda a área
+      g.strokeStyle = 'rgba(124, 196, 255, 0.08)';
+      g.lineWidth = 1.5;
+      const step = 48;
+      for (let x = 0; x <= cw; x += step) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, ch); g.stroke(); }
+      for (let y = 0; y <= ch; y += step) { g.beginPath(); g.moveTo(0, y); g.lineTo(cw, y); g.stroke(); }
+
+      // Faixas geométricas diagonais contínuas de alto impacto
+      g.save();
+      g.strokeStyle = 'rgba(124, 196, 255, 0.22)';
+      g.lineWidth = 3;
+      for (let i = -ch; i < cw + ch; i += 190) {
+        g.beginPath();
+        g.moveTo(i, ch);
+        g.lineTo(i + ch * 0.55, 0);
+        g.stroke();
+      }
+      g.restore();
+
+      // Moldura gráfica e marcação nos painéis principais da caixa
+      const sx = cw / a.w, sy = ch / a.h;
+      const ordered = [...paineis].sort((p1, p2) => {
+        const area = p => {
+          let xs = p.pts.map(q => q[0]), ys = p.pts.map(q => q[1]);
+          return (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys));
+        };
+        return area(p2) - area(p1);
+      });
+
+      ordered.slice(0, 6).forEach((p, idx) => {
+        const xs = p.pts.map(q => (q[0] - a.x) * sx);
+        const ys = p.pts.map(q => (q[1] - a.y) * sy);
+        const minX = Math.min(...xs), maxX = Math.max(...xs);
+        const minY = Math.min(...ys), maxY = Math.max(...ys);
+        const pw = maxX - minX, ph = maxY - minY;
+        if (pw < 120 || ph < 120) return;
+        const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+
+        // Filete metálico interno elegante em cada painel principal
+        g.strokeStyle = idx < 2 ? 'rgba(124, 196, 255, 0.45)' : 'rgba(124, 196, 255, 0.22)';
+        g.lineWidth = 2.5;
+        g.strokeRect(minX + 18, minY + 18, pw - 36, ph - 36);
+
+        // Marca VEXOR 3D + barra azul elétrica nos painéis frontais/laterais
+        const fs = Math.max(22, Math.min(pw * 0.16, ph * 0.15, 68));
+        g.fillStyle = '#F8FAFC';
+        g.font = `700 ${fs}px system-ui, -apple-system, sans-serif`;
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText('VEXOR 3D', cx, cy - fs * 0.28);
+
+        // Barra de destaque azul + verde vinco
+        const bw = Math.min(pw * 0.46, 170);
+        const barGrad = g.createLinearGradient(cx - bw / 2, 0, cx + bw / 2, 0);
+        barGrad.addColorStop(0, '#1E6BFF');
+        barGrad.addColorStop(1, '#00E599');
+        g.fillStyle = barGrad;
+        g.fillRect(cx - bw / 2, cy + fs * 0.26, bw, 5);
+
+        g.fillStyle = '#7CC4FF';
+        g.font = `600 ${Math.max(12, Math.round(fs * 0.28))}px monospace`;
+        g.fillText('EDITION • ECMA A2120', cx, cy + fs * 0.68);
+      });
+
+      const extDataUrl = cExt.toDataURL('image/png');
+      estado.faces.ext.base = '#091020';
+      estado.faces.int.base = '#1A2438';
+      await carregarImagem('ext', extDataUrl, { w: a.w, h: a.h });
+      Object.assign(estado.faces.ext, {
+        src: extDataUrl,
+        nome: 'Arte_VEXOR_3D_Exemplo.png',
+        escala: 100, x: 0, y: 0, rot: 0,
+        mm: { w: a.w, h: a.h }
+      });
+      atualizarArte(['ext', 'int']);
+    } catch {}
     montarFaces();
     setFold(100);
     if (pecas[pecaAtiva]) {
