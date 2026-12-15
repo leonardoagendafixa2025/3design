@@ -5521,7 +5521,9 @@ $('#impOk').onclick = () => {
   const baseP = estimarDimensoes(resultado.paineis, resultado.geo);
   estado.importada = { nome: arquivoImp.name, segs: resultado.linhas, baseSegs: resultado.linhas, baseP, folga: folgaImp(), base: null, eixo: 'z', ajustes: {} };
   estado.modelo = 'importada'; estado.p = { ...baseP, th: 0.5 }; estado.desenhos = []; estado.exemplo = false;
-  img.ext = img.int = null; Object.assign(estado.faces, { ext: faceNova('#f4f1ea'), int: faceNova('#b99467') });
+  img.ext = img.int = img.fin = img.foil = null;
+  Object.assign(estado.faces, { ext: faceNova('#f4f1ea'), int: faceNova('#b99467') });
+  estado.acabamento = acabamentoNovo();
   selecionado = -1; painelSel = null; inicio = medida = null;
   $('#nome').value = arquivoImp.name.replace(/\.[^.]+$/, '');
   dlg.close(); montarModelos(); montarCampos(); montarFaces(); reconstruir(true); setFold(100);
@@ -6161,8 +6163,9 @@ async function carregarModeloEcma(id) {
     window.__vexorTrack?.('ecma_opens', `Abriu ${item.code}`, `${item.code} — ${item.name}`);
     estado.p = { ...baseP, th: item.p?.th || 0.5 };
     estado.desenhos = []; estado.exemplo = false;
-    img.ext = img.int = null;
+    img.ext = img.int = img.fin = img.foil = null;
     Object.assign(estado.faces, { ext: faceNova('#f4f1ea'), int: faceNova('#b99467') });
+    estado.acabamento = acabamentoNovo();
     selecionado = -1; painelSel = null; inicio = medida = null;
     $('#nome').value = `${item.code} - ${item.name}`;
     dlgBib.close();
