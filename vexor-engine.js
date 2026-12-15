@@ -5,23 +5,78 @@ function Viewer3D(canvas) {
   const gl = canvas.getContext('webgl', { antialias: true, alpha: true, preserveDrawingBuffer: true });
   if (!gl) return null;
   const vs = `attribute vec3 p, n; attribute vec2 r2d;
-    uniform mat4 M, VP; uniform vec4 box; uniform float z, rigid;
-    varying vec2 uv; varying vec3 nv;
+    uniform mat4 M, V, VP; uniform vec4 box; uniform float z, rigid;
+    varying vec2 uv; varying vec3 nv, vp, vn;
     void main(){ uv = vec2((r2d.x - box.x) / box.z, (r2d.y - box.y) / box.w);
+      vec3 lp = rigid > .5 ? vec3(p.x, p.y, p.z + z) : p;
+      vec4 wp = M * vec4(lp, 1.);
       nv = normalize((M * vec4(n, 0.)).xyz);
-      gl_Position = VP * M * vec4(rigid > .5 ? vec3(p.x, p.y, p.z + z) : p, 1.); }`;
-  const fs = `precision mediump float; uniform sampler2D ext, int_; uniform float hl;
-    varying vec2 uv; varying vec3 nv;
+      vn = normalize((V * vec4(nv, 0.)).xyz);
+      vp = (V * wp).xyz;
+      gl_Position = VP * wp; }`;
+  const fs = `precision mediump float;
+    uniform sampler2D ext, int_, fin;
+    uniform float hl, finType, finInt;
+    uniform vec3 finCol;
+    varying vec2 uv; varying vec3 nv, vp, vn;
+    vec2 h2(vec2 p){ p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
+    vec3 rainbow(float t){ return 0.56 + 0.44 * cos(6.28318 * (t + vec3(0.0, 0.33, 0.67))); }
     void main(){ bool f = gl_FrontFacing;
       vec4 c = f ? texture2D(ext, uv) : texture2D(int_, vec2(1. - uv.x, uv.y));
       if(c.a < .5) discard;
       vec3 N = normalize(f ? nv : -nv);
-      vec3 L1 = normalize(vec3(-.38,.72,.58)); vec3 L2 = normalize(vec3(.82,.18,-.54)); vec3 V = vec3(0.,0.,1.);
+      vec3 L1 = normalize(vec3(-.38,.72,.58)); vec3 L2 = normalize(vec3(.82,.18,-.54)); vec3 V0 = vec3(0.,0.,1.);
       float diff = .62 + .36*max(dot(N, L1),0.) + .12*max(dot(N, L2),0.);
-      float spec = pow(max(dot(reflect(-L1, N), V), 0.), 26.) * .16;
-      float rim = pow(1. - min(1., abs(dot(N, V))), 2.6) * .20;
+      float spec = pow(max(dot(reflect(-L1, N), V0), 0.), 26.) * .16;
+      float rim = pow(1. - min(1., abs(dot(N, V0))), 2.6) * .20;
       vec3 col = c.rgb * diff + vec3(spec) + vec3(.12, .42, 1.) * rim;
       if(hl > 1.5) { gl_FragColor = vec4(.36,.74,1.,1.); return; }
+      if(f && finType > .5 && finInt > .01) {
+        float m = texture2D(fin, uv).r * finInt;
+        if(m > .01) {
+          vec3 NV = normalize(f ? vn : -vn);
+          vec3 VD = normalize(-vp);
+          vec3 SL1 = normalize(vec3(-0.42, 0.68, 0.82));
+          vec3 SL2 = normalize(vec3(0.75, 0.25, 0.55));
+          vec3 H1 = normalize(SL1 + VD);
+          vec3 H2 = normalize(SL2 + VD);
+          float fres = pow(1.0 - clamp(dot(NV, VD), 0.0, 1.0), 3.0);
+          if(finType > 5.5) {
+            float sp1 = pow(max(dot(NV, H1), 0.0), 68.0);
+            float sp2 = pow(max(dot(NV, H2), 0.0), 40.0) * 0.55;
+            vec3 gloss = col * 1.08 + vec3(1.0) * (sp1 * 0.92 + sp2 * 0.45 + fres * 0.30);
+            col = mix(col, gloss, clamp(m, 0.0, 1.0));
+          } else if(finType < 1.5) {
+            vec2 gv = uv * 42.0; vec2 ip = floor(gv), fp = fract(gv);
+            float md = 8.0; vec2 bestId = ip;
+            for(int y = -1; y <= 1; y++){
+              for(int x = -1; x <= 1; x++){
+                vec2 nb = vec2(float(x), float(y));
+                vec2 pt = nb + h2(ip + nb) - fp;
+                float d = dot(pt, pt);
+                if(d < md){ md = d; bestId = ip + nb; }
+              }
+            }
+            vec2 rnd = h2(bestId * 1.37);
+            vec3 fN = normalize(NV + vec3((rnd.x - 0.5) * 0.65, (rnd.y - 0.5) * 0.65, 0.0));
+            float fSp1 = pow(max(dot(fN, H1), 0.0), 22.0);
+            float fSp2 = pow(max(dot(fN, H2), 0.0), 16.0);
+            vec3 irid = rainbow(dot(fN, VD) * 2.8 + rnd.x * 1.9 + uv.x * 0.9 + uv.y * 0.6);
+            vec3 sBase = vec3(0.76, 0.80, 0.86) * (0.48 + 0.52 * max(dot(fN, SL1), 0.0));
+            vec3 holo = mix(sBase, irid, 0.58 + 0.30 * fres) + vec3(1.0) * (fSp1 * 0.95 + fSp2 * 0.55) + irid * fSp1 * 0.65;
+            col = mix(col, holo, clamp(m, 0.0, 1.0));
+          } else {
+            vec3 baseM = finCol;
+            if(finType > 1.5 && finType < 2.5) baseM = vec3(0.95, 0.76, 0.30);
+            else if(finType > 2.5 && finType < 3.5) baseM = vec3(0.84, 0.88, 0.93);
+            float env = 0.36 + 0.64 * pow(max(dot(NV, SL1), 0.0), 0.75);
+            float sp1 = pow(max(dot(NV, H1), 0.0), 34.0);
+            float sp2 = pow(max(dot(NV, H2), 0.0), 20.0) * 0.65;
+            vec3 metal = baseM * (env + sp2 * 0.7) + mix(baseM, vec3(1.0), 0.78) * (sp1 * 1.15 + fres * 0.42);
+            col = mix(col, metal, clamp(m, 0.0, 1.0));
+          }
+        }
+      }
       if(hl > .5) col = mix(col, vec3(.80,.0,.42), .38);
       gl_FragColor = vec4(col, 1.); }`;
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o);
@@ -29,7 +84,7 @@ function Viewer3D(canvas) {
   const pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
   gl.linkProgram(pr); gl.useProgram(pr);
-  const loc = {}; ['M', 'VP', 'box', 'z', 'rigid', 'ext', 'int_', 'hl'].forEach(k => loc[k] = gl.getUniformLocation(pr, k));
+  const loc = {}; ['M', 'V', 'VP', 'box', 'z', 'rigid', 'ext', 'int_', 'fin', 'hl', 'finType', 'finCol', 'finInt'].forEach(k => loc[k] = gl.getUniformLocation(pr, k));
   const aP = gl.getAttribLocation(pr, 'p'), aN = gl.getAttribLocation(pr, 'n'), aR = gl.getAttribLocation(pr, 'r2d');
   [aP, aN, aR].forEach(a => gl.enableVertexAttribArray(a));
   gl.enable(gl.DEPTH_TEST);
@@ -135,7 +190,20 @@ function Viewer3D(canvas) {
   let panels = [], byId = {}, box = [0, 0, 1, 1], thick = .5, axis = 'z', fold = 1, tear = 0, hl = null, wire = false, pending = 0, spin = false, spinRaf = 0;
   let mainPos = [0, 0, 0], mainRot = [0, 0, 0], extras = [], explode = 0;
   const cam = { rot: mul(R([1, 0, 0], 0.38), R([0, 1, 0], -0.6)), dist: 2.7, panX: 0, panY: 0 };
-  const tex = [gl.createTexture(), gl.createTexture()];
+  const tex = [gl.createTexture(), gl.createTexture(), gl.createTexture()];
+  let finState = { type: 0, color: [0.95, 0.76, 0.30], intensity: 1.0 };
+  (function initEmptyFin() {
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tex[2]);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+  })();
+  function setFinish(opts) {
+    if (!opts) return;
+    const map = { none: 0, holo: 1, gold: 2, silver: 3, uv: 6 };
+    if (opts.type !== undefined) finState.type = typeof opts.type === 'number' ? opts.type : (map[opts.type] || 0);
+    if (opts.intensity !== undefined) finState.intensity = Math.max(0, Math.min(1, Number(opts.intensity)));
+    if (opts.mask) uploadTex(tex[2], 2, opts.mask);
+    draw();
+  }
   function uploadTex(tObj, i, src) {
     const c = document.createElement('canvas'); c.width = c.height = Math.min(2048, gl.getParameter(gl.MAX_TEXTURE_SIZE));
     c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
@@ -410,8 +478,11 @@ function Viewer3D(canvas) {
     const near = radius * .05, far = d + radius * 40;
     const proj = [f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0];
     const view = mul(T(cam.panX * radius, cam.panY * radius, -d), mul(cam.rot, T(-c[0], -c[1], -c[2])));
+    gl.uniformMatrix4fv(loc.V, false, view);
     gl.uniformMatrix4fv(loc.VP, false, mul(proj, view));
-    gl.uniform1i(loc.ext, 0); gl.uniform1i(loc.int_, 1);
+    gl.uniform1i(loc.ext, 0); gl.uniform1i(loc.int_, 1); gl.uniform1i(loc.fin, 2);
+    gl.uniform3fv(loc.finCol, finState.color);
+    gl.uniform1f(loc.finInt, finState.intensity);
 
     const bindInterleaved = (b) => {
       gl.bindBuffer(gl.ARRAY_BUFFER, b);
@@ -422,8 +493,10 @@ function Viewer3D(canvas) {
 
     for (const pt of parts) {
       gl.uniform4fv(loc.box, pt.box);
+      gl.uniform1f(loc.finType, pt.isMain ? finState.type : 0);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, pt.tex[0]);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, pt.tex[1]);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tex[2]);
       for (const p of pt.panels) {
         const isHl = pt.isMain && hl === p.id;
         if (p.curved) {
@@ -498,7 +571,7 @@ function Viewer3D(canvas) {
   });
   new ResizeObserver(draw).observe(canvas);
   return {
-    setModel, setTexture, setExtras, draw,
+    setModel, setTexture, setFinish, setExtras, draw,
     setTransform(pos, rot) { mainPos = pos || [0, 0, 0]; mainRot = rot || [0, 0, 0]; draw(); },
     setExplode(v) { explode = v || 0; draw(); },
     setFold(v) { fold = v; draw(); },

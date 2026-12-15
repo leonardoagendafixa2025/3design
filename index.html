@@ -996,11 +996,17 @@
                 <span id="vx-fold-val" class="fold-readout mono">88%</span>
               </div>
 
-              <div class="substrate-bar" role="group" aria-label="Substrato óptico">
-                <button class="sub-chip active" aria-pressed="true" data-sub="obsidian">
-                  <i class="swatch" style="background:linear-gradient(135deg,#1e293b,#1e6bff);"></i>CAD Escuro
+              <div class="substrate-bar" role="group" aria-label="Substrato e Acabamento 3D">
+                <button class="sub-chip active" aria-pressed="true" data-sub="obsidian" data-fin="holo">
+                  <i class="swatch" style="background:linear-gradient(135deg,#38bdf8,#a855f7,#34d399);"></i>Holográfico
                 </button>
-                <button class="sub-chip" aria-pressed="false" data-sub="duplex">
+                <button class="sub-chip" aria-pressed="false" data-sub="obsidian" data-fin="gold">
+                  <i class="swatch" style="background:linear-gradient(135deg,#fde68a,#d97706);"></i>Hot Dourado
+                </button>
+                <button class="sub-chip" aria-pressed="false" data-sub="obsidian" data-fin="uv">
+                  <i class="swatch" style="background:linear-gradient(135deg,#1e293b,#60a5fa);"></i>Verniz UV
+                </button>
+                <button class="sub-chip" aria-pressed="false" data-sub="duplex" data-fin="none">
                   <i class="swatch" style="background:linear-gradient(135deg,#f8fafc,#cbd5e1);"></i>Duplex
                 </button>
               </div>
@@ -1552,6 +1558,8 @@ Não. O HTML 3D exportado abre em qualquer lugar sem gastar o seu plano.
         var ext = document.createElement('canvas'); ext.width = S; ext.height = S;
         var intC = document.createElement('canvas'); intC.width = SI; intC.height = SI;
         var gx = ext.getContext('2d'), gi = intC.getContext('2d');
+        var finC = document.createElement('canvas'); finC.width = S; finC.height = S;
+        var gf = finC.getContext('2d'); gf.fillStyle = '#000000'; gf.fillRect(0, 0, S, S);
         var bx = model.box[0], by = model.box[1], bw = model.box[2], bh = model.box[3];
         var tx = function(x) { return ((x - bx) / bw) * S; };
         var ty = function(y) { return ((y - by) / bh) * S; };
@@ -1638,6 +1646,22 @@ Não. O HTML 3D exportado abre em qualquer lugar sem gastar o seu plano.
           gx.font = '600 ' + subSize + 'px "JetBrains Mono", monospace';
           gx.fillText(model.code, 0, subSize + 6);
           gx.restore();
+
+          // Marca também a máscara de acabamento especial (Holográfico / Hot Dourado / Verniz UV)
+          if (typeof gf !== 'undefined') {
+            gf.save();
+            gf.translate(cx, cy);
+            gf.textAlign = 'center';
+            gf.fillStyle = '#ffffff';
+            gf.strokeStyle = '#ffffff';
+            gf.lineWidth = 4;
+            gf.strokeRect(-cardW / 2, -cardH / 2, cardW, cardH);
+            gf.font = '700 ' + titleSize + 'px "Space Grotesk", sans-serif';
+            gf.fillText('VEXOR 3D', 0, -4);
+            gf.font = '600 ' + subSize + 'px "JetBrains Mono", monospace';
+            gf.fillText(model.code, 0, subSize + 6);
+            gf.restore();
+          }
         }
 
         /* Project exact real 2D cut & crease lines onto both Exterior and Interior UV surfaces */
@@ -1664,7 +1688,7 @@ Não. O HTML 3D exportado abre em qualquer lugar sem gastar o seu plano.
           gx.stroke();
         });
         gx.setLineDash([]);
-        return [ext, intC];
+        return [ext, intC, finC];
       }
 
       /* Render 2D SVG Die-line mini-blueprint & live fold angle sync */
@@ -1700,7 +1724,7 @@ Não. O HTML 3D exportado abre em qualquer lugar sem gastar o seu plano.
       var canvas = document.getElementById('vx-hero-gl');
       var viewer = window.VEXOR_VIEWER3D && window.VEXOR_VIEWER3D(canvas);
       var models = window.VEXOR_MODELS || [];
-      var curIdx = 0, curSub = 'obsidian', isWire = false, isSpin = true, inViewport = true;
+      var curIdx = 0, curSub = 'obsidian', curFin = 'holo', isWire = false, isSpin = true, inViewport = true;
       var foldInput = document.getElementById('vx-fold');
       var foldVal = document.getElementById('vx-fold-val');
 
@@ -1711,6 +1735,7 @@ Não. O HTML 3D exportado abre em qualquer lugar sem gastar o seu plano.
         var texs = buildSubstrateTextures(m, curSub);
         viewer.setTexture(0, texs[0]);
         viewer.setTexture(1, texs[1]);
+        if (viewer.setFinish) viewer.setFinish({ type: curFin, mask: texs[2], intensity: 1.0 });
         viewer.setModel({ panels: m.panels, box: m.box, thickness: m.thickness, axis: m.axis });
         viewer.setView(m.yaw, m.pitch);
         viewer.setWireframe(isWire);
@@ -1757,9 +1782,11 @@ Não. O HTML 3D exportado abre em qualquer lugar sem gastar o seu plano.
             });
             chip.classList.add('active'); chip.setAttribute('aria-pressed', 'true');
             curSub = chip.dataset.sub;
+            curFin = chip.dataset.fin || 'none';
             var texs = buildSubstrateTextures(models[curIdx], curSub);
             viewer.setTexture(0, texs[0]);
             viewer.setTexture(1, texs[1]);
+            if (viewer.setFinish) viewer.setFinish({ type: curFin, mask: texs[2], intensity: 1.0 });
           });
         });
 
