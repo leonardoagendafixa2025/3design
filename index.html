@@ -1653,21 +1653,18 @@ Não. O HTML 3D exportado abre em qualquer lugar sem gastar o seu plano.
           gx.fillText(model.code, 0, subSize + 6);
           gx.restore();
 
-          // Marca a máscara de acabamento especial (Holo Regular / Diamante / Glitter / Hot Dourado / Verniz UV)
-          // em destaque amplo no painel principal + faixas metálicas para efeito imediato em qualquer ângulo
+          // Máscara de acabamento alinhada pixel-a-pixel com a tipografia e filete refinado
           gf.save();
-          gf.fillStyle = '#ffffff';
-          gf.fillRect(x0 + padX * 0.5, y0 + ph * 0.08, pw - padX, ph * 0.14);
-          gf.fillRect(x0 + padX * 0.5, y1 - ph * 0.22, pw - padX, ph * 0.14);
           gf.translate(cx, cy);
           gf.textAlign = 'center';
+          gf.fillStyle = '#ffffff';
           gf.strokeStyle = '#ffffff';
-          gf.lineWidth = 8;
+          gf.lineWidth = 2.5;
           gf.strokeRect(-cardW / 2, -cardH / 2, cardW, cardH);
-          gf.font = '800 ' + Math.round(titleSize * 1.15) + 'px "Space Grotesk", sans-serif';
-          gf.fillText('VEXOR 3D', 0, -2);
-          gf.font = '700 ' + subSize + 'px "JetBrains Mono", monospace';
-          gf.fillText(model.code, 0, subSize + 10);
+          gf.font = '700 ' + titleSize + 'px "Space Grotesk", sans-serif';
+          gf.fillText('VEXOR 3D', 0, -4);
+          gf.font = '600 ' + subSize + 'px "JetBrains Mono", monospace';
+          gf.fillText(model.code, 0, subSize + 6);
           gf.restore();
         }
 
