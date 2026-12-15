@@ -6,8 +6,9 @@
   <title>VEXOR 3D — Engenharia Estrutural, Corte &amp; Vinco e Fechamento 3D de Embalagens</title>
   <meta name="description" content="Plataforma WebGL de engenharia estrutural de embalagens. Importe facas PDF, AI, DXF, DWG e SVG, acesse 1.756 modelos ECMA, simule fechamento 3D, imponha chapas e exporte HTML 3D autônomo." />
   <meta name="theme-color" content="#06080D" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="alternate icon" type="image/png" href="/favicon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+  <link rel="alternate icon" type="image/png" href="/favicon.png?v=3" />
+  <link rel="shortcut icon" href="/favicon.ico?v=3" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -1336,7 +1337,7 @@
                     <div class="node-title">1 computador</div>
                     <div class="node-desc">Projetista estrutural dedicado, facaria ou estúdio de embalagem.</div>
                   </div>
-                  <div class="node-price mono">R$ 197 <small>/mês</small></div>
+                  <div class="node-price mono" id="vx-price-1"><span style="display:block;font-size:12px;color:var(--vx-muted);text-decoration:line-through;font-weight:500;">R$ 197</span>R$ 59 <small>/mês</small></div>
                   <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Quero%20ativar%20a%20licen%C3%A7a%20VEXOR%203D%20para%201%20M%C3%A1quina%20(1%20IP)." target="_blank" rel="noopener" class="btn-vx btn-graphite btn-compact">
                     <span>Ativar 1 IP</span>
                     <span class="vx-arrow" aria-hidden="true">↗</span>
@@ -1350,7 +1351,7 @@
                     <div class="node-title">2 computadores</div>
                     <div class="node-desc">Criação gráfica e pré-impressão operando em sincronia.</div>
                   </div>
-                  <div class="node-price mono">R$ 347 <small>/mês</small></div>
+                  <div class="node-price mono" id="vx-price-2"><span style="display:block;font-size:12px;color:var(--vx-muted);text-decoration:line-through;font-weight:500;">R$ 347</span>R$ 104 <small>/mês</small></div>
                   <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Quero%20ativar%20a%20licen%C3%A7a%20VEXOR%203D%20para%202%20M%C3%A1quinas%20(2%20IPs)." target="_blank" rel="noopener" class="btn-vx btn-electric btn-compact">
                     <span>Ativar 2 IPs</span>
                     <span class="vx-arrow" aria-hidden="true">↗</span>
@@ -1364,7 +1365,7 @@
                     <div class="node-title">3 computadores</div>
                     <div class="node-desc">Engenharia estrutural, arte-final e orçamento comercial simultâneos.</div>
                   </div>
-                  <div class="node-price mono">R$ 497 <small>/mês</small></div>
+                  <div class="node-price mono" id="vx-price-3"><span style="display:block;font-size:12px;color:var(--vx-muted);text-decoration:line-through;font-weight:500;">R$ 497</span>R$ 149 <small>/mês</small></div>
                   <a href="https://wa.me/5531993305095?text=Ol%C3%A1!%20Quero%20ativar%20a%20licen%C3%A7a%20VEXOR%203D%20para%203%20M%C3%A1quinas%20(3%20IPs)." target="_blank" rel="noopener" class="btn-vx btn-graphite btn-compact">
                     <span>Ativar 3 IPs</span>
                     <span class="vx-arrow" aria-hidden="true">↗</span>
@@ -1380,7 +1381,7 @@
               <div>
                 <span class="eng-num mono">GRÁFICAS GRANDES</span>
                 <h3 style="font-family:'Space Grotesk',sans-serif;font-size:26px;margin-bottom:6px;">Acima de 3 Máquinas</h3>
-                <div class="mono" style="font-size:20px;font-weight:700;color:var(--vx-photon);margin-bottom:14px;">Consultar valores</div>
+                <div class="mono" id="vx-price-ent" style="font-size:20px;font-weight:700;color:var(--vx-photon);margin-bottom:14px;">Consultar valores</div>
                 <p style="font-size:14.5px;color:var(--vx-steel);margin-bottom:20px;">
                   Dimensionamento sob medida para convertedoras, cartonagens e parques gráficos com múltiplos setores ou filiais.
                 </p>
@@ -2109,6 +2110,29 @@ Não. O HTML 3D exportado abre em qualquer lugar sem gastar o seu plano.
       } else {
         document.querySelectorAll('.reveal').forEach(function(el) { el.classList.add('in'); });
       }
+
+      // Sincroniza configurações dinâmicas do Admin (Preços, WhatsApp oficial) + Keep-alive
+      fetch('/api/public-config')
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(cfg) {
+          if (!cfg || !cfg.ok) return;
+          if (cfg.pricing) {
+            if (cfg.pricing[1]) { var p1 = document.getElementById('vx-price-1'); if (p1) p1.innerHTML = '<span style="display:block;font-size:12px;color:var(--vx-muted);text-decoration:line-through;font-weight:500;">R$ 197</span>R$ ' + cfg.pricing[1] + ' <small>/mês</small>'; }
+            if (cfg.pricing[2]) { var p2 = document.getElementById('vx-price-2'); if (p2) p2.innerHTML = '<span style="display:block;font-size:12px;color:var(--vx-muted);text-decoration:line-through;font-weight:500;">R$ 347</span>R$ ' + cfg.pricing[2] + ' <small>/mês</small>'; }
+            if (cfg.pricing[3]) { var p3 = document.getElementById('vx-price-3'); if (p3) p3.innerHTML = '<span style="display:block;font-size:12px;color:var(--vx-muted);text-decoration:line-through;font-weight:500;">R$ 497</span>R$ ' + cfg.pricing[3] + ' <small>/mês</small>'; }
+          }
+          if (cfg.enterprise_label) {
+            var pe = document.getElementById('vx-price-ent');
+            if (pe) pe.textContent = cfg.enterprise_label;
+          }
+          if (cfg.whatsapp_number && cfg.whatsapp_number !== '5531993305095') {
+            var digits = String(cfg.whatsapp_number).replace(/\D/g, '');
+            document.querySelectorAll('a[href*="wa.me/"]').forEach(function(a) {
+              a.href = a.href.replace(/wa\.me\/\d+/, 'wa.me/' + digits);
+            });
+          }
+        })
+        .catch(function() {});
 
       // Ping silencioso em segundo plano para manter o banco Supabase ativo no plano gratuito
       setTimeout(function() {

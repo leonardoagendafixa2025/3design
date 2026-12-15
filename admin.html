@@ -3,9 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Console Admin Multi-Tenant • VEXOR 3D</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="alternate icon" type="image/png" href="/favicon.png" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Central VEXOR 3D • Clientes &amp; Comando</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+  <link rel="alternate icon" type="image/png" href="/favicon.png?v=3" />
+  <link rel="shortcut icon" href="/favicon.ico?v=3" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -13,123 +15,179 @@
     :root {
       --bg: #06080d;
       --chamber: #0a0e17;
-      --shell: rgba(255, 255, 255, 0.025);
+      --shell: rgba(255, 255, 255, 0.024);
       --core: #111827;
-      --core-2: #0d1320;
+      --core-2: #0a101b;
+      --elevated: #162033;
       --line: rgba(148, 163, 184, 0.13);
-      --line-strong: rgba(148, 163, 184, 0.24);
+      --line-strong: rgba(148, 163, 184, 0.25);
+      --spec: rgba(226, 236, 255, 0.08);
       --text: #f2f5fa;
       --steel: #9ba9bf;
-      --muted: #7c8ca6;
+      --muted: #8899b3;
       --blue: #1e6bff;
       --blue-deep: #0047d1;
       --photon: #7cc4ff;
       --green: #00e599;
       --amber: #ffb020;
       --red: #ff3b4e;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { background: var(--bg); color-scheme: dark; }
+    html { background: var(--bg); color-scheme: dark; scroll-behavior: smooth; width: 100%; max-width: 100%; overflow-x: clip; }
     body {
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       background:
-        radial-gradient(ellipse 65% 45% at 80% 0%, rgba(30, 107, 255, 0.14), transparent 60%),
-        radial-gradient(ellipse 50% 40% at 10% 100%, rgba(56, 189, 248, 0.07), transparent 60%),
+        radial-gradient(ellipse 75% 45% at 50% -8%, rgba(30, 107, 255, 0.16), transparent 65%),
+        radial-gradient(ellipse 55% 40% at 90% 95%, rgba(0, 229, 153, 0.06), transparent 65%),
         var(--bg);
       color: var(--text);
+      width: 100%;
+      max-width: 100%;
       min-height: 100dvh;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
     }
+    .chassis, .core, .kpi-grid > *, .topbar > *, .topbar-left, .tenant-list > * { min-width: 0; max-width: 100%; }
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.026) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.026) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(ellipse 90% 70% at 50% 25%, #000 15%, transparent 85%);
+      -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 25%, #000 15%, transparent 85%);
+    }
+
     .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
     a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; color: inherit; }
 
-    /* Double-Bezel Chassis */
+    /* Double-Bezel Machined Chassis */
     .chassis {
       background: var(--shell);
       border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 5px;
+      border-radius: 18px;
+      padding: 4px;
     }
     .core {
       background: var(--core);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: 15px;
-      box-shadow: inset 0 1px 0 rgba(226, 236, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.045);
+      border-radius: 14px;
+      box-shadow: inset 0 1px 0 var(--spec);
     }
 
-    /* Inputs & Buttons */
-    input, select {
+    /* Form Controls */
+    input, select, textarea {
       width: 100%;
-      font: inherit;
-      font-size: 14px;
-      background: #080c14;
+      font-size: 13.5px;
+      background: #070b13;
       color: var(--text);
       border: 1px solid var(--line-strong);
       border-radius: 10px;
-      padding: 11px 13px;
-      transition: border-color .2s ease, box-shadow .2s ease;
+      padding: 10px 12px;
+      transition: border-color .18s var(--ease), box-shadow .18s var(--ease);
     }
-    input:focus, select:focus {
+    textarea { resize: vertical; min-height: 70px; }
+    input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--blue);
       box-shadow: 0 0 0 3px rgba(30, 107, 255, 0.22);
     }
+    input.invalid-ip {
+      border-color: var(--red) !important;
+      box-shadow: 0 0 0 3px rgba(255, 59, 78, 0.22) !important;
+    }
     label.field-lbl {
       display: block;
-      font-size: 11.5px;
-      font-weight: 600;
+      font-size: 11px;
+      font-weight: 700;
       color: var(--steel);
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
+    /* Buttons */
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      font: inherit; font-size: 13.5px; font-weight: 700;
-      padding: 10px 16px; border-radius: 10px; min-height: 42px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      font-size: 13px; font-weight: 700;
+      padding: 9px 15px; border-radius: 10px; min-height: 40px;
       border: 1px solid transparent; cursor: pointer; white-space: nowrap;
-      transition: transform .18s ease, background .2s ease, border-color .2s ease, opacity .2s ease;
+      transition: transform .15s var(--ease), background .18s var(--ease), border-color .18s var(--ease), filter .18s var(--ease);
     }
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn:active:not(:disabled) { transform: scale(0.985); }
+    .btn:focus-visible, .view-tab:focus-visible, .tab-btn:focus-visible,
+    .kpi-card.clickable:focus-visible, .dd-item:focus-visible, .chip-pick:focus-visible {
+      outline: 2px solid var(--photon);
+      outline-offset: 2px;
+    }
+    .switch input:focus-visible + .slider-sw {
+      outline: 2px solid var(--photon);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 3px rgba(30, 107, 255, 0.28);
+    }
+    .grid-3-resp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid-2-resp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    [data-tenant-card] { position: relative; }
+    [data-tenant-card]:has(.dropdown-menu.open) { z-index: 40; }
+    .btn-sm { min-height: 33px; padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-xs { min-height: 28px; padding: 4px 9px; font-size: 11.5px; border-radius: 7px; }
+
     .btn-primary {
       background: linear-gradient(135deg, var(--blue), var(--blue-deep));
       color: #fff;
-      border-color: rgba(124, 196, 255, 0.28);
-      box-shadow: 0 10px 24px -8px rgba(30, 107, 255, 0.55);
+      border-color: rgba(124, 196, 255, 0.34);
+      box-shadow: 0 10px 22px -8px rgba(30, 107, 255, 0.6), inset 0 1px 0 rgba(255,255,255,0.2);
     }
-    .btn-primary:hover { border-color: rgba(124, 196, 255, 0.55); }
-    .btn-green { background: rgba(0, 229, 153, 0.16); color: var(--green); border-color: rgba(0, 229, 153, 0.35); }
-    .btn-green:hover { background: rgba(0, 229, 153, 0.24); }
-    .btn-ghost { background: rgba(255, 255, 255, 0.04); color: var(--text); border-color: var(--line-strong); }
-    .btn-ghost:hover { background: rgba(255, 255, 255, 0.09); }
-    .btn-red { background: rgba(255, 59, 78, 0.14); color: #ff6b78; border-color: rgba(255, 59, 78, 0.32); }
-    .btn-red:hover { background: rgba(255, 59, 78, 0.22); }
-    .btn-sm { min-height: 34px; padding: 6px 12px; font-size: 12.5px; border-radius: 8px; }
+    .btn-green {
+      background: rgba(0, 229, 153, 0.15);
+      color: #4ef7bc;
+      border-color: rgba(0, 229, 153, 0.38);
+    }
+    .btn-amber {
+      background: rgba(255, 176, 32, 0.14);
+      color: #ffc65c;
+      border-color: rgba(255, 176, 32, 0.36);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      border-color: var(--line-strong);
+    }
+    .btn-red {
+      background: rgba(255, 59, 78, 0.13);
+      color: #ff7b88;
+      border-color: rgba(255, 59, 78, 0.34);
+    }
 
-    /* ==================== LOGIN VIEW ==================== */
+    kbd.hk {
+      display: inline-block;
+      padding: 1px 5px;
+      font-size: 10px;
+      border-radius: 5px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid var(--line-strong);
+      color: var(--steel);
+      line-height: 1.3;
+    }
+
+    /* ==================== LOGIN SCREEN ==================== */
     .login-screen {
       min-height: 100dvh;
       display: flex; align-items: center; justify-content: center;
       padding: 24px;
     }
-    .login-box { max-width: 430px; width: 100%; }
-    .login-core { padding: 34px 30px; }
-    .login-head { text-align: center; margin-bottom: 26px; }
+    .login-box { max-width: 420px; width: 100%; }
+    .login-core { padding: 34px 28px; }
+    .login-head { text-align: center; margin-bottom: 24px; }
     .login-head img { height: 38px; width: auto; margin: 0 auto 16px; display: block; }
-    .login-tag {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 4px 12px; border-radius: 999px;
-      background: rgba(30, 107, 255, 0.12); border: 1px solid rgba(30, 107, 255, 0.3);
-      color: var(--photon); font-size: 10.5px; font-weight: 700;
-      letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 12px;
-    }
-    .login-head h1 { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; margin-bottom: 6px; }
-    .login-head p { font-size: 14px; color: var(--steel); }
-    .form-stack { display: flex; flex-direction: column; gap: 15px; }
+    .login-head h1 { font-family: 'Space Grotesk', sans-serif; font-size: 23px; font-weight: 700; }
+    .form-stack { display: flex; flex-direction: column; gap: 14px; }
     .pwd-wrap { position: relative; }
     .pwd-toggle {
       position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
@@ -137,41 +195,147 @@
       font-size: 12px; font-weight: 600; padding: 4px 6px;
     }
     .pwd-toggle:hover { color: var(--text); }
-    .login-err {
-      min-height: 20px; font-size: 13px; color: #ff6b78; text-align: center; margin-top: 10px;
-    }
+    .login-err { min-height: 20px; font-size: 13px; color: #ff6b78; text-align: center; margin-top: 10px; }
 
-    /* ==================== DASHBOARD VIEW ==================== */
-    .app-wrap { max-width: 1240px; margin: 0 auto; padding: 24px 20px 64px; }
+    /* ==================== COMMAND SHELL & STICKY TOPBAR ==================== */
+    .app-wrap { max-width: 1360px; margin: 0 auto; padding: 14px 18px 80px; }
+
+    .topbar-sticky {
+      position: sticky; top: 10px; z-index: 45;
+      margin-bottom: 18px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
     .topbar {
-      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
-      margin-bottom: 24px; padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 9px 13px;
+      background: rgba(15, 22, 36, 0.92);
     }
-    .topbar-left { display: flex; align-items: center; gap: 16px; }
-    .topbar-left img { height: 32px; width: auto; display: block; }
-    .topbar-title h1 { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; }
-    .topbar-title span { font-size: 12px; color: var(--muted); }
-    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .topbar-left { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; }
+    .topbar-left img { height: 26px; width: auto; display: block; }
 
-    /* KPI Strip */
+    .view-nav {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: #070b13; border: 1px solid var(--line);
+      padding: 3px; border-radius: 10px;
+    }
+    .view-tab {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 10px; border-radius: 7px; border: none;
+      background: transparent; color: var(--steel);
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: background .16s ease, color .16s ease;
+    }
+    .view-tab:hover { color: var(--text); }
+    .view-tab.active {
+      background: linear-gradient(135deg, rgba(30, 107, 255, 0.24), rgba(0, 71, 209, 0.24));
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(124, 196, 255, 0.35);
+    }
+    .nav-count {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 19px; height: 18px; padding: 0 5px;
+      border-radius: 99px; font-size: 10.5px; font-weight: 700;
+      background: rgba(255, 59, 78, 0.22); color: #ff8b96; border: 1px solid rgba(255, 59, 78, 0.4);
+    }
+
+    .topbar-search {
+      flex: 1 1 180px; max-width: 280px; position: relative;
+    }
+    .topbar-search input {
+      padding: 8px 36px 8px 32px;
+      font-size: 13px; border-radius: 10px;
+      background: #070b13;
+    }
+    .topbar-search .s-ico {
+      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      color: var(--muted); pointer-events: none; font-size: 13px;
+    }
+    .topbar-search kbd {
+      position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px;
+      background: rgba(0, 229, 153, 0.08); border: 1px solid rgba(0, 229, 153, 0.24);
+      font-size: 11px; color: var(--steel);
+    }
+
+    /* Maintenance Warning Banner */
+    .maint-alert {
+      display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 16px; padding: 12px 16px; border-radius: 13px;
+      background: rgba(255, 176, 32, 0.13); border: 1px solid rgba(255, 176, 32, 0.45);
+      color: #ffd484; font-size: 13px; font-weight: 600;
+    }
+    .maint-alert.show { display: flex; }
+
+    /* Smart Paste Banner (when an unknown IP is pasted in search) */
+    .smart-paste-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 16px; padding: 13px 16px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(30, 107, 255, 0.16), rgba(15, 22, 36, 0.95));
+      border: 1px solid rgba(124, 196, 255, 0.4);
+    }
+    .smart-paste-bar.show { display: flex; }
+
+    /* ==================== COLLAPSIBLE NEW CLIENT DRAWER ==================== */
+    .create-drawer { display: none; margin-bottom: 18px; }
+    .create-drawer.open { display: block; animation: fadeSlide .2s var(--ease); }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .create-core { padding: 18px 20px; }
+    .create-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1.1fr 0.95fr 0.85fr 0.75fr 0.95fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .create-grid-row2 {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 1.4fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    /* ==================== KPI PULSE STRIP (6 CARDS) ==================== */
     .kpi-grid {
-      display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px;
-      margin-bottom: 22px;
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px;
+      margin-bottom: 16px;
     }
     .kpi-card {
       background: var(--core); border: 1px solid var(--line);
-      border-radius: 14px; padding: 16px 18px; position: relative;
+      border-radius: 14px; padding: 13px 15px; position: relative;
+      transition: border-color .18s ease, transform .18s ease, background .18s ease;
     }
-    .kpi-card.clickable { cursor: pointer; transition: border-color .2s ease, transform .2s ease; }
-    .kpi-card.clickable:hover { border-color: var(--green); transform: translateY(-1px); }
-    .kpi-card span {
-      display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--muted);
-      text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;
+    .kpi-card.clickable { cursor: pointer; }
+    .kpi-card.clickable:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+    .kpi-card.active-kpi {
+      border-color: var(--blue);
+      box-shadow: inset 0 0 0 1px rgba(124, 196, 255, 0.28);
     }
-    .kpi-card strong { font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; }
-    .kpi-live { border-color: rgba(0, 229, 153, 0.35); background: radial-gradient(ellipse 90% 90% at 50% 0%, rgba(0, 229, 153, 0.12), var(--core) 75%); }
-    .kpi-live strong { color: var(--green); }
-    .kpi-green strong { color: var(--green); }
+    .kpi-card .k-lbl {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font-size: 10.5px; color: var(--muted); font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 5px;
+    }
+    .kpi-card strong {
+      display: block; font-family: 'Space Grotesk', sans-serif;
+      font-size: 24px; font-weight: 700; line-height: 1.15;
+    }
+    .kpi-card small {
+      display: block; font-size: 11px; color: var(--steel); margin-top: 3px;
+    }
+    .kpi-live {
+      border-color: rgba(0, 229, 153, 0.32);
+      background: radial-gradient(ellipse 90% 90% at 50% 0%, rgba(0, 229, 153, 0.11), var(--core) 75%);
+    }
+    .kpi-live strong, .kpi-green strong { color: var(--green); }
     .kpi-amber strong { color: var(--amber); }
     .kpi-red strong { color: #ff6b78; }
     .kpi-blue strong { color: var(--photon); }
@@ -189,102 +353,262 @@
       width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0;
       background: rgba(148, 163, 184, 0.35);
     }
-    .live-strip {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;
-    }
-    .live-pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 7px 12px; border-radius: 999px;
-      background: rgba(0, 229, 153, 0.10); border: 1px solid rgba(0, 229, 153, 0.32);
-      font-size: 12.5px; color: var(--text);
-    }
-    .live-pill small { color: var(--steel); font-size: 11.5px; }
-    .badge.live {
-      background: rgba(0, 229, 153, 0.18); color: #5ff5be; border: 1px solid rgba(0, 229, 153, 0.45);
-    }
 
-    /* Create Form */
-    .create-core { padding: 22px 24px; margin-bottom: 22px; }
-    .section-head {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-      margin-bottom: 16px;
+    /* ==================== ACTIONABLE INTELLIGENCE RADAR ==================== */
+    .intel-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 12px; margin-bottom: 18px;
     }
-    .section-head h2 { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; }
-    .create-grid {
-      display: grid; grid-template-columns: 1.2fr 1.1fr 0.9fr 0.95fr 0.85fr auto; gap: 10px; align-items: end;
+    .intel-box {
+      background: var(--core); border: 1px solid var(--line);
+      border-radius: 14px; padding: 13px 15px;
     }
+    .intel-box.live-border { border-color: rgba(0, 229, 153, 0.3); }
+    .intel-box.hot-border { border-color: rgba(255, 176, 32, 0.32); }
+    .intel-box.blk-border { border-color: rgba(255, 59, 78, 0.32); }
+    .intel-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; font-weight: 700; margin-bottom: 10px; color: var(--text);
+    }
+    .intel-items { display: flex; flex-direction: column; gap: 7px; }
+    .intel-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 8px 10px; border-radius: 10px;
+      background: var(--core-2); border: 1px solid var(--line);
+      font-size: 12.5px;
+    }
+    .intel-row-main { min-width: 0; flex: 1 1 170px; }
+    .intel-row-main strong { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .intel-row-main small { display: block; color: var(--steel); font-size: 11.5px; }
 
-    /* Filter Bar */
+    /* ==================== FILTER & SORT BAR ==================== */
     .filter-bar {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-      margin-bottom: 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 14px;
     }
     .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
     .tab-btn {
       background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line);
-      color: var(--steel); padding: 8px 14px; border-radius: 999px;
-      font-size: 12.5px; font-weight: 600; cursor: pointer;
-      transition: all .2s ease;
+      color: var(--steel); padding: 7px 13px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: all .16s ease;
     }
     .tab-btn:hover { color: var(--text); }
-    .tab-btn.active { background: rgba(30, 107, 255, 0.18); border-color: var(--blue); color: #fff; }
-    .search-box { max-width: 320px; width: 100%; }
+    .tab-btn.active { background: rgba(30, 107, 255, 0.2); border-color: var(--blue); color: #fff; }
 
-    /* Tenant Cards */
-    .tenant-list { display: flex; flex-direction: column; gap: 14px; }
-    .tenant-core { padding: 20px 22px; }
+    .filter-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sort-select { width: auto; min-width: 185px; padding: 7px 11px; font-size: 12px; border-radius: 999px; }
+
+    /* ==================== TENANT CARDS ==================== */
+    .tenant-list { display: flex; flex-direction: column; gap: 12px; }
+    .tenant-core { padding: 16px 18px; }
     .tenant-top {
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap;
-      margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+      padding-bottom: 12px; border-bottom: 1px solid var(--line);
     }
-    .tenant-name { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; }
-    .tenant-meta { font-size: 13px; color: var(--steel); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .tenant-title-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .tenant-name { font-family: 'Space Grotesk', sans-serif; font-size: 17.5px; font-weight: 700; }
+    .tenant-company { color: var(--steel); font-weight: 500; font-size: 14px; }
+
     .badge {
       display: inline-flex; align-items: center; gap: 5px;
-      padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
-      margin-left: 8px; vertical-align: middle;
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
     }
-    .badge.on { background: rgba(0, 229, 153, 0.14); color: var(--green); border: 1px solid rgba(0, 229, 153, 0.3); }
-    .badge.trial { background: rgba(255, 176, 32, 0.15); color: var(--amber); border: 1px solid rgba(255, 176, 32, 0.35); }
-    .badge.off { background: rgba(255, 59, 78, 0.15); color: #ff6b78; border: 1px solid rgba(255, 59, 78, 0.35); }
+    .badge.on { background: rgba(0, 229, 153, 0.14); color: var(--green); border: 1px solid rgba(0, 229, 153, 0.32); }
+    .badge.trial { background: rgba(255, 176, 32, 0.14); color: var(--amber); border: 1px solid rgba(255, 176, 32, 0.35); }
+    .badge.off { background: rgba(255, 59, 78, 0.14); color: #ff7b88; border: 1px solid rgba(255, 59, 78, 0.35); }
+    .badge.live { background: rgba(0, 229, 153, 0.2); color: #67f9c6; border: 1px solid rgba(0, 229, 153, 0.45); }
+    .badge.hot { background: rgba(255, 120, 32, 0.18); color: #ffb36b; border: 1px solid rgba(255, 140, 50, 0.45); }
+    .badge.soon { background: rgba(255, 176, 32, 0.16); color: #ffd166; border: 1px solid rgba(255, 176, 32, 0.4); }
 
-    .add-ip-row { display: grid; grid-template-columns: 1.2fr 1.2fr auto; gap: 8px; margin-bottom: 10px; }
+    .tenant-meta {
+      font-size: 12.5px; color: var(--steel); margin-top: 6px;
+      display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center;
+    }
+    .slot-dots { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 4px; }
+    .slot-dots i {
+      width: 8px; height: 8px; border-radius: 2px; display: inline-block;
+      background: rgba(148, 163, 184, 0.22); border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+    .slot-dots i.used { background: var(--photon); border-color: var(--photon); }
+
+    /* Telemetry Pills inside Tenant Card */
+    .telemetry-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      margin-top: 9px;
+    }
+    .tel-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 7px;
+      background: rgba(124, 196, 255, 0.08); border: 1px solid rgba(124, 196, 255, 0.18);
+      font-size: 11px; color: var(--photon); font-weight: 600;
+    }
+    .tel-chip.neutral {
+      background: rgba(255,255,255,0.035); border-color: var(--line); color: var(--steel);
+    }
+
+    .tenant-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    /* WhatsApp Contextual Dropdown */
+    .menu-wrap { position: relative; display: inline-flex; }
+    .dropdown-menu {
+      display: none; position: absolute; right: 0; top: calc(100% + 6px); z-index: 35;
+      min-width: 265px; background: #0c1322; border: 1px solid var(--line-strong);
+      border-radius: 12px; padding: 6px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.75);
+    }
+    .dropdown-menu.open { display: block; animation: fadeSlide .14s var(--ease); }
+    .dd-item {
+      display: flex; flex-direction: column; width: 100%; text-align: left;
+      padding: 8px 10px; border: none; background: transparent;
+      border-radius: 8px; cursor: pointer; color: var(--text);
+      font-size: 12.5px; font-weight: 600;
+    }
+    .dd-item small { font-size: 11px; color: var(--muted); font-weight: 400; }
+    .dd-item:hover { background: rgba(30, 107, 255, 0.16); }
+
+    /* Inline Edit Drawer inside Card */
+    .inline-edit-box {
+      display: none; margin-top: 12px; padding: 14px;
+      border-radius: 12px; background: #080d17; border: 1px solid rgba(30, 107, 255, 0.35);
+    }
+    .inline-edit-box.open { display: block; animation: fadeSlide .18s var(--ease); }
+    .edit-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px; margin-bottom: 10px;
+    }
+
+    /* Computers (IPs) Section inside Card */
+    .ips-section { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
     .ip-item {
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-      padding: 9px 13px; border-radius: 10px;
-      background: #080c14; border: 1px solid var(--line); margin-top: 6px; font-size: 13.5px;
+      padding: 9px 12px; border-radius: 10px;
+      background: var(--core-2); border: 1px solid var(--line); font-size: 13px;
     }
-    .ip-code { color: var(--photon); font-weight: 600; }
+    .ip-item.is-online {
+      border-color: rgba(0, 229, 153, 0.38);
+      background: linear-gradient(90deg, rgba(0, 229, 153, 0.07), var(--core-2) 60%);
+    }
+    .ip-code { color: var(--photon); font-weight: 700; }
+    .dev-tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700;
+      background: rgba(255,255,255,0.05); color: var(--steel); border: 1px solid var(--line);
+    }
+    .dev-tag.cep { color: #ffb36b; border-color: rgba(255, 176, 32, 0.35); background: rgba(255, 176, 32, 0.1); }
+    .dev-tag.pwa { color: #7cc4ff; border-color: rgba(124, 196, 255, 0.35); background: rgba(30, 107, 255, 0.12); }
+
+    /* Inline Swap IP Row */
+    .swap-ip-box {
+      display: none; width: 100%; margin-top: 8px; padding-top: 8px;
+      border-top: 1px dashed var(--line-strong);
+    }
+    .swap-ip-box.open { display: block; }
+    .swap-row { display: grid; grid-template-columns: 1.2fr 1fr auto auto; gap: 7px; align-items: center; }
+    .quick-ip-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip-pick {
+      padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 600;
+      background: rgba(30, 107, 255, 0.12); border: 1px solid rgba(124, 196, 255, 0.3);
+      color: var(--photon); cursor: pointer;
+    }
+    .chip-pick:hover { background: rgba(30, 107, 255, 0.24); }
+    .ip-warn-msg { display: none; font-size: 11.5px; color: #ff7b88; margin-top: 5px; font-weight: 600; }
+    .ip-warn-msg.show { display: block; }
+
+    .add-ip-row {
+      display: grid; grid-template-columns: 1.15fr 1.15fr auto; gap: 8px; margin-top: 6px;
+    }
+    .note-strip {
+      margin-top: 10px; padding: 8px 11px; border-radius: 9px;
+      background: rgba(255, 255, 255, 0.025); border-left: 3px solid var(--blue);
+      font-size: 12.5px; color: var(--steel);
+    }
+
+    /* ==================== VIEW 2 & VIEW 3 PANELS ==================== */
+    .view-pane { display: none; }
+    .view-pane.active { display: block; animation: fadeSlide .18s var(--ease); }
+
+    .settings-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+    }
+    .set-card { padding: 20px 22px; }
+    .set-card h3 { font-family: 'Space Grotesk', sans-serif; font-size: 17px; margin-bottom: 4px; }
+    .set-card p.sub { font-size: 12.5px; color: var(--steel); margin-bottom: 16px; }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 11px 13px; border-radius: 11px;
+      background: var(--core-2); border: 1px solid var(--line);
+      margin-bottom: 10px;
+    }
+    .toggle-row strong { display: block; font-size: 13.5px; }
+    .toggle-row small { display: block; font-size: 12px; color: var(--steel); }
+
+    .switch {
+      position: relative; width: 44px; height: 24px; flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider-sw {
+      position: absolute; inset: 0; cursor: pointer;
+      background: #1e293b; border: 1px solid var(--line-strong);
+      border-radius: 99px; transition: .2s;
+    }
+    .slider-sw::before {
+      content: ''; position: absolute; height: 18px; width: 18px; left: 2px; bottom: 2px;
+      background: #fff; border-radius: 50%; transition: .2s;
+    }
+    .switch input:checked + .slider-sw { background: var(--blue); border-color: var(--photon); }
+    .switch input:checked + .slider-sw::before { transform: translateX(20px); }
+
+    .table-clean { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .table-clean th {
+      text-align: left; font-size: 11px; color: var(--muted); text-transform: uppercase;
+      letter-spacing: 0.06em; padding: 10px 12px; border-bottom: 1px solid var(--line-strong);
+    }
+    .table-clean td {
+      padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: middle;
+    }
+    .table-clean tr:last-child td { border-bottom: none; }
 
     /* Modal */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 100;
-      background: rgba(4, 6, 10, 0.82); backdrop-filter: blur(10px);
-      display: none; align-items: center; justify-content: center; padding: 20px;
+      background: rgba(4, 6, 10, 0.84); backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; padding: 18px;
     }
     .modal-backdrop.open { display: flex; }
-    .modal-box { max-width: 460px; width: 100%; }
-    .modal-core { padding: 26px; }
+    .modal-box { max-width: 480px; width: 100%; }
+    .modal-core { padding: 24px; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 
     /* Toast */
     .toast {
-      position: fixed; bottom: 20px; right: 20px; z-index: 120;
-      background: #0f172a; border: 1px solid var(--blue); color: var(--text);
-      padding: 12px 18px; border-radius: 12px; font-size: 13.5px; font-weight: 600;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      position: fixed; bottom: 20px; right: 20px; z-index: 130;
+      background: #0d1628; border: 1px solid var(--blue); color: var(--text);
+      padding: 12px 18px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
       opacity: 0; transform: translateY(12px); pointer-events: none;
-      transition: opacity .25s ease, transform .25s ease;
+      transition: opacity .22s ease, transform .22s ease;
     }
-    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
 
-    @media (max-width: 1100px) {
+    @media (max-width: 1140px) {
       .kpi-grid { grid-template-columns: repeat(3, 1fr); }
-      .create-grid { grid-template-columns: 1fr 1fr; }
+      .create-grid { grid-template-columns: repeat(3, 1fr); }
+      .create-grid-row2 { grid-template-columns: 1fr 1fr; }
+      .settings-grid { grid-template-columns: 1fr; }
     }
-    @media (max-width: 680px) {
+    @media (max-width: 720px) {
+      .app-wrap { padding: 10px 12px 72px; }
+      .topbar-sticky { position: static; }
+      .view-nav { width: 100%; overflow-x: auto; }
+      .view-tab { flex: 1 0 auto; justify-content: center; font-size: 11.5px; padding: 7px 9px; }
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      .create-grid, .add-ip-row { grid-template-columns: 1fr; }
+      .create-grid, .create-grid-row2, .add-ip-row, .swap-row, .grid-3-resp, .grid-2-resp { grid-template-columns: 1fr; }
+      .topbar-search { max-width: 100%; order: 3; flex-basis: 100%; }
+      .dropdown-menu { left: 0; right: auto; min-width: min(265px, calc(100vw - 44px)); }
+      kbd.hk { display: none; }
+      .table-wrap { overflow-x: auto; }
     }
   </style>
 </head>
@@ -295,9 +619,7 @@
       <div class="core login-core">
         <div class="login-head">
           <img src="/logo-vexor.svg" alt="VEXOR 3D" />
-          
           <h1>Acesso Administrativo</h1>
-          
         </div>
 
         <form id="login-form" class="form-stack" autocomplete="on">
@@ -314,521 +636,2276 @@
           </div>
           <button type="submit" id="btn-login" class="btn btn-primary" style="width:100%;margin-top:4px;">Entrar ↗</button>
         </form>
-        <div id="login-err" class="login-err"></div>
+        <div id="login-err" class="login-err" role="alert"></div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== DASHBOARD ==================== -->
+  <!-- ==================== CENTRAL DE COMANDO ==================== -->
   <div id="app" class="app-wrap" style="display:none;">
-    <div class="chassis" style="margin-bottom:20px;">
+    <!-- Sticky Topbar -->
+    <div class="chassis topbar-sticky">
       <div class="core topbar">
         <div class="topbar-left">
           <img src="/logo-vexor.svg" alt="VEXOR 3D" />
-          <div class="topbar-title">
-            <h1>Painel de Clientes</h1>
-            <span class="mono" id="logged-user-badge">ADMIN</span>
+          <div class="view-nav" role="tablist">
+            <button type="button" class="view-tab active" role="tab" aria-selected="true" data-view="ops">
+              <span>Clientes &amp; Operação</span>
+            </button>
+            <button type="button" class="view-tab" role="tab" aria-selected="false" data-view="blocked">
+              <span>Acessos &amp; Barrados</span>
+              <span id="nav-blk-badge" class="nav-count mono" style="display:none;">0</span>
+            </button>
+            <button type="button" class="view-tab" role="tab" aria-selected="false" data-view="system">
+              <span>Produto &amp; Planos</span>
+            </button>
           </div>
         </div>
-        <div class="topbar-actions">
-          <span class="mono" id="auto-sync-label" style="font-size:11px;color:var(--muted);margin-right:4px;">Ao vivo • 15s</span>
-          <a href="/" class="btn btn-ghost btn-sm">Home Pública</a>
-          <a href="/studio" class="btn btn-ghost btn-sm">Estúdio 3D</a>
-          <button class="btn btn-primary btn-sm" onclick="loadTenants()">Atualizar</button>
-          <button class="btn btn-red btn-sm" onclick="logout()">Sair</button>
+
+        <div class="topbar-search">
+          <span class="s-ico">⌕</span>
+          <input id="search-input" type="search" placeholder="Buscar cliente, gráfica, WhatsApp ou colar IP..." />
+          <kbd class="hk mono">/</kbd>
         </div>
-      </div>
-    </div>
 
-    <!-- KPI Telemetry Strip -->
-    <div class="kpi-grid mono">
-      <div class="kpi-card kpi-live clickable" onclick="setFilter('online')" title="Clique para filtrar quem está usando agora">
-        <span><i class="live-dot"></i> Online agora</span>
-        <strong id="kpi-online">0</strong>
-      </div>
-      <div class="kpi-card clickable" onclick="setFilter('all')"><span>Total Registros</span><strong id="kpi-total">0</strong></div>
-      <div class="kpi-card kpi-green clickable" onclick="setFilter('active')"><span>Assinantes Ativos</span><strong id="kpi-active">0</strong></div>
-      <div class="kpi-card kpi-amber clickable" onclick="setFilter('trial')"><span>Em teste grátis</span><strong id="kpi-trial">0</strong></div>
-      <div class="kpi-card kpi-red clickable" onclick="setFilter('blocked')"><span>Vencidos</span><strong id="kpi-blocked">0</strong></div>
-      <div class="kpi-card kpi-blue"><span>Computadores liberados</span><strong id="kpi-ips">0</strong></div>
-    </div>
-
-    <!-- Live Online Panel -->
-    <div id="live-box" class="chassis" style="margin-bottom:20px;display:none;">
-      <div class="core" style="padding:16px 20px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-          <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;">
-            <i class="live-dot"></i>
-            <span>Usando o estúdio neste momento</span>
+        <div class="topbar-right">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-toggle-create">
+            <span>+ Novo Cliente</span>
+            <kbd class="hk mono" style="background:rgba(0,0,0,0.28);color:#fff;border-color:rgba(255,255,255,0.25);">N</kbd>
+          </button>
+          <a href="/studio" target="_blank" class="btn btn-ghost btn-sm">Estúdio 3D ↗</a>
+          <a href="/" target="_blank" class="btn btn-ghost btn-sm">Home</a>
+          <div class="sync-pill mono" title="Sincronização automática a cada 15s">
+            <i class="live-dot" style="width:6px;height:6px;"></i>
+            <span id="auto-sync-label">Ao vivo</span>
           </div>
-          <span class="mono" style="font-size:11px;color:var(--muted);">ATUALIZAÇÃO AUTOMÁTICA</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-refresh" title="Atualizar agora (R)">↻</button>
+          <button type="button" class="btn btn-red btn-sm" id="btn-logout">Sair</button>
         </div>
-        <div id="live-list" class="live-strip"></div>
       </div>
     </div>
 
-    <!-- New Subscriber Form -->
-    <div class="chassis" style="margin-bottom:22px;">
+    <!-- Maintenance Warning -->
+    <div id="maint-banner" class="maint-alert">
+      <span>⚠️ O Modo Manutenção está ATIVO — visitantes comuns estão vendo aviso de manutenção no /studio (seu IP continua liberado).</span>
+      <button type="button" class="btn btn-amber btn-sm" id="btn-disable-maint">Desativar Manutenção</button>
+    </div>
+
+    <!-- Smart Paste Detector Bar -->
+    <div id="smart-paste-bar" class="smart-paste-bar">
+      <div>
+        <strong style="font-size:13.5px;">Endereço IP detectado na busca: <span id="sp-ip" class="mono" style="color:var(--photon);"></span></strong>
+        <div style="font-size:12px;color:var(--steel);">Este IP ainda não está liberado para nenhum cliente. O que deseja fazer?</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-green btn-sm" id="btn-sp-assign">⇄ Usar para trocar IP de um cliente</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-sp-create">+ Criar novo cliente com este IP</button>
+      </div>
+    </div>
+
+    <!-- Collapsible New Client Drawer (1-Step Client + 1st Computer) -->
+    <div id="create-drawer" class="chassis create-drawer">
       <div class="core create-core">
-        <div class="section-head">
-          <h2>Novo Cliente Assinante</h2>
-          <span class="mono" style="font-size:11.5px;color:var(--muted);">CADASTRO MANUAL</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;">
+          <div>
+            <h2 style="font-family:'Space Grotesk',sans-serif;font-size:17px;">Novo Cliente Assinante</h2>
+            <span style="font-size:12px;color:var(--steel);">Cadastre o cliente e já libere o 1º computador no mesmo clique.</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-xs" id="btn-close-create">Fechar (Esc)</button>
         </div>
+
         <div class="create-grid">
           <div>
-            <label class="field-lbl mono" for="t-name">Cliente *</label>
-            <input id="t-name" placeholder="Nome do responsável" />
+            <label class="field-lbl mono" for="t-name">Cliente / Responsável *</label>
+            <input id="t-name" placeholder="Ex: Marcos Silva" />
           </div>
           <div>
             <label class="field-lbl mono" for="t-company">Gráfica / Empresa</label>
-            <input id="t-company" placeholder="Razão ou fantasia" />
+            <input id="t-company" placeholder="Ex: Gráfica Minas Pack" />
           </div>
           <div>
             <label class="field-lbl mono" for="t-wa">WhatsApp</label>
             <input id="t-wa" placeholder="(31) 99999-9999" />
           </div>
           <div>
-            <label class="field-lbl mono" for="t-machines">Computadores</label>
+            <label class="field-lbl mono" for="t-machines">Plano (Computadores)</label>
             <select id="t-machines">
               <option value="1">1 computador</option>
               <option value="2">2 computadores</option>
               <option value="3">3 computadores</option>
+              <option value="4">4 computadores</option>
               <option value="5">5 computadores</option>
               <option value="10">10 computadores</option>
             </select>
           </div>
           <div>
-            <label class="field-lbl mono" for="t-expires">Validade (opcional)</label>
-            <input id="t-expires" type="date" />
+            <label class="field-lbl mono" for="t-price">Valor R$/mês</label>
+            <input id="t-price" type="number" min="0" placeholder="59" />
           </div>
-          <button class="btn btn-primary" onclick="createTenant()">+ Cadastrar</button>
+          <div>
+            <label class="field-lbl mono" for="t-period">Validade Inicial</label>
+            <select id="t-period">
+              <option value="30" selected>30 dias (Mensal)</option>
+              <option value="90">90 dias (Trimestral)</option>
+              <option value="365">1 ano (Anual)</option>
+              <option value="0">Sem data de validade</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="create-grid-row2">
+          <div>
+            <label class="field-lbl mono" for="t-ip">1º Computador — IP (opcional)</label>
+            <input id="t-ip" class="mono" placeholder="Ex: 177.55.224.155 (cole aqui)" />
+          </div>
+          <div>
+            <label class="field-lbl mono" for="t-ip-lbl">Nome do Computador</label>
+            <input id="t-ip-lbl" placeholder="Ex: PC Pré-Impressão" />
+          </div>
+          <div>
+            <label class="field-lbl mono" for="t-note">Observação interna (opcional)</label>
+            <input id="t-note" placeholder="Ex: PIX todo dia 10 • Nota fiscal" />
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-submit-create">+ Cadastrar e Liberar</button>
+        </div>
+        <div id="create-ip-warn" class="ip-warn-msg"></div>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 1: CLIENTES & OPERAÇÃO ==================== -->
+    <div id="view-ops" class="view-pane active">
+      <!-- 6 Interactive Pulse KPIs -->
+      <div class="kpi-grid mono">
+        <div class="kpi-card kpi-live clickable" role="button" tabindex="0" data-kpi-filter="online">
+          <div class="k-lbl"><span>Usando agora</span><i class="live-dot"></i></div>
+          <strong id="kpi-online">0</strong>
+          <small id="kpi-online-sub">No estúdio 3D / AI</small>
+        </div>
+        <div class="kpi-card kpi-green clickable" role="button" tabindex="0" data-kpi-filter="active">
+          <div class="k-lbl"><span>Assinantes Ativos</span></div>
+          <strong id="kpi-active">0</strong>
+          <small id="kpi-active-pcs">0 computadores ativos</small>
+        </div>
+        <div class="kpi-card kpi-amber clickable" role="button" tabindex="0" data-kpi-filter="trial">
+          <div class="k-lbl"><span>Em teste grátis</span></div>
+          <strong id="kpi-trial">0</strong>
+          <small id="kpi-trial-hot">0 testes quentes</small>
+        </div>
+        <div class="kpi-card kpi-red clickable" role="button" tabindex="0" data-kpi-filter="expiring">
+          <div class="k-lbl"><span>Vencendo / Vencidos</span></div>
+          <strong id="kpi-expiring">0</strong>
+          <small id="kpi-expiring-sub">Atenção de renovação</small>
+        </div>
+        <div class="kpi-card clickable" role="button" tabindex="0" id="kpi-card-blocked">
+          <div class="k-lbl"><span>Barrados (24h)</span></div>
+          <strong id="kpi-blocked-24h" style="color:#ff8b96;">0</strong>
+          <small id="kpi-blocked-sub">Tentaram abrir o estúdio</small>
+        </div>
+        <div class="kpi-card kpi-blue">
+          <div class="k-lbl">
+            <span>Receita Mensal</span>
+            <button type="button" id="btn-toggle-mrr" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;" title="Mostrar/ocultar valor">👁</button>
+          </div>
+          <strong id="kpi-mrr">R$ 0</strong>
+          <small id="kpi-conv-sub">Conversão: 0%</small>
+        </div>
+      </div>
+
+      <!-- Actionable Intelligence Radar (Only renders boxes that have live items) -->
+      <div id="intel-radar" class="intel-grid"></div>
+
+      <!-- Filter & Sort Bar -->
+      <div class="filter-bar">
+        <div class="tabs" id="filter-tabs">
+          <button type="button" class="tab-btn active" data-filter="all">Todos (<span id="cnt-all">0</span>)</button>
+          <button type="button" class="tab-btn" data-filter="online"><i class="live-dot" style="width:6px;height:6px;margin-right:5px;"></i>Usando agora (<span id="cnt-online">0</span>)</button>
+          <button type="button" class="tab-btn" data-filter="active">Assinantes (<span id="cnt-active">0</span>)</button>
+          <button type="button" class="tab-btn" data-filter="trial">Em teste grátis (<span id="cnt-trial">0</span>)</button>
+          <button type="button" class="tab-btn" data-filter="hot">🔥 Testes quentes (<span id="cnt-hot">0</span>)</button>
+          <button type="button" class="tab-btn" data-filter="expiring">⏳ Vencendo ≤ 5d (<span id="cnt-soon">0</span>)</button>
+          <button type="button" class="tab-btn" data-filter="blocked">Vencidos / Pausados (<span id="cnt-blocked">0</span>)</button>
+        </div>
+
+        <div class="filter-right">
+          <select id="sort-select" class="sort-select" aria-label="Ordenar clientes">
+            <option value="recent_seen">Ordenar: Último acesso ao estúdio</option>
+            <option value="created_desc">Ordenar: Cadastro mais recente</option>
+            <option value="expiry_asc">Ordenar: Vencimento mais próximo</option>
+            <option value="usage_desc">Ordenar: Maior uso do 3D / Imposição</option>
+            <option value="name_asc">Ordenar: Nome (A–Z)</option>
+          </select>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-cleanup-trials" title="Apagar testes grátis antigos que já venceram">🧹 Limpar testes vencidos</button>
+        </div>
+      </div>
+
+      <!-- Clients List -->
+      <div id="tenants-list" class="tenant-list">
+        <div class="chassis"><div class="core" style="padding:28px;text-align:center;color:var(--steel);">Carregando central de clientes...</div></div>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 2: ACESSOS & TENTATIVAS BARRADAS ==================== -->
+    <div id="view-blocked" class="view-pane">
+      <div class="chassis" style="margin-bottom:18px;">
+        <div class="core" style="padding:20px 22px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+            <div>
+              <h2 style="font-family:'Space Grotesk',sans-serif;font-size:19px;">Tentativas de Acesso Barradas no Estúdio</h2>
+              <p style="font-size:13px;color:var(--steel);">Veja quem tentou entrar com teste vencido (oportunidade de venda) ou clientes cujo IP da internet mudou.</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-all-blocked">Limpar lista</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table-clean">
+              <thead>
+                <tr>
+                  <th>Endereço IP / Local</th>
+                  <th>Motivo</th>
+                  <th>Registro Associado</th>
+                  <th>Dispositivo</th>
+                  <th>Tentativas</th>
+                  <th>Última vez</th>
+                  <th>Ação Rápida</th>
+                </tr>
+              </thead>
+              <tbody id="blocked-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="chassis">
+        <div class="core" style="padding:20px 22px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+            <div>
+              <h2 style="font-family:'Space Grotesk',sans-serif;font-size:18px;">Histórico de Operações do Painel</h2>
+              <p style="font-size:12.5px;color:var(--steel);">Registro automático das últimas alterações feitas por você no Admin.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table-clean">
+              <thead>
+                <tr>
+                  <th>Data / Hora</th>
+                  <th>Ação</th>
+                  <th>Cliente / Alvo</th>
+                  <th>Resumo</th>
+                </tr>
+              </thead>
+              <tbody id="audit-tbody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Filter & Search -->
-    <div class="filter-bar">
-      <div class="tabs" id="filter-tabs">
-        <button class="tab-btn active" data-filter="all">Todos</button>
-        <button class="tab-btn" data-filter="online"><i class="live-dot" style="margin-right:6px;"></i>Online agora (<span id="tab-online-count">0</span>)</button>
-        <button class="tab-btn" data-filter="active">Assinantes Ativos</button>
-        <button class="tab-btn" data-filter="trial">Em teste grátis</button>
-        <button class="tab-btn" data-filter="blocked">Expirados / Bloqueados</button>
+    <!-- ==================== VIEW 3: CONTROLE DO PRODUTO & PLANOS ==================== -->
+    <div id="view-system" class="view-pane">
+      <div class="settings-grid">
+        <!-- Module 1: Free Trial Engine -->
+        <div class="chassis">
+          <div class="core set-card">
+            <h3>Motor de Teste Grátis Automático</h3>
+            <p class="sub">Controle como novos computadores experimentam o estúdio /studio.</p>
+
+            <div class="toggle-row">
+              <div>
+                <strong>Liberar teste grátis automático para novos IPs</strong>
+                <small>Se desligado, visitantes novos verão convite para pedir acesso no WhatsApp.</small>
+              </div>
+              <label class="switch"><input type="checkbox" id="cfg-auto-trial" checked /><span class="slider-sw"></span></label>
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <label class="field-lbl mono" for="cfg-trial-hours">Duração do Teste Grátis</label>
+              <select id="cfg-trial-hours">
+                <option value="24">24 horas (1 dia)</option>
+                <option value="48">48 horas (2 dias)</option>
+                <option value="72" selected>72 horas (3 dias — Padrão)</option>
+                <option value="120">120 horas (5 dias)</option>
+                <option value="168">168 horas (7 dias)</option>
+              </select>
+            </div>
+
+            <div class="toggle-row">
+              <div>
+                <strong>Permitir exportar DXF industrial durante o teste</strong>
+                <small>Se desligado, quem está em teste vê tudo em 3D e imposição, mas precisa assinar para baixar o DXF de facaria.</small>
+              </div>
+              <label class="switch"><input type="checkbox" id="cfg-trial-dxf" checked /><span class="slider-sw"></span></label>
+            </div>
+
+            <div class="toggle-row" style="margin-bottom:0;">
+              <div>
+                <strong>Selo "Gerado em Teste • VEXOR 3D" no HTML 3D</strong>
+                <small>Adiciona um botão discreto da VEXOR 3D nos protótipos HTML exportados por contas em teste.</small>
+              </div>
+              <label class="switch"><input type="checkbox" id="cfg-trial-wm" /><span class="slider-sw"></span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Module 2: Plans, Pricing & Official WhatsApp -->
+        <div class="chassis">
+          <div class="core set-card">
+            <h3>Planos, Preços &amp; WhatsApp Oficial</h3>
+            <p class="sub">Atualiza automaticamente os valores na Home pública, no Estúdio e nos cálculos de receita.</p>
+
+            <div style="margin-bottom:12px;">
+              <label class="field-lbl mono" for="cfg-wa">WhatsApp Comercial (com DDD)</label>
+              <input id="cfg-wa" class="mono" placeholder="5531993305095" />
+            </div>
+
+            <div class="grid-3-resp" style="margin-bottom:12px;">
+              <div>
+                <label class="field-lbl mono" for="cfg-p1">1 Computador (R$)</label>
+                <input id="cfg-p1" type="number" min="1" class="mono" />
+              </div>
+              <div>
+                <label class="field-lbl mono" for="cfg-p2">2 Computadores (R$)</label>
+                <input id="cfg-p2" type="number" min="1" class="mono" />
+              </div>
+              <div>
+                <label class="field-lbl mono" for="cfg-p3">3 Computadores (R$)</label>
+                <input id="cfg-p3" type="number" min="1" class="mono" />
+              </div>
+            </div>
+
+            <div>
+              <label class="field-lbl mono" for="cfg-ent">Texto Acima de 3 Computadores</label>
+              <input id="cfg-ent" placeholder="Consultar valores" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Module 3: Live Studio Banner / Communication -->
+        <div class="chassis">
+          <div class="core set-card">
+            <h3>Aviso Ao Vivo dentro do Estúdio (/studio)</h3>
+            <p class="sub">Exiba um comunicado, promoção de ativação ou novidade no topo do estúdio sem precisar editar código.</p>
+
+            <div class="toggle-row">
+              <div>
+                <strong>Exibir barra de aviso no Estúdio</strong>
+                <small>Aparece em até 35s mesmo para quem já está com o estúdio aberto.</small>
+              </div>
+              <label class="switch"><input type="checkbox" id="cfg-ann-on" /><span class="slider-sw"></span></label>
+            </div>
+
+            <div class="grid-2-resp" style="margin-bottom:10px;">
+              <div>
+                <label class="field-lbl mono" for="cfg-ann-target">Quem vê este aviso</label>
+                <select id="cfg-ann-target">
+                  <option value="all">Todos os usuários</option>
+                  <option value="trial">Apenas quem está em Teste Grátis</option>
+                  <option value="active">Apenas Assinantes</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-lbl mono" for="cfg-ann-level">Cor do destaque</label>
+                <select id="cfg-ann-level">
+                  <option value="info">Azul (Informação)</option>
+                  <option value="success">Verde (Novidade / Oferta)</option>
+                  <option value="warn">Âmbar (Aviso importante)</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-bottom:10px;">
+              <label class="field-lbl mono" for="cfg-ann-text">Mensagem do aviso</label>
+              <input id="cfg-ann-text" placeholder="Ex: Novo Plugin Illustrator disponível! Fale conosco para ativar seu plano." />
+            </div>
+
+            <div class="grid-2-resp">
+              <div>
+                <label class="field-lbl mono" for="cfg-ann-btn">Texto do botão (opcional)</label>
+                <input id="cfg-ann-btn" placeholder="Ex: Chamar no WhatsApp" />
+              </div>
+              <div>
+                <label class="field-lbl mono" for="cfg-ann-url">Link do botão (opcional)</label>
+                <input id="cfg-ann-url" placeholder="https://wa.me/5531993305095" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Module 4: Safe Maintenance & Backup -->
+        <div class="chassis">
+          <div class="core set-card">
+            <h3>Manutenção Segura &amp; Backup da Carteira</h3>
+            <p class="sub">Pausa temporária do estúdio e exportação completa dos seus clientes.</p>
+
+            <div class="toggle-row">
+              <div>
+                <strong>Modo Manutenção no /studio</strong>
+                <small>Pausa o acesso de clientes comuns. Seu IP atual (<span id="cfg-my-ip" class="mono" style="color:var(--photon);">...</span>) continua liberado automaticamente.</small>
+              </div>
+              <label class="switch"><input type="checkbox" id="cfg-maint-on" /><span class="slider-sw"></span></label>
+            </div>
+
+            <div style="margin-bottom:16px;">
+              <label class="field-lbl mono" for="cfg-maint-msg">Mensagem exibida durante a manutenção</label>
+              <input id="cfg-maint-msg" placeholder="Estamos atualizando o motor 3D da VEXOR. Voltamos em instantes." />
+            </div>
+
+            <div style="padding-top:14px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-export-json">⬇ Baixar Backup Completo (.JSON)</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-export-csv">⬇ Exportar Planilha de Clientes (.CSV)</button>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="search-box">
-        <input id="search-input" type="search" placeholder="Buscar por nome, empresa ou WhatsApp..." />
+
+      <div style="margin-top:18px;display:flex;justify-content:flex-end;">
+        <button type="button" class="btn btn-primary" id="btn-save-settings" style="min-width:260px;">Salvar Configurações do Produto</button>
       </div>
     </div>
-
-    <!-- Tenants List -->
-    <div id="tenants-list" class="tenant-list"></div>
   </div>
 
-  <!-- Convert Trial Modal -->
-  <div id="convert-modal" class="modal-backdrop">
+  <!-- ==================== MODAL: CONVERTER TESTE GRÁTIS EM ASSINANTE ==================== -->
+  <div id="convert-modal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="chassis modal-box">
       <div class="core modal-core">
-        <h3 style="font-family:'Space Grotesk',sans-serif;font-size:20px;margin-bottom:6px;">Ativar Assinatura Definitiva</h3>
-        <p style="font-size:13.5px;color:var(--steel);margin-bottom:18px;">Transforme este teste grátis em assinatura.</p>
+        <h3 style="font-family:'Space Grotesk',sans-serif;font-size:20px;margin-bottom:4px;">Ativar Assinatura Definitiva</h3>
+        <p style="font-size:13px;color:var(--steel);margin-bottom:16px;">O computador que já estava em teste continuará liberado sem precisar trocar nada.</p>
         <input type="hidden" id="conv-id" />
         <div class="form-stack">
-          <div>
-            <label class="field-lbl mono" for="conv-name">Nome do Cliente / Gráfica *</label>
-            <input id="conv-name" placeholder="Ex: Gráfica Minas Pack" />
+          <div class="grid-2-resp">
+            <div>
+              <label class="field-lbl mono" for="conv-name">Responsável / Cliente *</label>
+              <input id="conv-name" placeholder="Ex: Marcos Silva" />
+            </div>
+            <div>
+              <label class="field-lbl mono" for="conv-company">Gráfica / Empresa</label>
+              <input id="conv-company" placeholder="Ex: Gráfica Minas Pack" />
+            </div>
           </div>
           <div>
             <label class="field-lbl mono" for="conv-wa">WhatsApp</label>
             <input id="conv-wa" placeholder="(31) 99999-9999" />
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="grid-3-resp">
             <div>
               <label class="field-lbl mono" for="conv-machines">Computadores</label>
               <select id="conv-machines">
                 <option value="1">1 computador</option>
                 <option value="2">2 computadores</option>
                 <option value="3">3 computadores</option>
+                <option value="4">4 computadores</option>
                 <option value="5">5 computadores</option>
                 <option value="10">10 computadores</option>
               </select>
             </div>
             <div>
-              <label class="field-lbl mono" for="conv-days">Validade (dias)</label>
-              <input id="conv-days" type="number" min="0" value="30" placeholder="0 = sem limite" />
+              <label class="field-lbl mono" for="conv-price">Valor R$/mês</label>
+              <input id="conv-price" type="number" min="0" />
             </div>
+            <div>
+              <label class="field-lbl mono" for="conv-days">Validade (dias)</label>
+              <input id="conv-days" type="number" min="0" value="30" title="0 = sem data de validade" />
+            </div>
+          </div>
+          <div>
+            <label class="field-lbl mono" for="conv-note">Observação interna (opcional)</label>
+            <input id="conv-note" placeholder="Ex: Fechou via WhatsApp no PIX" />
           </div>
         </div>
         <div class="modal-actions">
-          <button class="btn btn-ghost btn-sm" onclick="closeConvertModal()">Cancelar</button>
-          <button class="btn btn-primary btn-sm" onclick="confirmConvert()">Confirmar Ativação</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-cancel-conv">Cancelar</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-confirm-conv">Confirmar Assinatura</button>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <!-- ==================== MODAL: VINCULAR IP BARRADO A UM CLIENTE ==================== -->
+  <div id="assign-ip-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="chassis modal-box">
+      <div class="core modal-core">
+        <h3 style="font-family:'Space Grotesk',sans-serif;font-size:19px;margin-bottom:4px;">Liberar IP para um Cliente</h3>
+        <p style="font-size:13px;color:var(--steel);margin-bottom:16px;">
+          Endereço selecionado: <strong id="assign-ip-val" class="mono" style="color:var(--photon);"></strong>
+        </p>
+        <div class="form-stack">
+          <div>
+            <label class="field-lbl mono" for="assign-tenant-sel">Escolha o cliente</label>
+            <select id="assign-tenant-sel"></select>
+          </div>
+          <div>
+            <label class="field-lbl mono" for="assign-mode-sel">Como deseja liberar?</label>
+            <select id="assign-mode-sel"></select>
+          </div>
+          <div>
+            <label class="field-lbl mono" for="assign-label-inp">Nome do computador</label>
+            <input id="assign-label-inp" placeholder="Ex: PC Pré-Impressão" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-cancel-assign">Cancelar</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-confirm-assign">Liberar Agora</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-    let ADMIN_USER = sessionStorage.getItem('vexor_admin_user') || '';
-    let ADMIN_PWD = sessionStorage.getItem('vexor_admin_pwd') || '';
-    let ALL_TENANTS = [];
-    let ACTIVE_FILTER = 'all';
-    let AUTO_REFRESH_TIMER = null;
-    const ONLINE_WINDOW_MS = 95 * 1000;
+    (() => {
+      'use strict';
 
-    function isIpOnline(ip, tenant) {
-      if (!ip || !ip.active || !ip.last_seen_at) return false;
-      if (tenant) {
-        const st = classifyTenant(tenant);
-        if (st.kind === 'blocked') return false;
+      // Remove qualquer senha antiga que versões anteriores guardavam no navegador
+      try { sessionStorage.removeItem('vexor_admin_pwd'); } catch {}
+
+      let ADMIN_TOKEN = sessionStorage.getItem('vexor_admin_token') || '';
+      let ADMIN_USER = sessionStorage.getItem('vexor_admin_user') || '';
+      let ADMIN_IP = '';
+
+      let ALL_TENANTS = [];
+      let SETTINGS = {
+        trial_days: 3,
+        trial_hours: 72,
+        auto_trial_enabled: true,
+        trial_allow_dxf: true,
+        trial_watermark_html: false,
+        maintenance_mode: false,
+        maintenance_message: '',
+        studio_announcement: { enabled: false, level: 'info', target: 'all', text: '', link_label: '', link_url: '' },
+        whatsapp_number: '5531993305095',
+        pricing: { 1: 59, 2: 104, 3: 149 },
+        enterprise_label: 'Consultar valores',
+        admin_whitelist_ips: []
+      };
+      let AUDIT_LOG = [];
+      let BLOCKED_ATTEMPTS = [];
+
+      let ACTIVE_VIEW = 'ops';
+      let ACTIVE_FILTER = 'all';
+      let ACTIVE_SORT = 'recent_seen';
+      let HIDE_MRR = localStorage.getItem('vexor_hide_mrr') === '1';
+      let AUTO_REFRESH_TIMER = null;
+
+      // Estado preservado entre atualizações automáticas de 15s (nunca apaga o que o admin está fazendo!)
+      const OPEN_EDITS = new Set();
+      const OPEN_SWAPS = new Set(); // ip_id
+      const OPEN_ADD_IPS = new Set(); // tenant_id
+      let OPEN_MENU_ID = null;
+      const DRAFT_VALUES = new Map();
+
+      const ONLINE_WINDOW_MS = 95 * 1000;
+      const SOON_WINDOW_MS = 5 * 86400 * 1000;
+
+      // ==================== SEGURANÇA XSS & HELPERS ====================
+      function esc(val) {
+        return String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
-      return (Date.now() - new Date(ip.last_seen_at).getTime()) <= ONLINE_WINDOW_MS;
-    }
 
-    function isTenantOnline(t) {
-      return (t.tenant_ips || []).some(ip => isIpOnline(ip, t));
-    }
-
-    function formatRelativeSeen(iso) {
-      if (!iso) return 'Nunca acessou';
-      const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
-      if (diffSec <= 95) return 'Online agora';
-      if (diffSec < 3600) return 'há ' + Math.max(1, Math.floor(diffSec / 60)) + ' min';
-      if (diffSec < 86400) return 'há ' + Math.floor(diffSec / 3600) + ' h';
-      return new Date(iso).toLocaleString('pt-BR');
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      clearTimeout(t._tm);
-      t._tm = setTimeout(() => t.classList.remove('show'), 3200);
-    }
-
-    async function api(method, body, query = '') {
-      const res = await fetch('/api/admin' + query, {
-        method,
-        headers: {
-          'Content-Type': 'application/json',
-          'x-admin-user': ADMIN_USER,
-          'x-admin-password': ADMIN_PWD
-        },
-        body: body ? JSON.stringify(body) : undefined
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Erro na requisição');
-      return data;
-    }
-
-    document.getElementById('pwd-toggle').addEventListener('click', function() {
-      const inp = document.getElementById('login-pwd');
-      const isPwd = inp.type === 'password';
-      inp.type = isPwd ? 'text' : 'password';
-      this.textContent = isPwd ? 'Ocultar' : 'Ver';
-    });
-
-    document.getElementById('login-form').addEventListener('submit', async function(e) {
-      e.preventDefault();
-      const btn = document.getElementById('btn-login');
-      const err = document.getElementById('login-err');
-      err.textContent = '';
-      btn.disabled = true;
-      btn.textContent = 'Autenticando...';
-      ADMIN_USER = document.getElementById('login-user').value.trim();
-      ADMIN_PWD = document.getElementById('login-pwd').value;
-      try {
-        await api('GET');
-        sessionStorage.setItem('vexor_admin_user', ADMIN_USER);
-        sessionStorage.setItem('vexor_admin_pwd', ADMIN_PWD);
-        enterDashboard();
-      } catch (ex) {
-        err.textContent = ex.message;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Entrar ↗';
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(t._tm);
+        t._tm = setTimeout(() => t.classList.remove('show'), 3600);
       }
-    });
 
-    function enterDashboard() {
-      document.getElementById('login-screen').style.display = 'none';
-      document.getElementById('app').style.display = 'block';
-      document.getElementById('logged-user-badge').textContent = 'Logado: ' + ADMIN_USER.toUpperCase();
-      loadTenants();
-      clearInterval(AUTO_REFRESH_TIMER);
-      AUTO_REFRESH_TIMER = setInterval(() => {
-        if (document.visibilityState === 'hidden') return;
-        const activeEl = document.activeElement;
-        const typing = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'SELECT') && activeEl.id !== 'search-input';
-        if (!typing && !document.getElementById('convert-modal').classList.contains('open')) {
-          loadTenants(true);
+      // Extrai IPv4 ou IPv6 mesmo de frases coladas do WhatsApp ("Oi meu ip novo é 177.55.224.155 obrigado")
+      function extractIpFromText(raw) {
+        const s = String(raw || '').trim();
+        const v4 = s.match(/\b((?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3})\b/);
+        if (v4) return v4[1];
+        if (/^[0-9a-fA-F:]{3,39}$/.test(s) && s.includes(':')) return s.toLowerCase();
+        return '';
+      }
+
+      function isPrivateLanIp(ip) {
+        if (!ip) return false;
+        const m = ip.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+        if (m) {
+          const a = +m[1], b = +m[2];
+          return a === 10 || a === 127 || a === 0 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31) || (a === 169 && b === 254);
         }
-      }, 15000);
-    }
-
-    function logout() {
-      clearInterval(AUTO_REFRESH_TIMER);
-      sessionStorage.removeItem('vexor_admin_user');
-      sessionStorage.removeItem('vexor_admin_pwd');
-      ADMIN_USER = ''; ADMIN_PWD = '';
-      document.getElementById('app').style.display = 'none';
-      document.getElementById('login-screen').style.display = 'flex';
-      document.getElementById('login-pwd').value = '';
-    }
-
-    function classifyTenant(t) {
-      const expired = t.expires_at && new Date(t.expires_at).getTime() <= Date.now();
-      const isTrial = t.notes === 'AUTO_TRIAL' || String(t.plan_label || '').toLowerCase().includes('teste');
-      if (!t.active || expired) return { kind: 'blocked', isTrial, expired };
-      if (isTrial) return { kind: 'trial', isTrial: true, expired: false };
-      return { kind: 'active', isTrial: false, expired: false };
-    }
-
-    function getStatusBadge(t) {
-      const st = classifyTenant(t);
-      let main = '<span class="badge on">Assinante Ativo</span>';
-      if (!t.active) main = '<span class="badge off">Bloqueado</span>';
-      else if (st.expired) main = `<span class="badge off">${st.isTrial ? 'Teste vencido' : 'Assinatura vencida'}</span>`;
-      else if (st.isTrial) main = '<span class="badge trial">Em teste grátis</span>';
-      if (isTenantOnline(t)) {
-        main += '<span class="badge live"><i class="live-dot" style="width:6px;height:6px;"></i>Online agora</span>';
+        return ip === '::1' || ip.startsWith('fe80:') || ip.startsWith('fc') || ip.startsWith('fd');
       }
-      return main;
-    }
 
-    async function loadTenants(silent) {
-      try {
-        const { tenants } = await api('GET');
-        ALL_TENANTS = tenants || [];
-        updateKpis();
-        renderLiveStrip();
-        renderTenants();
-        const lbl = document.getElementById('auto-sync-label');
-        if (lbl) lbl.textContent = 'Ao vivo • ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      } catch (e) {
-        if (!silent) showToast(e.message);
+      // Corrige definitivamente o bug de DDI 55 duplicado
+      function buildWhatsAppUrl(rawPhone, text) {
+        let digits = String(rawPhone || '').replace(/\D/g, '').replace(/^0+/, '');
+        if (!digits) return '';
+        if (digits.length === 10 || digits.length === 11) {
+          digits = '55' + digits;
+        }
+        return 'https://wa.me/' + digits + (text ? '?text=' + encodeURIComponent(text) : '');
       }
-    }
 
-    function updateKpis() {
-      let active = 0, trial = 0, blocked = 0, ips = 0, onlineIps = 0;
-      ALL_TENANTS.forEach(t => {
-        const st = classifyTenant(t);
-        if (st.kind === 'active') active++;
-        else if (st.kind === 'trial') trial++;
-        else blocked++;
-        (t.tenant_ips || []).forEach(i => {
-          if (i.active) ips++;
-          if (isIpOnline(i, t)) onlineIps++;
+      function estimateTenantPrice(t) {
+        if (t.meta && t.meta.custom_price !== null && t.meta.custom_price !== undefined) {
+          return Number(t.meta.custom_price) || 0;
+        }
+        const m = Math.max(1, Number(t.max_machines) || 1);
+        const p = SETTINGS.pricing || { 1: 59, 2: 104, 3: 149 };
+        if (m === 1) return Number(p[1]) || 59;
+        if (m === 2) return Number(p[2]) || 104;
+        if (m === 3) return Number(p[3]) || 149;
+        return (Number(p[3]) || 149) + (m - 3) * 45;
+      }
+
+      function classifyTenant(t) {
+        const now = Date.now();
+        const expMs = t.expires_at ? Date.parse(t.expires_at) : null;
+        const expired = expMs !== null && expMs <= now;
+        const expiringSoon = !expired && expMs !== null && (expMs - now) <= SOON_WINDOW_MS;
+        const isTrial = (t.meta && t.meta.kind === 'trial')
+          || t.notes === 'AUTO_TRIAL'
+          || String(t.plan_label || '').toLowerCase().includes('teste');
+
+        if (!t.active || expired) return { kind: 'blocked', isTrial, expired, expiringSoon: false };
+        if (isTrial) return { kind: 'trial', isTrial: true, expired: false, expiringSoon };
+        return { kind: 'active', isTrial: false, expired: false, expiringSoon };
+      }
+
+      function isIpOnline(ip, tenant) {
+        if (!ip || !ip.active || !ip.last_seen_at) return false;
+        if (tenant && classifyTenant(tenant).kind === 'blocked') return false;
+        return (Date.now() - Date.parse(ip.last_seen_at)) <= ONLINE_WINDOW_MS;
+      }
+
+      function isTenantOnline(t) {
+        return (t.tenant_ips || []).some((ip) => isIpOnline(ip, t));
+      }
+
+      function getLastSeenMs(t) {
+        let best = 0;
+        (t.tenant_ips || []).forEach((ip) => {
+          const ms = ip.last_seen_at ? Date.parse(ip.last_seen_at) : 0;
+          if (ms > best) best = ms;
+        });
+        return best;
+      }
+
+      function computeEngagement(t) {
+        const tel = (t.meta && t.meta.telemetry) || {};
+        const actions =
+          (Number(tel.ecma_opens) || 0) +
+          (Number(tel.imports_pdf_ai) || 0) * 3 +
+          (Number(tel.imports_cad) || 0) * 3 +
+          (Number(tel.impositions) || 0) * 2 +
+          (Number(tel.exports_html3d) || 0) * 4 +
+          (Number(tel.exports_dxf) || 0) * 4 +
+          (Number(tel.exports_svg_png) || 0) * 2 +
+          (Number(tel.cep_illustrator) || 0) * 4;
+        const mins = Number(tel.minutes_online) || 0;
+        const sessions = Number(tel.sessions) || 0;
+        const score = actions + Math.floor(mins / 4) + Math.max(0, sessions - 1);
+        const isHot = (
+          (Number(tel.imports_pdf_ai) || 0) > 0 ||
+          (Number(tel.imports_cad) || 0) > 0 ||
+          (Number(tel.exports_html3d) || 0) > 0 ||
+          (Number(tel.exports_dxf) || 0) > 0 ||
+          (Number(tel.impositions) || 0) > 0 ||
+          (Number(tel.cep_illustrator) || 0) > 0 ||
+          mins >= 12 ||
+          sessions >= 3
+        );
+        return { score, isHot, tel, mins, sessions };
+      }
+
+      function formatRelativeTime(iso) {
+        if (!iso) return 'nunca acessou';
+        const diffSec = Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 1000));
+        if (diffSec <= 95) return 'agora mesmo';
+        if (diffSec < 3600) return 'há ' + Math.max(1, Math.floor(diffSec / 60)) + ' min';
+        if (diffSec < 86400) return 'há ' + Math.floor(diffSec / 3600) + ' h';
+        const days = Math.floor(diffSec / 86400);
+        if (days <= 7) return 'há ' + days + (days === 1 ? ' dia' : ' dias');
+        return new Date(iso).toLocaleDateString('pt-BR');
+      }
+
+      function formatExpiryInfo(t, st) {
+        if (!t.expires_at) return { text: 'Sem data de validade', urgent: false };
+        const expMs = Date.parse(t.expires_at);
+        const diffMs = expMs - Date.now();
+        const dateStr = new Date(expMs).toLocaleDateString('pt-BR');
+        if (diffMs <= 0) {
+          return { text: `Venceu em ${dateStr}`, urgent: true };
+        }
+        const hours = Math.ceil(diffMs / 3600000);
+        if (hours <= 48) {
+          return { text: `Faltam ${hours}h (${dateStr})`, urgent: true };
+        }
+        const days = Math.ceil(diffMs / 86400000);
+        return { text: `Vence em ${days}d (${dateStr})`, urgent: st.expiringSoon };
+      }
+
+      // ==================== API CLIENT ====================
+      async function api(method, body, query = '') {
+        const headers = { 'Content-Type': 'application/json' };
+        if (ADMIN_TOKEN) headers['Authorization'] = 'Bearer ' + ADMIN_TOKEN;
+        const res = await fetch('/api/admin' + query, {
+          method,
+          headers,
+          body: body ? JSON.stringify(body) : undefined,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401 && ADMIN_TOKEN) {
+          logout();
+          throw new Error('Sua sessão expirou. Entre novamente.');
+        }
+        if (!res.ok) {
+          const err = new Error(data.error || 'Erro na operação');
+          err.data = data;
+          throw err;
+        }
+        return data;
+      }
+
+      // ==================== LOGIN & SESSION ====================
+      document.getElementById('pwd-toggle').addEventListener('click', function () {
+        const inp = document.getElementById('login-pwd');
+        const isPwd = inp.type === 'password';
+        inp.type = isPwd ? 'text' : 'password';
+        this.textContent = isPwd ? 'Ocultar' : 'Ver';
+      });
+
+      document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('btn-login');
+        const err = document.getElementById('login-err');
+        err.textContent = '';
+        btn.disabled = true;
+        btn.textContent = 'Entrando...';
+        const user = document.getElementById('login-user').value.trim();
+        const password = document.getElementById('login-pwd').value;
+        try {
+          const res = await fetch('/api/admin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'login', user, password }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.token) throw new Error(data.error || 'Credenciais inválidas.');
+          ADMIN_TOKEN = data.token;
+          ADMIN_USER = data.user || user;
+          ADMIN_IP = data.admin_ip || '';
+          sessionStorage.setItem('vexor_admin_token', ADMIN_TOKEN);
+          sessionStorage.setItem('vexor_admin_user', ADMIN_USER);
+          document.getElementById('login-pwd').value = '';
+          enterDashboard();
+        } catch (ex) {
+          err.textContent = ex.message;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Entrar ↗';
+        }
+      });
+
+      function enterDashboard() {
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        loadSnapshot(false);
+        clearInterval(AUTO_REFRESH_TIMER);
+        AUTO_REFRESH_TIMER = setInterval(() => {
+          if (document.visibilityState === 'hidden') return;
+          if (hasUnsavedUserInteraction()) return;
+          loadSnapshot(true);
+        }, 15000);
+      }
+
+      function logout() {
+        clearInterval(AUTO_REFRESH_TIMER);
+        sessionStorage.removeItem('vexor_admin_token');
+        sessionStorage.removeItem('vexor_admin_user');
+        ADMIN_TOKEN = '';
+        ADMIN_USER = '';
+        document.getElementById('app').style.display = 'none';
+        document.getElementById('login-screen').style.display = 'flex';
+      }
+      document.getElementById('btn-logout').addEventListener('click', logout);
+      document.getElementById('btn-refresh').addEventListener('click', () => loadSnapshot(false));
+
+      function hasUnsavedUserInteraction() {
+        if (OPEN_EDITS.size > 0 || OPEN_SWAPS.size > 0 || OPEN_MENU_ID) return true;
+        if (document.getElementById('create-drawer').classList.contains('open')) return true;
+        if (document.getElementById('convert-modal').classList.contains('open')) return true;
+        if (document.getElementById('assign-ip-modal').classList.contains('open')) return true;
+        const ae = document.activeElement;
+        if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT' || ae.tagName === 'TEXTAREA') && ae.id !== 'search-input') {
+          return true;
+        }
+        // Protege textos digitados mas desfocados nos campos de adicionar IP dos cards
+        for (const v of DRAFT_VALUES.values()) {
+          if (v && v.trim()) return true;
+        }
+        return false;
+      }
+
+      // ==================== CARREGAMENTO DE DADOS ====================
+      async function loadSnapshot(silent) {
+        try {
+          const data = await api('GET');
+          ALL_TENANTS = data.tenants || [];
+          if (data.settings) SETTINGS = data.settings;
+          AUDIT_LOG = data.audit_log || [];
+          BLOCKED_ATTEMPTS = data.blocked_attempts || [];
+          if (data.admin_ip) ADMIN_IP = data.admin_ip;
+
+          syncDefaultCreatePrice();
+          renderMaintenanceBanner();
+          updateKpisAndCounts();
+          renderIntelRadar();
+          renderTenants();
+          renderBlockedAndAudit();
+          if (!silent || ACTIVE_VIEW !== 'system') populateSettingsForm();
+
+          const lbl = document.getElementById('auto-sync-label');
+          if (lbl) {
+            lbl.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          }
+        } catch (e) {
+          if (!silent) showToast(e.message);
+        }
+      }
+
+      function renderMaintenanceBanner() {
+        const b = document.getElementById('maint-banner');
+        b.classList.toggle('show', Boolean(SETTINGS.maintenance_mode));
+      }
+
+      document.getElementById('btn-disable-maint').addEventListener('click', async () => {
+        try {
+          await api('POST', { action: 'update_settings', settings: { ...SETTINGS, maintenance_mode: false } });
+          showToast('Modo manutenção desativado!');
+          loadSnapshot(false);
+        } catch (e) { showToast(e.message); }
+      });
+
+      // ==================== NAVEGAÇÃO ENTRE AS 3 VISÕES ====================
+      function switchView(viewName) {
+        ACTIVE_VIEW = viewName;
+        document.querySelectorAll('.view-tab').forEach((b) => {
+          const isAct = b.dataset.view === viewName;
+          b.classList.toggle('active', isAct);
+          b.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        });
+        document.querySelectorAll('.view-pane').forEach((p) => {
+          p.classList.toggle('active', p.id === 'view-' + viewName);
+        });
+        if (viewName === 'system') populateSettingsForm();
+      }
+
+      document.querySelectorAll('.view-tab').forEach((b) => {
+        b.addEventListener('click', () => switchView(b.dataset.view));
+      });
+
+      // ==================== KPIs, MRR & CONTADORES ====================
+      function updateKpisAndCounts() {
+        let activeCount = 0, activePcs = 0, trialCount = 0, hotTrials = 0;
+        let expiringSoonCount = 0, blockedCount = 0, onlineIps = 0, onlineTenants = 0;
+        let mrr = 0, convertedCount = 0, totalHistoricalTrials = 0;
+
+        ALL_TENANTS.forEach((t) => {
+          const st = classifyTenant(t);
+          const eng = computeEngagement(t);
+          if (isTenantOnline(t)) onlineTenants++;
+
+          if (st.kind === 'active') {
+            activeCount++;
+            mrr += estimateTenantPrice(t);
+            if (st.expiringSoon) expiringSoonCount++;
+            (t.tenant_ips || []).forEach((ip) => {
+              if (ip.active) activePcs++;
+              if (isIpOnline(ip, t)) onlineIps++;
+            });
+          } else if (st.kind === 'trial') {
+            trialCount++;
+            totalHistoricalTrials++;
+            if (eng.isHot) hotTrials++;
+            (t.tenant_ips || []).forEach((ip) => {
+              if (isIpOnline(ip, t)) onlineIps++;
+            });
+          } else {
+            blockedCount++;
+            if (st.isTrial) totalHistoricalTrials++;
+          }
+
+          if (t.meta && t.meta.converted_from_trial) {
+            convertedCount++;
+            totalHistoricalTrials++;
+          }
+        });
+
+        const now = Date.now();
+        const blocked24h = BLOCKED_ATTEMPTS.filter((b) => (now - Date.parse(b.last_at || 0)) <= 86400000).length;
+
+        document.getElementById('kpi-online').textContent = onlineIps;
+        document.getElementById('kpi-online-sub').textContent = onlineIps === 1 ? '1 computador conectado' : `${onlineIps} computadores conectados`;
+        document.getElementById('kpi-active').textContent = activeCount;
+        document.getElementById('kpi-active-pcs').textContent = `${activePcs} computador(es) liberados`;
+        document.getElementById('kpi-trial').textContent = trialCount;
+        document.getElementById('kpi-trial-hot').textContent = hotTrials > 0 ? `🔥 ${hotTrials} com uso intenso` : 'Avaliando o estúdio';
+        document.getElementById('kpi-expiring').textContent = expiringSoonCount + blockedCount;
+        document.getElementById('kpi-expiring-sub').textContent = expiringSoonCount > 0 ? `${expiringSoonCount} vencendo em ≤ 5d` : `${blockedCount} vencidos/pausados`;
+        document.getElementById('kpi-blocked-24h').textContent = blocked24h;
+        document.getElementById('kpi-blocked-sub').textContent = BLOCKED_ATTEMPTS.length > 0 ? `${BLOCKED_ATTEMPTS.length} na fila de atenção` : 'Nenhum acesso barrado';
+
+        document.getElementById('kpi-mrr').textContent = HIDE_MRR ? 'R$ ••••' : 'R$ ' + mrr.toLocaleString('pt-BR');
+        const convRate = totalHistoricalTrials > 0 ? Math.round((convertedCount / totalHistoricalTrials) * 100) : 0;
+        document.getElementById('kpi-conv-sub').textContent = convertedCount > 0
+          ? `${convertedCount} convertidos (${convRate}%)`
+          : 'Planos mensais ativos';
+
+        // Badges de abas
+        const blkBadge = document.getElementById('nav-blk-badge');
+        if (blocked24h > 0) {
+          blkBadge.style.display = 'inline-flex';
+          blkBadge.textContent = blocked24h;
+        } else {
+          blkBadge.style.display = 'none';
+        }
+
+        document.getElementById('cnt-all').textContent = ALL_TENANTS.length;
+        document.getElementById('cnt-online').textContent = onlineTenants;
+        document.getElementById('cnt-active').textContent = activeCount;
+        document.getElementById('cnt-trial').textContent = trialCount;
+        document.getElementById('cnt-hot').textContent = hotTrials;
+        document.getElementById('cnt-soon').textContent = expiringSoonCount;
+        document.getElementById('cnt-blocked').textContent = blockedCount;
+      }
+
+      document.getElementById('btn-toggle-mrr').addEventListener('click', (e) => {
+        e.stopPropagation();
+        HIDE_MRR = !HIDE_MRR;
+        localStorage.setItem('vexor_hide_mrr', HIDE_MRR ? '1' : '0');
+        updateKpisAndCounts();
+      });
+
+      document.querySelectorAll('[data-kpi-filter]').forEach((card) => {
+        card.addEventListener('click', () => {
+          const f = card.dataset.kpiFilter;
+          setFilter(ACTIVE_FILTER === f ? 'all' : f);
         });
       });
-      document.getElementById('kpi-online').textContent = onlineIps;
-      document.getElementById('tab-online-count').textContent = onlineIps;
-      document.getElementById('kpi-total').textContent = ALL_TENANTS.length;
-      document.getElementById('kpi-active').textContent = active;
-      document.getElementById('kpi-trial').textContent = trial;
-      document.getElementById('kpi-blocked').textContent = blocked;
-      document.getElementById('kpi-ips').textContent = ips;
-    }
+      document.getElementById('kpi-card-blocked').addEventListener('click', () => switchView('blocked'));
 
-    function renderLiveStrip() {
-      const box = document.getElementById('live-box');
-      const list = document.getElementById('live-list');
-      const onlineEntries = [];
-      ALL_TENANTS.forEach(t => {
-        const st = classifyTenant(t);
-        (t.tenant_ips || []).forEach(ip => {
-          if (isIpOnline(ip, t)) {
-            onlineEntries.push({ tenant: t, ip, isTrial: st.isTrial });
+      // ==================== RADAR DE INTELIGÊNCIA ACIONÁVEL ====================
+      function renderIntelRadar() {
+        const container = document.getElementById('intel-radar');
+        const panels = [];
+
+        // 1) Usando o Estúdio Agora
+        const liveRows = [];
+        ALL_TENANTS.forEach((t) => {
+          const st = classifyTenant(t);
+          (t.tenant_ips || []).forEach((ip) => {
+            if (isIpOnline(ip, t)) {
+              const dev = t.meta?.devices?.[ip.ip_address] || {};
+              liveRows.push({ t, ip, dev, isTrial: st.isTrial });
+            }
+          });
+        });
+
+        if (liveRows.length > 0) {
+          panels.push(`
+            <div class="intel-box live-border">
+              <div class="intel-head">
+                <span style="display:flex;align-items:center;gap:7px;"><i class="live-dot"></i> Usando o estúdio agora (${liveRows.length})</span>
+                <span class="mono" style="font-size:10.5px;color:var(--green);">AO VIVO</span>
+              </div>
+              <div class="intel-items">
+                ${liveRows.slice(0, 4).map(({ t, ip, dev, isTrial }) => {
+                  const chan = dev.mode === 'cep' ? 'Plugin AI' : dev.mode === 'pwa' ? 'App PWA' : 'Web 3D';
+                  const act = dev.last_action || t.meta?.telemetry?.last_action || 'Projetando no estúdio';
+                  return `
+                  <div class="intel-row">
+                    <div class="intel-row-main">
+                      <strong>${esc(t.name)} <span style="color:var(--photon);font-weight:500;">(${esc(chan)})</span></strong>
+                      <small>${esc(act)} • <span class="mono">${esc(ip.ip_address)}</span></small>
+                    </div>
+                    <span class="badge ${isTrial ? 'trial' : 'on'}">${isTrial ? 'Teste' : 'Cliente'}</span>
+                  </div>`;
+                }).join('')}
+              </div>
+            </div>
+          `);
+        }
+
+        // 2) Testes Grátis Quentes
+        const hotList = ALL_TENANTS
+          .filter((t) => classifyTenant(t).kind === 'trial' && computeEngagement(t).isHot)
+          .slice(0, 3);
+
+        if (hotList.length > 0) {
+          panels.push(`
+            <div class="intel-box hot-border">
+              <div class="intel-head">
+                <span>🔥 Testes Grátis com Alto Uso (${hotList.length})</span>
+                <span class="mono" style="font-size:10.5px;color:var(--amber);">OPORTUNIDADE</span>
+              </div>
+              <div class="intel-items">
+                ${hotList.map((t) => {
+                  const { tel, mins } = computeEngagement(t);
+                  const summary = [
+                    tel.imports_pdf_ai || tel.imports_cad ? `${(tel.imports_pdf_ai || 0) + (tel.imports_cad || 0)} faca(s)` : '',
+                    tel.impositions ? `${tel.impositions} impos.` : '',
+                    tel.exports_html3d || tel.exports_dxf ? `${(tel.exports_html3d || 0) + (tel.exports_dxf || 0)} export.` : '',
+                    mins ? `${mins} min` : ''
+                  ].filter(Boolean).join(' • ') || 'Uso ativo no 3D';
+                  return `
+                  <div class="intel-row">
+                    <div class="intel-row-main">
+                      <strong>${esc(t.name)}</strong>
+                      <small>${esc(summary)}</small>
+                    </div>
+                    <button type="button" class="btn btn-green btn-xs" data-act="open-convert" data-id="${esc(t.id)}">Ativar Plano</button>
+                  </div>`;
+                }).join('')}
+              </div>
+            </div>
+          `);
+        }
+
+        // 3) Tentativas Barradas Recentes (últimas 24h)
+        const recentBlocked = BLOCKED_ATTEMPTS
+          .filter((b) => (Date.now() - Date.parse(b.last_at || 0)) <= 86400000)
+          .slice(0, 3);
+
+        if (recentBlocked.length > 0) {
+          panels.push(`
+            <div class="intel-box blk-border">
+              <div class="intel-head">
+                <span>🚧 Tentaram abrir o Estúdio e foram barrados (${recentBlocked.length})</span>
+                <button type="button" class="btn btn-ghost btn-xs" id="btn-jump-blocked">Ver todos</button>
+              </div>
+              <div class="intel-items">
+                ${recentBlocked.map((b) => {
+                  const why = b.reason === 'TRIAL_EXPIRED' ? 'Teste grátis venceu' : b.was_subscriber ? 'Assinante vencido/pausado' : 'Acesso bloqueado';
+                  return `
+                  <div class="intel-row">
+                    <div class="intel-row-main">
+                      <strong class="mono" style="color:var(--photon);">${esc(b.ip)} ${b.geo ? `<span style="color:var(--steel);font-family:inherit;">(${esc(b.geo)})</span>` : ''}</strong>
+                      <small>${esc(why)} • ${b.count || 1}x • ${esc(formatRelativeTime(b.last_at))}</small>
+                    </div>
+                    <button type="button" class="btn btn-ghost btn-xs" data-act="assign-blocked-ip" data-ip="${esc(b.ip)}">Liberar / Trocar IP</button>
+                  </div>`;
+                }).join('')}
+              </div>
+            </div>
+          `);
+        }
+
+        // 4) Assinaturas Vencendo em <= 5 dias
+        const expiringList = ALL_TENANTS
+          .filter((t) => {
+            const st = classifyTenant(t);
+            return st.kind === 'active' && st.expiringSoon;
+          })
+          .slice(0, 3);
+
+        if (expiringList.length > 0) {
+          panels.push(`
+            <div class="intel-box hot-border">
+              <div class="intel-head">
+                <span>⏳ Assinaturas Vencendo em Breve (${expiringList.length})</span>
+                <span class="mono" style="font-size:10.5px;color:var(--amber);">RENOVAÇÃO</span>
+              </div>
+              <div class="intel-items">
+                ${expiringList.map((t) => {
+                  const exp = formatExpiryInfo(t, classifyTenant(t));
+                  return `
+                  <div class="intel-row">
+                    <div class="intel-row-main">
+                      <strong>${esc(t.name)}</strong>
+                      <small>${esc(exp.text)}</small>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-xs" data-act="renew" data-id="${esc(t.id)}" data-preset="+30d">+30 dias</button>
+                  </div>`;
+                }).join('')}
+              </div>
+            </div>
+          `);
+        }
+
+        container.innerHTML = panels.join('');
+        container.style.display = panels.length ? 'grid' : 'none';
+
+        const jumpBtn = document.getElementById('btn-jump-blocked');
+        if (jumpBtn) jumpBtn.onclick = () => switchView('blocked');
+      }
+
+      // ==================== RENDERIZAÇÃO DOS CARDS DE CLIENTES ====================
+      function buildTelemetryPills(t) {
+        const { tel, mins, sessions } = computeEngagement(t);
+        const chips = [];
+        if (sessions > 0) chips.push(`<span class="tel-chip neutral">${sessions} ${sessions === 1 ? 'acesso' : 'acessos'}${mins > 0 ? ` • ${mins} min` : ''}</span>`);
+        if (tel.ecma_opens > 0) chips.push(`<span class="tel-chip">📦 ${tel.ecma_opens} ECMA</span>`);
+        const imps = (Number(tel.imports_pdf_ai) || 0) + (Number(tel.imports_cad) || 0);
+        if (imps > 0) chips.push(`<span class="tel-chip">📐 ${imps} Faca(s) import.</span>`);
+        if (tel.impositions > 0) chips.push(`<span class="tel-chip">🧩 ${tel.impositions} Imposição</span>`);
+        if (tel.exports_html3d > 0) chips.push(`<span class="tel-chip">🌐 ${tel.exports_html3d} HTML 3D</span>`);
+        if (tel.exports_dxf > 0) chips.push(`<span class="tel-chip">⚡ ${tel.exports_dxf} DXF</span>`);
+        if (tel.cep_illustrator > 0) chips.push(`<span class="tel-chip">🎨 ${tel.cep_illustrator} Plugin AI</span>`);
+        if (tel.last_model) chips.push(`<span class="tel-chip neutral" title="Último arquivo ou modelo aberto">Último: ${esc(tel.last_model)}</span>`);
+        if (!chips.length) return '';
+        return `<div class="telemetry-bar">${chips.join('')}</div>`;
+      }
+
+      function buildStatusBadges(t, st, eng) {
+        const out = [];
+        if (!t.active) out.push('<span class="badge off">Pausado</span>');
+        else if (st.expired) out.push(`<span class="badge off">${st.isTrial ? 'Teste vencido' : 'Plano vencido'}</span>`);
+        else if (st.isTrial) out.push('<span class="badge trial">Em teste grátis</span>');
+        else out.push('<span class="badge on">Assinante Ativo</span>');
+
+        if (isTenantOnline(t)) {
+          out.push('<span class="badge live"><i class="live-dot" style="width:6px;height:6px;"></i>Usando agora</span>');
+        }
+        if (st.kind === 'trial' && eng.isHot) {
+          out.push('<span class="badge hot">🔥 Teste quente</span>');
+        }
+        if (st.kind === 'active' && st.expiringSoon) {
+          out.push('<span class="badge soon">⏳ Vence em breve</span>');
+        }
+        return out.join('');
+      }
+
+      function renderSlotDots(used, max) {
+        const cap = Math.min(8, Math.max(1, max));
+        let html = '<span class="slot-dots">';
+        for (let i = 0; i < cap; i++) {
+          html += `<i class="${i < used ? 'used' : ''}"></i>`;
+        }
+        html += '</span>';
+        return html;
+      }
+
+      function renderTenants() {
+        const rawQ = (document.getElementById('search-input').value || '').trim();
+        const extractedIp = extractIpFromText(rawQ);
+        const q = (extractedIp || rawQ).toLowerCase();
+
+        // Detector Smart Paste: se o admin colou um IP que ainda não pertence a ninguém, oferece ação direta!
+        const spBar = document.getElementById('smart-paste-bar');
+        if (extractedIp && !isPrivateLanIp(extractedIp)) {
+          const existsAnywhere = ALL_TENANTS.some((t) =>
+            (t.tenant_ips || []).some((i) => i.ip_address.toLowerCase() === extractedIp.toLowerCase())
+          );
+          if (!existsAnywhere) {
+            document.getElementById('sp-ip').textContent = extractedIp;
+            spBar.classList.add('show');
+          } else {
+            spBar.classList.remove('show');
+          }
+        } else {
+          spBar.classList.remove('show');
+        }
+
+        const filtered = ALL_TENANTS.filter((t) => {
+          const st = classifyTenant(t);
+          const eng = computeEngagement(t);
+
+          if (ACTIVE_FILTER === 'online' && !isTenantOnline(t)) return false;
+          if (ACTIVE_FILTER === 'active' && st.kind !== 'active') return false;
+          if (ACTIVE_FILTER === 'trial' && st.kind !== 'trial') return false;
+          if (ACTIVE_FILTER === 'hot' && !(st.kind === 'trial' && eng.isHot)) return false;
+          if (ACTIVE_FILTER === 'expiring' && !st.expiringSoon) return false;
+          if (ACTIVE_FILTER === 'blocked' && st.kind !== 'blocked') return false;
+
+          if (!q) return true;
+          const ipStr = (t.tenant_ips || []).map((i) => `${i.ip_address} ${i.label || ''}`).join(' ').toLowerCase();
+          const noteStr = String(t.meta?.note || '').toLowerCase();
+          return (
+            String(t.name || '').toLowerCase().includes(q) ||
+            String(t.company || '').toLowerCase().includes(q) ||
+            String(t.whatsapp || '').toLowerCase().includes(q) ||
+            ipStr.includes(q) ||
+            noteStr.includes(q)
+          );
+        });
+
+        // Ordenação inteligente
+        filtered.sort((a, b) => {
+          if (ACTIVE_SORT === 'recent_seen') {
+            const onA = isTenantOnline(a) ? 1 : 0;
+            const onB = isTenantOnline(b) ? 1 : 0;
+            if (onA !== onB) return onB - onA;
+            return (getLastSeenMs(b) || Date.parse(b.created_at || 0)) - (getLastSeenMs(a) || Date.parse(a.created_at || 0));
+          }
+          if (ACTIVE_SORT === 'expiry_asc') {
+            const ea = a.expires_at ? Date.parse(a.expires_at) : 9e15;
+            const eb = b.expires_at ? Date.parse(b.expires_at) : 9e15;
+            return ea - eb;
+          }
+          if (ACTIVE_SORT === 'usage_desc') {
+            return computeEngagement(b).score - computeEngagement(a).score;
+          }
+          if (ACTIVE_SORT === 'name_asc') {
+            return String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR');
+          }
+          return Date.parse(b.created_at || 0) - Date.parse(a.created_at || 0);
+        });
+
+        document.querySelectorAll('[data-kpi-filter]').forEach((c) => {
+          c.classList.toggle('active-kpi', c.dataset.kpiFilter === ACTIVE_FILTER);
+        });
+
+        const el = document.getElementById('tenants-list');
+        if (!filtered.length) {
+          const hasQueryOrFilter = ACTIVE_FILTER !== 'all' || Boolean(rawQ);
+          el.innerHTML = `
+            <div class="chassis">
+              <div class="core" style="padding:32px;text-align:center;color:var(--steel);">
+                <div style="margin-bottom:12px;">${hasQueryOrFilter ? 'Nenhum cliente encontrado para esta busca ou filtro.' : 'Nenhum cliente cadastrado ainda.'}</div>
+                ${hasQueryOrFilter
+                  ? '<button type="button" class="btn btn-ghost btn-sm" data-act="reset-filters">Limpar busca e filtros</button>'
+                  : '<button type="button" class="btn btn-primary btn-sm" data-act="open-create-empty">+ Cadastrar primeiro cliente</button>'}
+              </div>
+            </div>`;
+          return;
+        }
+
+        const recentBlockedIps = BLOCKED_ATTEMPTS.slice(0, 3).map((b) => b.ip);
+
+        el.innerHTML = filtered.map((t) => {
+          const st = classifyTenant(t);
+          const eng = computeEngagement(t);
+          const activeCount = (t.tenant_ips || []).filter((i) => i.active).length;
+          const expInfo = formatExpiryInfo(t, st);
+          const priceVal = estimateTenantPrice(t);
+          const editOpen = OPEN_EDITS.has(t.id);
+          const waMenuOpen = OPEN_MENU_ID === 'wa-' + t.id;
+          const renewMenuOpen = OPEN_MENU_ID === 'rn-' + t.id;
+          let expDateInput = '';
+          if (t.expires_at) {
+            try {
+              expDateInput = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(t.expires_at));
+            } catch {
+              expDateInput = new Date(Date.parse(t.expires_at) - 3 * 3600000).toISOString().slice(0, 10);
+            }
+          }
+          const draftIp = DRAFT_VALUES.get('ip-' + t.id) || '';
+          const draftLbl = DRAFT_VALUES.get('lbl-' + t.id) || '';
+
+          return `
+          <div class="chassis" data-tenant-card="${esc(t.id)}">
+            <div class="core tenant-core">
+              <div class="tenant-top">
+                <div style="min-width:0;flex:1 1 300px;">
+                  <div class="tenant-title-row">
+                    <span class="tenant-name">${esc(t.name)}</span>
+                    ${t.company ? `<span class="tenant-company">• ${esc(t.company)}</span>` : ''}
+                    ${buildStatusBadges(t, st, eng)}
+                  </div>
+                  <div class="tenant-meta mono">
+                    <span>${renderSlotDots(activeCount, t.max_machines)}${activeCount}/${t.max_machines} PC(s)</span>
+                    ${!st.isTrial ? `<span style="color:var(--photon);">R$ ${priceVal}/mês</span>` : ''}
+                    <span style="${expInfo.urgent ? 'color:var(--amber);font-weight:700;' : ''}">${esc(expInfo.text)}</span>
+                    ${t.whatsapp ? `<span>📱 ${esc(t.whatsapp)}</span>` : ''}
+                  </div>
+                  ${buildTelemetryPills(t)}
+                </div>
+
+                <div class="tenant-actions">
+                  ${t.whatsapp ? `
+                    <div class="menu-wrap">
+                      <button type="button" class="btn btn-green btn-sm" data-act="toggle-menu" data-menu="wa-${esc(t.id)}">💬 WhatsApp ▾</button>
+                      <div class="dropdown-menu ${waMenuOpen ? 'open' : ''}">
+                        <button type="button" class="dd-item" data-act="wa-msg" data-id="${esc(t.id)}" data-tpl="direct">Conversa em branco<small>Abrir chat direto com ${esc(t.name)}</small></button>
+                        <button type="button" class="dd-item" data-act="wa-msg" data-id="${esc(t.id)}" data-tpl="welcome_trial">👋 Boas-vindas ao Teste<small>Perguntar se conseguiu testar as facas</small></button>
+                        <button type="button" class="dd-item" data-act="wa-msg" data-id="${esc(t.id)}" data-tpl="convert_trial">🚀 Converter Teste em Plano<small>Proposta R$ ${priceVal}/mês mantendo o IP</small></button>
+                        <button type="button" class="dd-item" data-act="wa-msg" data-id="${esc(t.id)}" data-tpl="expiring">⏳ Aviso de Vencimento<small>Lembrete cordial para renovar</small></button>
+                        <button type="button" class="dd-item" data-act="wa-msg" data-id="${esc(t.id)}" data-tpl="renewed">✅ Confirmação de Renovação<small>Avisar que já está renovado</small></button>
+                        <button type="button" class="dd-item" data-act="wa-msg" data-id="${esc(t.id)}" data-tpl="ip_updated">🔄 Novo IP Liberado<small>Avisar para atualizar a página do estúdio</small></button>
+                      </div>
+                    </div>
+                  ` : ''}
+
+                  ${st.isTrial ? `
+                    <button type="button" class="btn btn-green btn-sm" data-act="open-convert" data-id="${esc(t.id)}">Ativar Assinatura</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-act="renew" data-id="${esc(t.id)}" data-preset="+24h" title="Dar mais 24 horas de teste">+24h</button>
+                  ` : `
+                    <div class="menu-wrap">
+                      <button type="button" class="btn btn-primary btn-sm" data-act="toggle-menu" data-menu="rn-${esc(t.id)}">+ Renovar ▾</button>
+                      <div class="dropdown-menu ${renewMenuOpen ? 'open' : ''}">
+                        <button type="button" class="dd-item" data-act="renew" data-id="${esc(t.id)}" data-preset="+30d">+30 dias (Mensal)<small>Soma sem perder os dias atuais</small></button>
+                        <button type="button" class="dd-item" data-act="renew" data-id="${esc(t.id)}" data-preset="+90d">+90 dias (Trimestral)<small>Adiciona 3 meses na validade</small></button>
+                        <button type="button" class="dd-item" data-act="renew" data-id="${esc(t.id)}" data-preset="+365d">+1 ano (Anual)<small>Adiciona 365 dias na validade</small></button>
+                        <button type="button" class="dd-item" data-act="renew" data-id="${esc(t.id)}" data-preset="lifetime">♾ Sem data de validade<small>Acesso contínuo até pausar</small></button>
+                      </div>
+                    </div>
+                  `}
+
+                  <button type="button" class="btn btn-ghost btn-sm" data-act="toggle-edit" data-id="${esc(t.id)}">✏️ Editar</button>
+                  <button type="button" class="btn btn-ghost btn-sm" data-act="toggle-active" data-id="${esc(t.id)}" data-next="${!t.active}">${t.active ? 'Pausar' : 'Liberar'}</button>
+                  <button type="button" class="btn btn-red btn-sm" data-act="delete-tenant" data-id="${esc(t.id)}">Excluir</button>
+                </div>
+              </div>
+
+              <!-- Gaveta Inline de Edição Completa -->
+              <div class="inline-edit-box ${editOpen ? 'open' : ''}" id="edit-box-${esc(t.id)}">
+                <div class="edit-grid">
+                  <div>
+                    <label class="field-lbl mono">Cliente / Responsável</label>
+                    <input id="ed-name-${esc(t.id)}" value="${esc(t.name)}" />
+                  </div>
+                  <div>
+                    <label class="field-lbl mono">Gráfica / Empresa</label>
+                    <input id="ed-comp-${esc(t.id)}" value="${esc(t.company || '')}" />
+                  </div>
+                  <div>
+                    <label class="field-lbl mono">WhatsApp</label>
+                    <input id="ed-wa-${esc(t.id)}" value="${esc(t.whatsapp || '')}" placeholder="(31) 99999-9999" />
+                  </div>
+                  <div>
+                    <label class="field-lbl mono">Limite de Computadores</label>
+                    <input id="ed-max-${esc(t.id)}" type="number" min="1" max="500" value="${Number(t.max_machines) || 1}" />
+                  </div>
+                  <div>
+                    <label class="field-lbl mono">Valor Mensal (R$)</label>
+                    <input id="ed-price-${esc(t.id)}" type="number" min="0" value="${priceVal}" />
+                  </div>
+                  <div>
+                    <label class="field-lbl mono">Data de Validade (vazio = sem limite)</label>
+                    <input id="ed-exp-${esc(t.id)}" type="date" value="${esc(expDateInput)}" />
+                  </div>
+                </div>
+                <div style="margin-bottom:10px;">
+                  <label class="field-lbl mono">Observações Internas</label>
+                  <input id="ed-note-${esc(t.id)}" value="${esc(t.meta?.note || '')}" placeholder="Ex: PIX dia 15, contato do financeiro, histórico..." />
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <span class="mono" style="font-size:11px;color:var(--muted);">
+                    ${t.meta?.ip_history?.length ? `Última troca de IP: ${esc(t.meta.ip_history[0].old_ip)} → ${esc(t.meta.ip_history[0].new_ip)}` : 'Sem trocas de IP recentes'}
+                  </span>
+                  <div style="display:flex;gap:8px;">
+                    <button type="button" class="btn btn-ghost btn-sm" data-act="toggle-edit" data-id="${esc(t.id)}">Cancelar</button>
+                    <button type="button" class="btn btn-primary btn-sm" data-act="save-edit" data-id="${esc(t.id)}">Salvar Alterações</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Lista de Computadores (IPs) -->
+              <div class="ips-section">
+                ${(t.tenant_ips || []).map((ip) => {
+                  const online = isIpOnline(ip, t);
+                  const dev = t.meta?.devices?.[ip.ip_address] || {};
+                  const swapOpen = OPEN_SWAPS.has(ip.id);
+                  const modeTag = dev.mode === 'cep'
+                    ? '<span class="dev-tag cep">Plugin Illustrator</span>'
+                    : dev.mode === 'pwa'
+                      ? '<span class="dev-tag pwa">App Celular</span>'
+                      : dev.os
+                        ? `<span class="dev-tag">${esc(dev.os)} • ${esc(dev.browser || 'Web')}</span>`
+                        : '';
+
+                  return `
+                  <div class="ip-item ${online ? 'is-online' : ''}">
+                    <div class="mono" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;">
+                      <i class="${online ? 'live-dot' : 'off-dot'}"></i>
+                      <span class="ip-code">${esc(ip.ip_address)}</span>
+                      ${ip.label ? `<span style="color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;">• ${esc(ip.label)}</span>` : ''}
+                      ${dev.geo ? `<span style="color:var(--muted);font-size:11.5px;">(${esc(dev.geo)})</span>` : ''}
+                      ${modeTag}
+                      <span style="color:${online ? 'var(--green)' : 'var(--muted)'};font-size:12px;font-weight:${online ? '700' : '400'};">
+                        • ${online ? (dev.last_action ? `Online (${esc(dev.last_action)})` : 'Online agora') : `Visto ${esc(formatRelativeTime(ip.last_seen_at))}`}
+                      </span>
+                    </div>
+
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <button type="button" class="btn btn-ghost btn-xs" data-act="copy-ip" data-ip="${esc(ip.ip_address)}" title="Copiar IP">Copiar</button>
+                      <button type="button" class="btn btn-amber btn-xs" data-act="toggle-swap" data-ipid="${esc(ip.id)}">⇄ Trocar IP</button>
+                      <button type="button" class="btn btn-red btn-xs" data-act="delete-ip" data-ipid="${esc(ip.id)}" data-ip="${esc(ip.ip_address)}">Remover</button>
+                    </div>
+
+                    <!-- Troca de IP em 1 Clique -->
+                    <div class="swap-ip-box ${swapOpen ? 'open' : ''}" id="swap-box-${esc(ip.id)}">
+                      <div class="swap-row">
+                        <input id="swap-new-${esc(ip.id)}" class="mono" data-ip-validate="swap-warn-${esc(ip.id)}" placeholder="Cole o novo IP do cliente (ex: 189.40.12.88)" />
+                        <input id="swap-lbl-${esc(ip.id)}" value="${esc(ip.label || '')}" placeholder="Nome do computador" />
+                        <button type="button" class="btn btn-green btn-sm" data-act="confirm-swap" data-ipid="${esc(ip.id)}" data-tid="${esc(t.id)}">Salvar Novo IP</button>
+                        <button type="button" class="btn btn-ghost btn-sm" data-act="toggle-swap" data-ipid="${esc(ip.id)}">Cancelar</button>
+                      </div>
+                      <div class="quick-ip-chips">
+                        ${recentBlockedIps.map((bip) => `<button type="button" class="chip-pick mono" data-act="fill-input" data-target="swap-new-${esc(ip.id)}" data-val="${esc(bip)}">Usar IP barrado: ${esc(bip)}</button>`).join('')}
+                        ${ADMIN_IP ? `<button type="button" class="chip-pick mono" data-act="fill-input" data-target="swap-new-${esc(ip.id)}" data-val="${esc(ADMIN_IP)}">Usar meu IP (${esc(ADMIN_IP)})</button>` : ''}
+                      </div>
+                      <div id="swap-warn-${esc(ip.id)}" class="ip-warn-msg"></div>
+                    </div>
+                  </div>`;
+                }).join('')}
+
+                <!-- Adicionar Novo Computador (aberto automaticamente se houver vaga livre; colapsado se plano já estiver cheio) -->
+                ${(activeCount < t.max_machines || OPEN_ADD_IPS.has(t.id) || draftIp || draftLbl) ? `
+                  <div class="add-ip-row" id="add-box-${esc(t.id)}">
+                    <input id="ip-${esc(t.id)}" class="mono" data-draft-key="ip-${esc(t.id)}" data-ip-validate="add-warn-${esc(t.id)}" value="${esc(draftIp)}" placeholder="Liberar novo IP (ex: 177.55.224.155)" />
+                    <input id="lbl-${esc(t.id)}" data-draft-key="lbl-${esc(t.id)}" value="${esc(draftLbl)}" placeholder="Nome do PC (ex: Arte-Final 02)" />
+                    <button type="button" class="btn btn-ghost btn-sm" data-act="add-ip" data-id="${esc(t.id)}">+ Liberar computador</button>
+                  </div>
+                ` : `
+                  <div style="margin-top:2px;">
+                    <button type="button" class="btn btn-ghost btn-xs" data-act="expand-add-ip" data-id="${esc(t.id)}" style="opacity:0.78;">+ Liberar computador extra</button>
+                  </div>
+                `}
+                <div id="add-warn-${esc(t.id)}" class="ip-warn-msg"></div>
+              </div>
+
+              ${t.meta?.note ? `<div class="note-strip">📝 ${esc(t.meta.note)}</div>` : ''}
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      // ==================== VIEW 2: TABELAS DE BARRADOS & AUDITORIA ====================
+      function renderBlockedAndAudit() {
+        const blkBody = document.getElementById('blocked-tbody');
+        if (!BLOCKED_ATTEMPTS.length) {
+          blkBody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--steel);padding:26px;">Nenhuma tentativa barrada registrada recentemente.</td></tr>';
+        } else {
+          blkBody.innerHTML = BLOCKED_ATTEMPTS.map((b) => {
+            const reasonBadge = b.reason === 'TRIAL_EXPIRED'
+              ? '<span class="badge trial">Teste vencido</span>'
+              : b.reason === 'TRIAL_DISABLED'
+                ? '<span class="badge off">Testes pausados</span>'
+                : '<span class="badge off">Plano vencido/pausado</span>';
+
+            return `
+            <tr>
+              <td class="mono">
+                <strong style="color:var(--photon);">${esc(b.ip)}</strong>
+                ${b.geo ? `<div style="font-size:11px;color:var(--steel);">${esc(b.geo)}</div>` : ''}
+              </td>
+              <td>${reasonBadge}</td>
+              <td>${b.tenant_name ? esc(b.tenant_name) : '<span style="color:var(--muted);">Visitante novo</span>'}</td>
+              <td style="font-size:12px;color:var(--steel);">${esc(b.device || '—')}</td>
+              <td class="mono"><strong>${Number(b.count) || 1}x</strong></td>
+              <td style="font-size:12px;color:var(--steel);">${esc(formatRelativeTime(b.last_at))}</td>
+              <td>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-green btn-xs" data-act="assign-blocked-ip" data-ip="${esc(b.ip)}">⇄ Vincular a Cliente</button>
+                  ${b.tenant_id ? `<button type="button" class="btn btn-ghost btn-xs" data-act="renew" data-id="${esc(b.tenant_id)}" data-preset="+24h">+24h Teste</button>` : ''}
+                  <button type="button" class="btn btn-red btn-xs" data-act="dismiss-blocked" data-ip="${esc(b.ip)}">✕</button>
+                </div>
+              </td>
+            </tr>`;
+          }).join('');
+        }
+
+        const audBody = document.getElementById('audit-tbody');
+        const AUDIT_LABELS = {
+          CREATE_TENANT: 'Novo cliente',
+          UPDATE_TENANT: 'Cadastro editado',
+          CONVERT_TRIAL: 'Teste convertido',
+          BLOCK_TENANT: 'Acesso pausado',
+          UNBLOCK_TENANT: 'Acesso liberado',
+          DELETE_TENANT: 'Cliente excluído',
+          RENEW_TENANT: 'Renovação',
+          ADD_IP: 'PC liberado',
+          REPLACE_IP: 'Troca de IP',
+          DELETE_IP: 'PC removido',
+          UPDATE_SETTINGS: 'Configurações',
+          CLEANUP_TRIALS: 'Limpeza de testes',
+        };
+        if (!AUDIT_LOG.length) {
+          audBody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--steel);padding:24px;">Nenhuma ação registrada ainda.</td></tr>';
+        } else {
+          audBody.innerHTML = AUDIT_LOG.slice(0, 40).map((a) => `
+            <tr>
+              <td class="mono" style="font-size:12px;color:var(--steel);white-space:nowrap;">${esc(new Date(a.at).toLocaleString('pt-BR'))}</td>
+              <td><span class="badge on" style="font-size:10.5px;">${esc(AUDIT_LABELS[a.action] || a.action)}</span></td>
+              <td><strong>${esc(a.target_name || '—')}</strong></td>
+              <td style="color:var(--steel);">${esc(a.summary || '')}</td>
+            </tr>
+          `).join('');
+        }
+      }
+
+      // ==================== VIEW 3: CONFIGURAÇÕES DO PRODUTO ====================
+      function populateSettingsForm() {
+        document.getElementById('cfg-auto-trial').checked = Boolean(SETTINGS.auto_trial_enabled);
+        const th = String(SETTINGS.trial_hours || 72);
+        const selTh = document.getElementById('cfg-trial-hours');
+        if ([...selTh.options].some((o) => o.value === th)) selTh.value = th;
+
+        document.getElementById('cfg-trial-dxf').checked = Boolean(SETTINGS.trial_allow_dxf);
+        document.getElementById('cfg-trial-wm').checked = Boolean(SETTINGS.trial_watermark_html);
+
+        document.getElementById('cfg-wa').value = SETTINGS.whatsapp_number || '5531993305095';
+        document.getElementById('cfg-p1').value = SETTINGS.pricing?.[1] || 59;
+        document.getElementById('cfg-p2').value = SETTINGS.pricing?.[2] || 104;
+        document.getElementById('cfg-p3').value = SETTINGS.pricing?.[3] || 149;
+        document.getElementById('cfg-ent').value = SETTINGS.enterprise_label || 'Consultar valores';
+
+        const ann = SETTINGS.studio_announcement || {};
+        document.getElementById('cfg-ann-on').checked = Boolean(ann.enabled);
+        document.getElementById('cfg-ann-target').value = ann.target || 'all';
+        document.getElementById('cfg-ann-level').value = ann.level || 'info';
+        document.getElementById('cfg-ann-text').value = ann.text || '';
+        document.getElementById('cfg-ann-btn').value = ann.link_label || '';
+        document.getElementById('cfg-ann-url').value = ann.link_url || '';
+
+        document.getElementById('cfg-maint-on').checked = Boolean(SETTINGS.maintenance_mode);
+        document.getElementById('cfg-maint-msg').value = SETTINGS.maintenance_message || '';
+        document.getElementById('cfg-my-ip').textContent = ADMIN_IP || 'seu computador';
+      }
+
+      document.getElementById('btn-save-settings').addEventListener('click', async () => {
+        const btn = document.getElementById('btn-save-settings');
+        btn.disabled = true;
+        btn.textContent = 'Salvando...';
+        try {
+          const hours = Number(document.getElementById('cfg-trial-hours').value) || 72;
+          const nextSettings = {
+            auto_trial_enabled: document.getElementById('cfg-auto-trial').checked,
+            trial_hours: hours,
+            trial_days: Math.max(1, Math.ceil(hours / 24)),
+            trial_allow_dxf: document.getElementById('cfg-trial-dxf').checked,
+            trial_watermark_html: document.getElementById('cfg-trial-wm').checked,
+            whatsapp_number: document.getElementById('cfg-wa').value.trim(),
+            pricing: {
+              1: Number(document.getElementById('cfg-p1').value) || 59,
+              2: Number(document.getElementById('cfg-p2').value) || 104,
+              3: Number(document.getElementById('cfg-p3').value) || 149,
+            },
+            enterprise_label: document.getElementById('cfg-ent').value.trim() || 'Consultar valores',
+            studio_announcement: {
+              enabled: document.getElementById('cfg-ann-on').checked,
+              target: document.getElementById('cfg-ann-target').value,
+              level: document.getElementById('cfg-ann-level').value,
+              text: document.getElementById('cfg-ann-text').value.trim(),
+              link_label: document.getElementById('cfg-ann-btn').value.trim(),
+              link_url: document.getElementById('cfg-ann-url').value.trim(),
+            },
+            maintenance_mode: document.getElementById('cfg-maint-on').checked,
+            maintenance_message: document.getElementById('cfg-maint-msg').value.trim(),
+            admin_whitelist_ips: SETTINGS.admin_whitelist_ips || [],
+          };
+
+          const res = await api('POST', { action: 'update_settings', settings: nextSettings });
+          SETTINGS = res.settings;
+          AUDIT_LOG = res.audit_log || AUDIT_LOG;
+          renderMaintenanceBanner();
+          updateKpisAndCounts();
+          showToast('Configurações salvas e publicadas na Home e no Estúdio!');
+        } catch (e) {
+          showToast(e.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Salvar Configurações do Produto';
+        }
+      });
+
+      // ==================== EXPORTAÇÃO DE BACKUP (.JSON e .CSV) ====================
+      function triggerDownload(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const stamp = new Date().toISOString().slice(0, 10);
+        triggerDownload(
+          `vexor3d-backup-${stamp}.json`,
+          JSON.stringify({ exported_at: new Date().toISOString(), settings: SETTINGS, tenants: ALL_TENANTS }, null, 2),
+          'application/json'
+        );
+        showToast('Backup JSON baixado!');
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        const stamp = new Date().toISOString().slice(0, 10);
+        const header = ['Nome', 'Empresa', 'Status', 'WhatsApp', 'Computadores', 'Valor_Mensal', 'Validade', 'IPs_Liberados', 'Observacoes'];
+        const rows = ALL_TENANTS.map((t) => {
+          const st = classifyTenant(t);
+          const statusLbl = st.kind === 'active' ? 'Assinante' : st.kind === 'trial' ? 'Teste Gratis' : 'Vencido/Pausado';
+          const ips = (t.tenant_ips || []).map((i) => i.ip_address).join(' | ');
+          const cols = [
+            t.name || '',
+            t.company || '',
+            statusLbl,
+            t.whatsapp || '',
+            `${(t.tenant_ips || []).length}/${t.max_machines}`,
+            st.isTrial ? '0' : String(estimateTenantPrice(t)),
+            t.expires_at ? new Date(t.expires_at).toLocaleDateString('pt-BR') : 'Sem limite',
+            ips,
+            t.meta?.note || '',
+          ];
+          return cols.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(';');
+        });
+        triggerDownload(`vexor3d-clientes-${stamp}.csv`, '\uFEFF' + [header.join(';'), ...rows].join('\r\n'), 'text/csv;charset=utf-8');
+        showToast('Planilha CSV exportada!');
+      });
+
+      // ==================== NOVO CLIENTE (DRAWER 1 PASSO) ====================
+      function syncDefaultCreatePrice() {
+        const m = Number(document.getElementById('t-machines').value) || 1;
+        const p = SETTINGS.pricing || { 1: 59, 2: 104, 3: 149 };
+        const inp = document.getElementById('t-price');
+        if (!inp.dataset.touched) {
+          inp.value = p[m] || (p[3] + (m - 3) * 45);
+        }
+      }
+      document.getElementById('t-machines').addEventListener('change', () => {
+        delete document.getElementById('t-price').dataset.touched;
+        syncDefaultCreatePrice();
+      });
+      document.getElementById('t-price').addEventListener('input', function () {
+        this.dataset.touched = '1';
+      });
+
+      function toggleCreateDrawer(forceOpen) {
+        const d = document.getElementById('create-drawer');
+        const next = typeof forceOpen === 'boolean' ? forceOpen : !d.classList.contains('open');
+        d.classList.toggle('open', next);
+        if (next) {
+          switchView('ops');
+          syncDefaultCreatePrice();
+          setTimeout(() => document.getElementById('t-name').focus(), 40);
+        }
+      }
+
+      document.getElementById('btn-toggle-create').addEventListener('click', () => toggleCreateDrawer());
+      document.getElementById('btn-close-create').addEventListener('click', () => toggleCreateDrawer(false));
+
+      document.getElementById('t-ip').addEventListener('input', function () {
+        const clean = extractIpFromText(this.value);
+        if (clean && clean !== this.value.trim() && this.value.length > 16) this.value = clean;
+        validateIpFieldVisual(this, 'create-ip-warn');
+      });
+
+      function validateIpFieldVisual(inputEl, warnId) {
+        const warnEl = document.getElementById(warnId);
+        const val = inputEl.value.trim();
+        if (!val) {
+          inputEl.classList.remove('invalid-ip');
+          if (warnEl) warnEl.classList.remove('show');
+          return true;
+        }
+        const ip = extractIpFromText(val) || val;
+        if (isPrivateLanIp(ip)) {
+          inputEl.classList.add('invalid-ip');
+          if (warnEl) {
+            warnEl.textContent = `⚠️ ${ip} é um endereço interno de roteador (Wi-Fi/cabo local). Peça ao cliente o IP público que aparece na tela do /studio.`;
+            warnEl.classList.add('show');
+          }
+          return false;
+        }
+        inputEl.classList.remove('invalid-ip');
+        if (warnEl) warnEl.classList.remove('show');
+        return true;
+      }
+
+      document.getElementById('btn-submit-create').addEventListener('click', async () => {
+        const name = document.getElementById('t-name').value.trim();
+        if (!name) return showToast('Informe o nome do cliente.');
+        const ipInp = document.getElementById('t-ip');
+        const rawIp = ipInp.value.trim();
+        const cleanIp = rawIp ? (extractIpFromText(rawIp) || rawIp) : '';
+        if (cleanIp && !validateIpFieldVisual(ipInp, 'create-ip-warn')) return;
+
+        const btn = document.getElementById('btn-submit-create');
+        btn.disabled = true;
+        try {
+          const max_machines = Number(document.getElementById('t-machines').value) || 1;
+          const days = Number(document.getElementById('t-period').value);
+          const custom_price = document.getElementById('t-price').value;
+          await api('POST', {
+            action: 'create_tenant',
+            name,
+            company: document.getElementById('t-company').value.trim(),
+            whatsapp: document.getElementById('t-wa').value.trim(),
+            max_machines,
+            custom_price,
+            days: days > 0 ? days : 0,
+            initial_ip: cleanIp || undefined,
+            initial_ip_label: document.getElementById('t-ip-lbl').value.trim() || undefined,
+            note: document.getElementById('t-note').value.trim(),
+          });
+
+          ['t-name', 't-company', 't-wa', 't-ip', 't-ip-lbl', 't-note'].forEach((id) => {
+            document.getElementById(id).value = '';
+          });
+          delete document.getElementById('t-price').dataset.touched;
+          toggleCreateDrawer(false);
+          showToast(cleanIp ? 'Cliente cadastrado e computador já liberado!' : 'Cliente cadastrado com sucesso!');
+          loadSnapshot(false);
+        } catch (e) {
+          showToast(e.message);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // ==================== MENSAGENS CONTEXTUAIS DE WHATSAPP ====================
+      function buildContextualMessage(t, tplKey) {
+        const firstName = String(t.name || '').trim().split(/\s+/)[0] || 'tudo bem';
+        const companyPart = t.company && !t.company.startsWith('Avaliação') ? ` na ${t.company}` : '';
+        const pcs = Number(t.max_machines) || 1;
+        const price = estimateTenantPrice(t);
+        const expDate = t.expires_at ? new Date(t.expires_at).toLocaleDateString('pt-BR') : '';
+        const recentSwappedIp = t.meta?.ip_history?.[0]?.new_ip;
+        const sortedIps = [...(t.tenant_ips || [])].sort((a, b) => Date.parse(b.created_at || 0) - Date.parse(a.created_at || 0));
+        const firstIp = recentSwappedIp || sortedIps[0]?.ip_address || '';
+        const firstLbl = t.meta?.ip_history?.[0]?.label || sortedIps[0]?.label || 'seu computador';
+
+        switch (tplKey) {
+          case 'welcome_trial':
+            return `Olá ${firstName}! Vi que você iniciou o teste grátis do VEXOR 3D${companyPart}. Conseguiu testar o fechamento 3D das suas facas e a imposição? Qualquer dúvida me chama aqui!`;
+          case 'convert_trial':
+            return `Olá ${firstName}! Gostou de testar o VEXOR 3D${companyPart}? Posso ativar sua assinatura no plano de ${pcs} computador(es) (R$ ${price}/mês) mantendo o seu computador atual já liberado?`;
+          case 'expiring':
+            return `Olá ${firstName}, tudo bem? Passando para avisar que a assinatura do VEXOR 3D${companyPart} vence em ${expDate || 'breve'}. Podemos renovar por mais 30 dias para não parar o estúdio?`;
+          case 'renewed':
+            return `Tudo certo, ${firstName}! Assinatura do VEXOR 3D renovada com sucesso${expDate ? ' até ' + expDate : ''}. Bom trabalho e ótimos projetos!`;
+          case 'ip_updated':
+            return `Prontinho, ${firstName}! Já liberei o novo endereço (${firstIp}) em ${firstLbl}. Pode atualizar a página do Estúdio VEXOR 3D (https://vexor3d.vercel.app/studio) que já está funcionando!`;
+          default:
+            return '';
+        }
+      }
+
+      // ==================== DELEGAÇÃO DE EVENTOS GLOBAIS ====================
+      document.addEventListener('input', (e) => {
+        const t = e.target;
+        if (t.dataset && t.dataset.draftKey) {
+          DRAFT_VALUES.set(t.dataset.draftKey, t.value);
+        }
+        if (t.dataset && t.dataset.ipValidate) {
+          const clean = extractIpFromText(t.value);
+          if (clean && clean !== t.value.trim() && t.value.length > 16) t.value = clean;
+          validateIpFieldVisual(t, t.dataset.ipValidate);
+        }
+      });
+
+      document.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-act]');
+        if (!btn) {
+          if (OPEN_MENU_ID && !e.target.closest('.menu-wrap')) {
+            OPEN_MENU_ID = null;
+            document.querySelectorAll('.dropdown-menu.open').forEach((m) => m.classList.remove('open'));
+          }
+          return;
+        }
+
+        const act = btn.dataset.act;
+
+        if (act === 'reset-filters') {
+          document.getElementById('search-input').value = '';
+          setFilter('all');
+          return;
+        }
+
+        if (act === 'open-create-empty') {
+          toggleCreateDrawer(true);
+          return;
+        }
+
+        if (act === 'toggle-menu') {
+          const mId = btn.dataset.menu;
+          const nextOpen = OPEN_MENU_ID !== mId;
+          OPEN_MENU_ID = nextOpen ? mId : null;
+          document.querySelectorAll('.dropdown-menu.open').forEach((m) => m.classList.remove('open'));
+          if (nextOpen) {
+            btn.parentElement.querySelector('.dropdown-menu')?.classList.add('open');
+          }
+          return;
+        }
+
+        if (act === 'wa-msg') {
+          OPEN_MENU_ID = null;
+          document.querySelectorAll('.dropdown-menu.open').forEach((m) => m.classList.remove('open'));
+          const t = ALL_TENANTS.find((x) => x.id === btn.dataset.id);
+          if (!t || !t.whatsapp) return;
+          const text = buildContextualMessage(t, btn.dataset.tpl);
+          const url = buildWhatsAppUrl(t.whatsapp, text);
+          if (url) window.open(url, '_blank', 'noopener');
+          return;
+        }
+
+        if (act === 'toggle-edit') {
+          const id = btn.dataset.id;
+          const box = document.getElementById('edit-box-' + id);
+          const willOpen = !OPEN_EDITS.has(id);
+          if (willOpen) OPEN_EDITS.add(id);
+          else OPEN_EDITS.delete(id);
+          if (box) {
+            box.classList.toggle('open', willOpen);
+            if (willOpen) setTimeout(() => document.getElementById('ed-name-' + id)?.focus(), 20);
+          }
+          return;
+        }
+
+        if (act === 'save-edit') {
+          const id = btn.dataset.id;
+          const name = document.getElementById('ed-name-' + id).value.trim();
+          if (!name) return showToast('O nome não pode ficar vazio.');
+          const expInp = document.getElementById('ed-exp-' + id);
+          const payload = {
+            action: 'update_tenant',
+            id,
+            name,
+            company: document.getElementById('ed-comp-' + id).value.trim(),
+            whatsapp: document.getElementById('ed-wa-' + id).value.trim(),
+            max_machines: Number(document.getElementById('ed-max-' + id).value) || 1,
+            custom_price: document.getElementById('ed-price-' + id).value,
+            note: document.getElementById('ed-note-' + id).value.trim(),
+          };
+          if (expInp && expInp.value !== expInp.defaultValue) {
+            payload.expires_at = expInp.value || null;
+          }
+          btn.disabled = true;
+          try {
+            await api('POST', payload);
+            OPEN_EDITS.delete(id);
+            showToast('Cadastro atualizado!');
+            loadSnapshot(false);
+          } catch (err) {
+            showToast(err.message);
+            btn.disabled = false;
+          }
+          return;
+        }
+
+        if (act === 'renew') {
+          OPEN_MENU_ID = null;
+          const id = btn.dataset.id;
+          const preset = btn.dataset.preset;
+          btn.disabled = true;
+          try {
+            const res = await api('POST', { action: 'renew_tenant', id, preset });
+            const expTxt = res.tenant?.expires_at
+              ? new Date(res.tenant.expires_at).toLocaleDateString('pt-BR')
+              : 'Sem data de validade';
+            showToast(`Renovado! Nova validade: ${expTxt}`);
+            loadSnapshot(false);
+          } catch (err) {
+            showToast(err.message);
+            btn.disabled = false;
+          }
+          return;
+        }
+
+        if (act === 'toggle-active') {
+          const id = btn.dataset.id;
+          const next = btn.dataset.next === 'true';
+          try {
+            await api('POST', { action: 'update_tenant', id, active: next });
+            showToast(next ? 'Acesso do cliente liberado!' : 'Acesso do cliente pausado.');
+            loadSnapshot(false);
+          } catch (err) { showToast(err.message); }
+          return;
+        }
+
+        if (act === 'delete-tenant') {
+          const id = btn.dataset.id;
+          const t = ALL_TENANTS.find((x) => x.id === id);
+          if (!confirm(`Excluir permanentemente "${t?.name || 'este registro'}" e todos os computadores dele?`)) return;
+          try {
+            await api('POST', { action: 'delete_tenant', id });
+            showToast('Registro excluído.');
+            loadSnapshot(false);
+          } catch (err) { showToast(err.message); }
+          return;
+        }
+
+        if (act === 'copy-ip') {
+          try {
+            await navigator.clipboard.writeText(btn.dataset.ip);
+            showToast(`IP ${btn.dataset.ip} copiado!`);
+          } catch {
+            showToast(btn.dataset.ip);
+          }
+          return;
+        }
+
+        if (act === 'toggle-swap') {
+          const ipId = btn.dataset.ipid;
+          const box = document.getElementById('swap-box-' + ipId);
+          const willOpen = !OPEN_SWAPS.has(ipId);
+          if (willOpen) OPEN_SWAPS.add(ipId);
+          else OPEN_SWAPS.delete(ipId);
+          if (box) {
+            box.classList.toggle('open', willOpen);
+            if (willOpen) setTimeout(() => document.getElementById('swap-new-' + ipId)?.focus(), 25);
+          }
+          return;
+        }
+
+        if (act === 'fill-input') {
+          const inp = document.getElementById(btn.dataset.target);
+          if (inp) {
+            inp.value = btn.dataset.val;
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+            inp.focus();
+          }
+          return;
+        }
+
+        if (act === 'confirm-swap') {
+          const ipId = btn.dataset.ipid;
+          const tenantId = btn.dataset.tid;
+          const inp = document.getElementById('swap-new-' + ipId);
+          const lbl = document.getElementById('swap-lbl-' + ipId).value.trim();
+          const newIp = extractIpFromText(inp.value) || inp.value.trim();
+          if (!newIp) return showToast('Cole o novo endereço IP.');
+          if (!validateIpFieldVisual(inp, 'swap-warn-' + ipId)) return;
+
+          btn.disabled = true;
+          try {
+            await api('POST', { action: 'replace_ip', ip_id: ipId, tenant_id: tenantId, new_ip: newIp, label: lbl });
+            OPEN_SWAPS.delete(ipId);
+            showToast(`IP atualizado para ${newIp}!`);
+            loadSnapshot(false);
+          } catch (err) {
+            showToast(err.message);
+            btn.disabled = false;
+          }
+          return;
+        }
+
+        if (act === 'expand-add-ip') {
+          const id = btn.dataset.id;
+          OPEN_ADD_IPS.add(id);
+          renderTenants();
+          setTimeout(() => document.getElementById('ip-' + id)?.focus(), 25);
+          return;
+        }
+
+        if (act === 'add-ip') {
+          const tenantId = btn.dataset.id;
+          const inp = document.getElementById('ip-' + tenantId);
+          const lblInp = document.getElementById('lbl-' + tenantId);
+          const ip_address = extractIpFromText(inp.value) || inp.value.trim();
+          const label = lblInp.value.trim();
+          if (!ip_address) return showToast('Informe o endereço IP do computador.');
+          if (!validateIpFieldVisual(inp, 'add-warn-' + tenantId)) return;
+
+          btn.disabled = true;
+          try {
+            await api('POST', { action: 'add_ip', tenant_id: tenantId, ip_address, label });
+            DRAFT_VALUES.delete('ip-' + tenantId);
+            DRAFT_VALUES.delete('lbl-' + tenantId);
+            showToast('Computador liberado!');
+            loadSnapshot(false);
+          } catch (err) {
+            if (err.data && err.data.limit_reached) {
+              const up = confirm(`${err.message}\n\nDeseja aumentar o limite deste cliente para ${err.data.current_max + 1} computadores e já liberar este IP agora?`);
+              if (up) {
+                try {
+                  await api('POST', { action: 'add_ip', tenant_id: tenantId, ip_address, label, auto_upgrade: true });
+                  DRAFT_VALUES.delete('ip-' + tenantId);
+                  DRAFT_VALUES.delete('lbl-' + tenantId);
+                  showToast('Plano ampliado e computador liberado!');
+                  loadSnapshot(false);
+                  return;
+                } catch (e2) { showToast(e2.message); }
+              }
+            } else {
+              showToast(err.message);
+            }
+            btn.disabled = false;
+          }
+          return;
+        }
+
+        if (act === 'delete-ip') {
+          if (!confirm(`Remover o computador ${btn.dataset.ip}? Ele perderá o acesso ao estúdio na hora.`)) return;
+          try {
+            await api('POST', { action: 'delete_ip', id: btn.dataset.ipid });
+            showToast('Computador removido.');
+            loadSnapshot(false);
+          } catch (err) { showToast(err.message); }
+          return;
+        }
+
+        if (act === 'open-convert') {
+          openConvertModal(btn.dataset.id);
+          return;
+        }
+
+        if (act === 'assign-blocked-ip') {
+          openAssignIpModal(btn.dataset.ip);
+          return;
+        }
+
+        if (act === 'dismiss-blocked') {
+          try {
+            await api('POST', { action: 'clear_blocked_attempts', ip: btn.dataset.ip });
+            loadSnapshot(false);
+          } catch (err) { showToast(err.message); }
+        }
+      });
+
+      // ==================== MODAL: CONVERTER TESTE EM ASSINANTE ====================
+      function openConvertModal(id) {
+        const t = ALL_TENANTS.find((x) => x.id === id);
+        if (!t) return;
+        document.getElementById('conv-id').value = id;
+        document.getElementById('conv-name').value = String(t.name || '').startsWith('Teste Grátis') ? '' : (t.name || '');
+        document.getElementById('conv-company').value = String(t.company || '').startsWith('Avaliação') ? '' : (t.company || '');
+        document.getElementById('conv-wa').value = t.whatsapp || '';
+        document.getElementById('conv-machines').value = '1';
+        document.getElementById('conv-price').value = SETTINGS.pricing?.[1] || 59;
+        document.getElementById('conv-days').value = '30';
+        document.getElementById('conv-note').value = t.meta?.note || '';
+        document.getElementById('convert-modal').classList.add('open');
+        setTimeout(() => document.getElementById('conv-name').focus(), 40);
+      }
+
+      document.getElementById('conv-machines').addEventListener('change', function () {
+        const m = Number(this.value) || 1;
+        const p = SETTINGS.pricing || { 1: 59, 2: 104, 3: 149 };
+        document.getElementById('conv-price').value = p[m] || (p[3] + (m - 3) * 45);
+      });
+
+      document.getElementById('btn-cancel-conv').addEventListener('click', () => {
+        document.getElementById('convert-modal').classList.remove('open');
+      });
+
+      document.getElementById('btn-confirm-conv').addEventListener('click', async () => {
+        const id = document.getElementById('conv-id').value;
+        const name = document.getElementById('conv-name').value.trim();
+        if (!name) return showToast('Informe o nome do cliente.');
+        const company = document.getElementById('conv-company').value.trim();
+        const whatsapp = document.getElementById('conv-wa').value.trim();
+        const max_machines = Number(document.getElementById('conv-machines').value) || 1;
+        const custom_price = document.getElementById('conv-price').value;
+        const days = Number(document.getElementById('conv-days').value);
+        const note = document.getElementById('conv-note').value.trim();
+
+        let expires_at = null;
+        if (days > 0) {
+          const brt = new Date(Date.now() + days * 86400000 - 3 * 3600000);
+          expires_at = brt.toISOString().slice(0, 10);
+        }
+
+        const btn = document.getElementById('btn-confirm-conv');
+        btn.disabled = true;
+        try {
+          await api('POST', {
+            action: 'update_tenant',
+            id,
+            name,
+            company: company || null,
+            whatsapp: whatsapp || null,
+            max_machines,
+            plan_label: max_machines === 1 ? '1 Computador' : `${max_machines} Computadores`,
+            custom_price,
+            active: true,
+            expires_at,
+            kind: 'active',
+            converted_from_trial: true,
+            note,
+          });
+          document.getElementById('convert-modal').classList.remove('open');
+          showToast('Assinatura ativada com sucesso!');
+          loadSnapshot(false);
+        } catch (e) {
+          showToast(e.message);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // ==================== MODAL: VINCULAR IP BARRADO / SMART PASTE ====================
+      function openAssignIpModal(ip) {
+        const subscribers = ALL_TENANTS.filter((t) => !classifyTenant(t).isTrial);
+        if (!subscribers.length) {
+          // Se não houver nenhum assinante cadastrado, abre direto o cadastro de Novo Cliente já com este IP!
+          toggleCreateDrawer(true);
+          document.getElementById('t-ip').value = ip;
+          return;
+        }
+        document.getElementById('assign-ip-val').textContent = ip;
+        const tSel = document.getElementById('assign-tenant-sel');
+        tSel.innerHTML = subscribers.map((t) => `<option value="${esc(t.id)}">${esc(t.name)}${t.company ? ' • ' + esc(t.company) : ''} (${(t.tenant_ips || []).length}/${t.max_machines} PCs)</option>`).join('');
+
+        const syncModes = () => {
+          const chosen = ALL_TENANTS.find((x) => x.id === tSel.value);
+          const mSel = document.getElementById('assign-mode-sel');
+          const opts = [];
+          (chosen?.tenant_ips || []).forEach((item) => {
+            opts.push(`<option value="swap:${esc(item.id)}">⇄ Substituir IP antigo ${esc(item.ip_address)}${item.label ? ' (' + esc(item.label) + ')' : ''}</option>`);
+          });
+          opts.push('<option value="add">+ Adicionar como novo computador extra</option>');
+          mSel.innerHTML = opts.join('');
+          const firstLbl = chosen?.tenant_ips?.[0]?.label || 'PC Pré-Impressão';
+          document.getElementById('assign-label-inp').value = firstLbl;
+        };
+        tSel.onchange = syncModes;
+        syncModes();
+        document.getElementById('assign-ip-modal').classList.add('open');
+      }
+
+      document.getElementById('btn-cancel-assign').addEventListener('click', () => {
+        document.getElementById('assign-ip-modal').classList.remove('open');
+      });
+
+      document.getElementById('btn-confirm-assign').addEventListener('click', async () => {
+        const ip = document.getElementById('assign-ip-val').textContent.trim();
+        const tenant_id = document.getElementById('assign-tenant-sel').value;
+        const mode = document.getElementById('assign-mode-sel').value;
+        const label = document.getElementById('assign-label-inp').value.trim();
+
+        const btn = document.getElementById('btn-confirm-assign');
+        btn.disabled = true;
+        try {
+          if (mode.startsWith('swap:')) {
+            const ip_id = mode.slice(5);
+            await api('POST', { action: 'replace_ip', ip_id, tenant_id, new_ip: ip, label });
+          } else {
+            await api('POST', { action: 'add_ip', tenant_id, ip_address: ip, label, auto_upgrade: true });
+          }
+          document.getElementById('assign-ip-modal').classList.remove('open');
+          document.getElementById('search-input').value = '';
+          showToast(`IP ${ip} liberado na hora!`);
+          switchView('ops');
+          loadSnapshot(false);
+        } catch (e) {
+          showToast(e.message);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Botões do Smart Paste Bar
+      document.getElementById('btn-sp-assign').addEventListener('click', () => {
+        const ip = document.getElementById('sp-ip').textContent.trim();
+        if (ip) openAssignIpModal(ip);
+      });
+      document.getElementById('btn-sp-create').addEventListener('click', () => {
+        const ip = document.getElementById('sp-ip').textContent.trim();
+        document.getElementById('search-input').value = '';
+        renderTenants();
+        toggleCreateDrawer(true);
+        document.getElementById('t-ip').value = ip;
+      });
+
+      // ==================== FILTROS, ORDENAÇÃO & LIMPEZA ====================
+      function setFilter(f) {
+        ACTIVE_FILTER = f;
+        document.querySelectorAll('#filter-tabs .tab-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.filter === f);
+        });
+        renderTenants();
+      }
+
+      document.querySelectorAll('#filter-tabs .tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setFilter(btn.dataset.filter));
+      });
+      document.getElementById('sort-select').addEventListener('change', function () {
+        ACTIVE_SORT = this.value;
+        renderTenants();
+      });
+      document.getElementById('search-input').addEventListener('input', () => {
+        if (ACTIVE_VIEW !== 'ops') switchView('ops');
+        renderTenants();
+      });
+
+      document.getElementById('btn-cleanup-trials').addEventListener('click', async () => {
+        if (!confirm('Remover da lista todos os registros de Teste Grátis que já venceram ou foram bloqueados?\n(Seus clientes assinantes NÃO serão afetados.)')) return;
+        try {
+          const res = await api('POST', { action: 'cleanup_expired_trials', older_than_days: 0 });
+          showToast(`${res.deleted_count} teste(s) vencido(s) removido(s)!`);
+          loadSnapshot(false);
+        } catch (e) { showToast(e.message); }
+      });
+
+      document.getElementById('btn-clear-all-blocked').addEventListener('click', async () => {
+        if (!BLOCKED_ATTEMPTS.length) return;
+        if (!confirm('Limpar toda a lista de tentativas barradas?')) return;
+        try {
+          await api('POST', { action: 'clear_blocked_attempts', all: true });
+          showToast('Lista limpa.');
+          loadSnapshot(false);
+        } catch (e) { showToast(e.message); }
+      });
+
+      // ==================== ATALHOS DE TECLADO DE PRODUTIVIDADE ====================
+      // Submissão rápida com Enter em qualquer formulário inline ou modal + fechar modal clicando fora
+      ['convert-modal', 'assign-ip-modal'].forEach((mid) => {
+        document.getElementById(mid).addEventListener('click', (ev) => {
+          if (ev.target.id === mid) ev.currentTarget.classList.remove('open');
+        });
+      });
+
+      document.querySelectorAll('.kpi-card.clickable').forEach((card) => {
+        card.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            card.click();
           }
         });
       });
-      if (!onlineEntries.length) {
-        box.style.display = 'none';
-        list.innerHTML = '';
-        return;
-      }
-      box.style.display = 'block';
-      list.innerHTML = onlineEntries.map(({ tenant, ip, isTrial }) => `
-        <div class="live-pill">
-          <i class="live-dot"></i>
-          <strong>${tenant.name}</strong>
-          ${ip.label ? `<small>• ${ip.label}</small>` : ''}
-          <small class="mono">(${ip.ip_address})</small>
-          <small style="color:${isTrial ? 'var(--amber)' : 'var(--green)'};font-weight:700;">${isTrial ? 'Teste' : 'Assinante'}</small>
-        </div>
-      `).join('');
-    }
 
-    function setFilter(filter) {
-      ACTIVE_FILTER = filter;
-      document.querySelectorAll('#filter-tabs .tab-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.filter === filter);
-      });
-      renderTenants();
-    }
-
-    function renderTenants() {
-      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
-      const filtered = ALL_TENANTS.filter(t => {
-        const st = classifyTenant(t);
-        if (ACTIVE_FILTER === 'online') {
-          if (!isTenantOnline(t)) return false;
-        } else if (ACTIVE_FILTER !== 'all' && st.kind !== ACTIVE_FILTER) {
-          return false;
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey && e.target?.tagName === 'INPUT' && e.target.id !== 'search-input') {
+          const el = e.target;
+          const swapBox = el.closest('.swap-ip-box');
+          if (swapBox) { e.preventDefault(); swapBox.querySelector('[data-act="confirm-swap"]')?.click(); return; }
+          const addRow = el.closest('.add-ip-row');
+          if (addRow) { e.preventDefault(); addRow.querySelector('[data-act="add-ip"]')?.click(); return; }
+          const editBox = el.closest('.inline-edit-box');
+          if (editBox) { e.preventDefault(); editBox.querySelector('[data-act="save-edit"]')?.click(); return; }
+          if (el.closest('#create-drawer')) { e.preventDefault(); document.getElementById('btn-submit-create')?.click(); return; }
+          if (el.closest('#convert-modal')) { e.preventDefault(); document.getElementById('btn-confirm-conv')?.click(); return; }
+          if (el.closest('#assign-ip-modal')) { e.preventDefault(); document.getElementById('btn-confirm-assign')?.click(); return; }
         }
-        if (!q) return true;
-        const ipStr = (t.tenant_ips || []).map(i => i.ip_address + ' ' + (i.label || '')).join(' ').toLowerCase();
-        return (
-          (t.name || '').toLowerCase().includes(q) ||
-          (t.company || '').toLowerCase().includes(q) ||
-          (t.whatsapp || '').toLowerCase().includes(q) ||
-          ipStr.includes(q)
-        );
+
+        const tag = document.activeElement?.tagName;
+        const inInput = tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
+
+        if ((e.key === '/' && !inInput) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+          e.preventDefault();
+          const s = document.getElementById('search-input');
+          s.focus();
+          s.select();
+          return;
+        }
+        if (e.key === 'Escape') {
+          document.getElementById('convert-modal').classList.remove('open');
+          document.getElementById('assign-ip-modal').classList.remove('open');
+          toggleCreateDrawer(false);
+          OPEN_MENU_ID = null;
+          OPEN_EDITS.clear();
+          OPEN_SWAPS.clear();
+          if (document.activeElement === document.getElementById('search-input') && document.getElementById('search-input').value) {
+            document.getElementById('search-input').value = '';
+          }
+          renderTenants();
+          return;
+        }
+        if (inInput || !ADMIN_TOKEN) return;
+
+        if (e.key.toLowerCase() === 'n') {
+          e.preventDefault();
+          toggleCreateDrawer(true);
+        } else if (e.key.toLowerCase() === 'r') {
+          e.preventDefault();
+          loadSnapshot(false);
+          showToast('Painel atualizado!');
+        } else if (e.key === '1') {
+          switchView('ops');
+        } else if (e.key === '2') {
+          switchView('blocked');
+        } else if (e.key === '3') {
+          switchView('system');
+        }
       });
 
-      const el = document.getElementById('tenants-list');
-      if (!filtered.length) {
-        el.innerHTML = '<div class="chassis"><div class="core" style="padding:28px;text-align:center;color:var(--muted);">Nenhum registro encontrado neste filtro.</div></div>';
-        return;
+      // Auto-boot se já houver token HMAC válido na sessão
+      if (ADMIN_TOKEN) {
+        enterDashboard();
       }
-
-      el.innerHTML = filtered.map(t => {
-        const st = classifyTenant(t);
-        const activeCount = (t.tenant_ips || []).filter(i => i.active).length;
-        const waClean = (t.whatsapp || '').replace(/\D/g, '');
-        return `
-        <div class="chassis">
-          <div class="core tenant-core">
-            <div class="tenant-top">
-              <div>
-                <div class="tenant-name">
-                  ${t.name} ${t.company ? '<span style="color:var(--steel);font-weight:500;">• ' + t.company + '</span>' : ''}
-                  ${getStatusBadge(t)}
-                </div>
-                <div class="tenant-meta mono">
-                  <span>PLANO: ${t.plan_label} (${activeCount}/${t.max_machines} IPs)</span>
-                  ${t.whatsapp ? `<span>WA: ${t.whatsapp}</span>` : ''}
-                  <span>${t.expires_at ? 'EXPIRA: ' + new Date(t.expires_at).toLocaleString('pt-BR') : 'SEM EXPIRAÇÃO'}</span>
-                </div>
-              </div>
-              <div style="display:flex;gap:7px;flex-wrap:wrap;">
-                ${waClean ? `<a href="https://wa.me/55${waClean}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">WhatsApp ↗</a>` : ''}
-                ${st.isTrial ? `<button class="btn btn-green btn-sm" onclick="openConvertModal('${t.id}', '${(t.name||'').replace(/'/g,'')}')">Ativar Assinatura</button>` : ''}
-                <button class="btn btn-ghost btn-sm" onclick="toggleTenant('${t.id}', ${!t.active})">${t.active ? 'Bloquear' : 'Desbloquear'}</button>
-                <button class="btn btn-red btn-sm" onclick="deleteTenant('${t.id}')">Excluir</button>
-              </div>
-            </div>
-
-            <div class="add-ip-row">
-              <input id="ip-${t.id}" class="mono" placeholder="Novo endereço (ex: 177.55.224.155)" />
-              <input id="lbl-${t.id}" placeholder="Nome (ex: PC Pré-Impressão)" />
-              <button class="btn btn-green btn-sm" onclick="addIp('${t.id}')">+ Liberar computador</button>
-            </div>
-
-            ${(t.tenant_ips || []).map(ip => {
-              const online = isIpOnline(ip, t);
-              return `
-              <div class="ip-item" style="${online ? 'border-color:rgba(0,229,153,0.4);background:rgba(0,229,153,0.05);' : ''}">
-                <div class="mono" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <i class="${online ? 'live-dot' : 'off-dot'}" title="${online ? 'Online agora' : 'Offline'}"></i>
-                  <span class="ip-code">${ip.ip_address}</span>
-                  ${ip.label ? '<span style="color:var(--steel);">• ' + ip.label + '</span>' : ''}
-                  <span style="color:${online ? 'var(--green)' : 'var(--muted)'};font-size:12px;font-weight:${online ? '700' : '400'};">
-                    • ${online ? 'Online agora' : 'Visto ' + formatRelativeSeen(ip.last_seen_at)}
-                  </span>
-                </div>
-                <button class="btn btn-red btn-sm" onclick="deleteIp('${ip.id}')">Remover</button>
-              </div>`;
-            }).join('')}
-          </div>
-        </div>`;
-      }).join('');
-    }
-
-    document.querySelectorAll('#filter-tabs .tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => setFilter(btn.dataset.filter));
-    });
-    document.getElementById('search-input').addEventListener('input', renderTenants);
-
-    function openConvertModal(id, currentName) {
-      document.getElementById('conv-id').value = id;
-      document.getElementById('conv-name').value = currentName.startsWith('Teste Grátis') ? '' : currentName;
-      document.getElementById('conv-wa').value = '';
-      document.getElementById('convert-modal').classList.add('open');
-    }
-    function closeConvertModal() {
-      document.getElementById('convert-modal').classList.remove('open');
-    }
-    async function confirmConvert() {
-      const id = document.getElementById('conv-id').value;
-      const name = document.getElementById('conv-name').value.trim();
-      const whatsapp = document.getElementById('conv-wa').value.trim();
-      const max_machines = Number(document.getElementById('conv-machines').value) || 1;
-      const days = Number(document.getElementById('conv-days').value);
-      if (!name) return showToast('Informe o nome do cliente.');
-      const expires_at = days > 0 ? new Date(Date.now() + days * 86400000).toISOString() : null;
-      try {
-        await api('POST', {
-          action: 'update_tenant', id, name, company: 'Assinante VEXOR 3D',
-          whatsapp: whatsapp || null, max_machines, plan_label: max_machines + ' Máquina(s)',
-          active: true, expires_at, notes: 'CONVERTED_FROM_TRIAL'
-        });
-        closeConvertModal();
-        showToast('Assinatura ativada com sucesso!');
-        loadTenants();
-      } catch (e) { showToast(e.message); }
-    }
-
-    async function createTenant() {
-      const name = document.getElementById('t-name').value.trim();
-      const company = document.getElementById('t-company').value.trim();
-      const whatsapp = document.getElementById('t-wa').value.trim();
-      const max_machines = Number(document.getElementById('t-machines').value);
-      const expires_at = document.getElementById('t-expires').value || null;
-      if (!name) return showToast('Informe o nome do cliente.');
-      try {
-        await api('POST', { action: 'create_tenant', name, company, whatsapp, max_machines, plan_label: max_machines + ' Máquina(s)', expires_at });
-        document.getElementById('t-name').value = '';
-        document.getElementById('t-company').value = '';
-        document.getElementById('t-wa').value = '';
-        showToast('Cliente cadastrado!');
-        loadTenants();
-      } catch (e) { showToast(e.message); }
-    }
-
-    async function toggleTenant(id, active) {
-      await api('POST', { action: 'update_tenant', id, active });
-      showToast(active ? 'Cliente desbloqueado.' : 'Cliente bloqueado.');
-      loadTenants();
-    }
-
-    async function deleteTenant(id) {
-      if (!confirm('Excluir este registro e todos os seus IPs?')) return;
-      await api('POST', { action: 'delete_tenant', id });
-      showToast('Registro excluído.');
-      loadTenants();
-    }
-
-    async function addIp(tenant_id) {
-      const ip_address = document.getElementById('ip-' + tenant_id).value.trim();
-      const label = document.getElementById('lbl-' + tenant_id).value.trim();
-      if (!ip_address) return showToast('Informe o endereço IP.');
-      try {
-        await api('POST', { action: 'add_ip', tenant_id, ip_address, label });
-        showToast('IP liberado com sucesso!');
-        loadTenants();
-      } catch (e) { showToast(e.message); }
-    }
-
-    async function deleteIp(id) {
-      await api('POST', { action: 'delete_ip', id });
-      showToast('IP removido.');
-      loadTenants();
-    }
-
-    if (ADMIN_USER && ADMIN_PWD) {
-      api('GET').then(enterDashboard).catch(() => {});
-    }
+    })();
   </script>
 </body>
 </html>
