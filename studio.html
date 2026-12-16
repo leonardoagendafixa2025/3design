@@ -1407,8 +1407,21 @@ body.cep-mode canvas#gl { width: 100% !important; height: 100% !important; displ
         window.__VEXOR_IP__ = d.ip || '';
         if (d.whatsapp_number) window.__VEXOR_WA__ = d.whatsapp_number;
         if (d.policies) window.__VEXOR_POLICIES__ = d.policies;
+        window.__VEXOR_IS_TRIAL__ = Boolean(d.is_trial);
+        window.__VEXOR_TRIAL_WM__ = Boolean(d.is_trial && (!d.policies || d.policies.watermark_html !== false));
         overlay.remove();
         if (d.is_trial) showTrialBanner(d);
+        if (window.__VEXOR_TRIAL_WM__) {
+          var p3d = document.querySelector('.pane3d');
+          if (p3d && !document.getElementById('vx-trial-wm')) {
+            var wm = document.createElement('div');
+            wm.id = 'vx-trial-wm';
+            wm.setAttribute('aria-hidden', 'true');
+            wm.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:12;overflow:hidden;opacity:.22;background-image:url("data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="260" height="160"><text x="130" y="88" text-anchor="middle" transform="rotate(-26 130 80)" font-family="system-ui,sans-serif" font-weight="800" font-size="16" fill="#0f172a" letter-spacing="2">VEXOR 3D • TESTE GRÁTIS</text></svg>') + '");background-repeat:repeat;';
+            p3d.appendChild(wm);
+          }
+          if (typeof window.__vexorRefreshWatermark === 'function') window.__vexorRefreshWatermark();
+        }
         if (d.announcement) renderStudioAnnouncement(d.announcement);
         startPresenceHeartbeat();
       } else {
@@ -2442,7 +2455,31 @@ function Viewer3D(canvas) {
       }
     },
     setView(yaw, pitch) { cam.rot = mul(R([1, 0, 0], pitch), R([0, 1, 0], yaw)); cam.dist = 2.7; cam.panX = 0; cam.panY = 0; draw(); },
-    snapshot() { render(); return canvas.toDataURL('image/png'); }
+    snapshot() {
+      render();
+      if (!window.__VEXOR_TRIAL_WM__) return canvas.toDataURL('image/png');
+      const out = document.createElement('canvas');
+      out.width = canvas.width; out.height = canvas.height;
+      const g = out.getContext('2d');
+      g.drawImage(canvas, 0, 0);
+      g.save();
+      g.translate(out.width / 2, out.height / 2);
+      g.rotate(-0.45);
+      const fs = Math.max(18, Math.round(out.width * 0.026));
+      g.font = `800 ${fs}px system-ui, -apple-system, sans-serif`;
+      g.textAlign = 'center';
+      const stepX = fs * 16, stepY = fs * 6.5;
+      for (let y = -out.height; y <= out.height; y += stepY) {
+        for (let x = -out.width; x <= out.width; x += stepX) {
+          g.fillStyle = 'rgba(255,255,255,0.22)';
+          g.fillText('VEXOR 3D • TESTE GRÁTIS', x + 1, y + 1);
+          g.fillStyle = 'rgba(15,23,42,0.22)';
+          g.fillText('VEXOR 3D • TESTE GRÁTIS', x, y);
+        }
+      }
+      g.restore();
+      return out.toDataURL('image/png');
+    }
   };
 }
 
@@ -4277,7 +4314,27 @@ function compor(f) {
     g.stroke();
     g.restore();
   }
+  /* Marca d'água automática na textura 3D quando o usuário está no Teste Grátis */
+  if (window.__VEXOR_TRIAL_WM__) {
+    g.save();
+    g.translate(c.width / 2, c.height / 2);
+    g.rotate(-0.48);
+    const fs = Math.max(20, Math.round(c.width * 0.028));
+    g.font = `800 ${fs}px system-ui, -apple-system, sans-serif`;
+    g.textAlign = 'center';
+    const stepX = fs * 15, stepY = fs * 6.2;
+    for (let y = -c.height; y <= c.height; y += stepY) {
+      for (let x = -c.width; x <= c.width; x += stepX) {
+        g.fillStyle = 'rgba(255,255,255,0.20)';
+        g.fillText('VEXOR 3D • TESTE GRÁTIS', x + 1.5, y + 1.5);
+        g.fillStyle = 'rgba(15,23,42,0.18)';
+        g.fillText('VEXOR 3D • TESTE GRÁTIS', x, y);
+      }
+    }
+    g.restore();
+  }
 }
+window.__vexorRefreshWatermark = () => { if (typeof atualizarArte === 'function') atualizarArte(['ext', 'int']); };
 /* Cortes fechados desenhados pelo usuário viram janelas (transparência) */
 function vazar(f) {
   const b = caixaArte(), c = tex[f], g = c.getContext('2d');
@@ -5199,8 +5256,9 @@ function projetoHTML(nomeCustom) {
   const titulo = esc(nomeCustom || $('#nome').value);
   const medidas = pecas.length > 1 ? `${pecas.length} peças montadas` : (estado.modelo === 'importada' ? `planificado ${fmt(geo.bbox.w)} × ${fmt(geo.bbox.h)} mm` : `${fmt(estado.p.L)} × ${fmt(estado.p.W)} × ${fmt(estado.p.D)} mm`);
   const fim = '<' + '/script>';
-  const watermarkBadge = (window.__VEXOR_POLICIES__ && window.__VEXOR_POLICIES__.watermark_html)
-    ? `<a href="https://vexor3d.vercel.app" target="_blank" rel="noopener" style="position:fixed;right:14px;bottom:74px;z-index:20;background:rgba(6,8,13,.88);color:#f2f5fa;text-decoration:none;font:700 11.5px system-ui,sans-serif;padding:6px 12px;border-radius:999px;border:1px solid rgba(30,107,255,.45);box-shadow:0 8px 20px rgba(0,0,0,.22);">Gerado em Teste • VEXOR 3D ↗</a>`
+  const showTrialWm = Boolean(window.__VEXOR_TRIAL_WM__ || (window.__VEXOR_POLICIES__ && window.__VEXOR_POLICIES__.watermark_html));
+  const watermarkBadge = showTrialWm
+    ? `<div aria-hidden="true" style="position:fixed;inset:0;pointer-events:none;z-index:15;opacity:.22;background-image:url('data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22260%22%20height%3D%22160%22%3E%3Ctext%20x%3D%22130%22%20y%3D%2288%22%20text-anchor%3D%22middle%22%20transform%3D%22rotate(-26%20130%2080)%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-weight%3D%22800%22%20font-size%3D%2216%22%20fill%3D%22%230f172a%22%20letter-spacing%3D%222%22%3EVEXOR%203D%20%E2%80%A2%20TESTE%20GR%C3%81TIS%3C%2Ftext%3E%3C%2Fsvg%3E');background-repeat:repeat;"></div><a href="https://vexor3d.vercel.app" target="_blank" rel="noopener" style="position:fixed;right:14px;bottom:74px;z-index:20;background:rgba(6,8,13,.88);color:#f2f5fa;text-decoration:none;font:700 11.5px system-ui,sans-serif;padding:6px 12px;border-radius:999px;border:1px solid rgba(30,107,255,.45);box-shadow:0 8px 20px rgba(0,0,0,.22);">Gerado em Teste • VEXOR 3D ↗</a>`
     : '';
   return `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
