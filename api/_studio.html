@@ -1018,6 +1018,9 @@ dialog h3 { font: 700 13px var(--cond); text-transform: uppercase; letter-spacin
 
 .bib-card:hover .bib-thumb { transform: scale(1.03); }
 .bib-thumb.empty { display: grid; place-items: center; color: var(--mute); font: 700 12px var(--cond); }
+.bib-thumb.bib-svg-slot { background: #ffffff; display: grid; place-items: center; padding: 5px; overflow: hidden; }
+.bib-thumb.bib-svg-slot svg { width: 100%; height: 100%; display: block; }
+.bib-thumb.bib-svg-slot .bib-th-load { color: #94a3b8; font: 700 11px var(--cond); letter-spacing: .04em; }
 
 .bib-code {
   font: 700 11px/1 var(--cond);
@@ -6470,14 +6473,184 @@ function filtrarBiblioteca() {
   renderBiblioteca();
 }
 
+const bibThumbCache = new Map();
+const bibModelJsonCache = new Map();
+let bibThumbObs = null;
+
+function gerarSvgThumbEcma(d) {
+  const segs = (d.s || []).map(([x0, y0, x1, y1, t]) => ({ a: [x0, y0], b: [x1, y1], t: t === 0 ? 'cut' : (t === 2 ? 'perf' : 'crease') }));
+  let rec = null;
+  try { rec = reconhecer(segs, 1.5); } catch {}
+  const ok3d = rec && !rec.erro && rec.paineis && rec.paineis.length >= 2;
+
+  // Helpers de matriz 3D leve para projeção isométrica da miniatura
+  const mul4 = (a, b) => {
+    const o = new Array(16);
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++)
+      o[c * 4 + r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+    return o;
+  };
+  const T4 = (x, y, z) => [1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1];
+  const R4 = (u, a) => {
+    const [x, y, z] = u, c = Math.cos(a), s = Math.sin(a), t = 1 - c;
+    return [t*x*x+c, t*x*y+s*z, t*x*z-s*y, 0, t*x*y-s*z, t*y*y+c, t*y*z+s*x, 0, t*x*z+s*y, t*y*z-s*x, t*z*z+c, 0, 0,0,0,1];
+  };
+  const tfm3 = (M, [x, y, z]) => [M[0]*x+M[4]*y+M[8]*z+M[12], M[1]*x+M[5]*y+M[9]*z+M[13], M[2]*x+M[6]*y+M[10]*z+M[14]];
+
+  // Lado direito: Dieline 2D em Kraft (ou centralizado se não dobrar)
+  const render2D = (boxX, boxY, boxW, boxH) => {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const s of segs) {
+      x0 = Math.min(x0, s.a[0], s.b[0]); y0 = Math.min(y0, s.a[1], s.b[1]);
+      x1 = Math.max(x1, s.a[0], s.b[0]); y1 = Math.max(y1, s.a[1], s.b[1]);
+    }
+    const dw = Math.max(1, x1 - x0), dh = Math.max(1, y1 - y0);
+    const sc = Math.min(boxW / dw, boxH / dh);
+    const ox = boxX + (boxW - dw * sc) / 2 - x0 * sc;
+    const oy = boxY + (boxH - dh * sc) / 2 - y0 * sc;
+    const fx = x => (ox + x * sc).toFixed(1), fy = y => (oy + y * sc).toFixed(1);
+    let polys = '';
+    if (ok3d) {
+      polys = rec.paineis.map(p =>
+        `<polygon points="${p.pts.map(q => fx(q[0]) + ',' + fy(q[1])).join(' ')}" fill="#c8925e" stroke="none"/>`
+      ).join('');
+    }
+    let cutD = '', creD = '';
+    for (const s of segs) {
+      const cmd = `M${fx(s.a[0])} ${fy(s.a[1])}L${fx(s.b[0])} ${fy(s.b[1])}`;
+      if (s.t === 'cut') cutD += cmd; else creD += cmd;
+    }
+    return `${polys}`
+      + (creD ? `<path d="${creD}" fill="none" stroke="${ok3d ? '#6b4226' : '#1e6bff'}" stroke-width="0.85" stroke-dasharray="2.4 1.8"/>` : '')
+      + (cutD ? `<path d="${cutD}" fill="none" stroke="${ok3d ? '#1e293b' : '#e11d48'}" stroke-width="1.05" stroke-linejoin="round"/>` : '');
+  };
+
+  if (!ok3d) {
+    return `<svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg">${render2D(10, 8, 200, 94)}</svg>`;
+  }
+
+  // Lado esquerdo: Projeção 3D dobrada a 88% (tampa levemente entreaberta igual catálogo ECMA)
+  const fold = 0.88;
+  const byId = {};
+  const plist = rec.paineis.map(p => {
+    let u = null, h = null;
+    if (p.hinge) {
+      const a = [p.hinge[0][0], -p.hinge[0][1]], b = [p.hinge[1][0], -p.hinge[1][1]];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len, 0]; h = a;
+      const cx = p.ref ? p.ref[0] : p.pts.reduce((s, q) => s + q[0], 0) / p.pts.length;
+      const cy = p.ref ? -p.ref[1] : -p.pts.reduce((s, q) => s + q[1], 0) / p.pts.length;
+      if (u[0] * (cy - a[1]) - u[1] * (cx - a[0]) > 0) u = [-u[0], -u[1], 0];
+    }
+    const obj = { ...p, u, h };
+    byId[p.id] = obj;
+    return obj;
+  });
+  const mats = {};
+  const mOf = id => {
+    if (mats[id]) return mats[id];
+    const p = byId[id];
+    if (!p || !p.parent || !p.u) return mats[id] = [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
+    const st = p.stage || [0, 1];
+    let k = Math.min(1, Math.max(0, (fold - st[0]) / (st[1] - st[0] || 1)));
+    k = k * k * (3 - 2 * k);
+    const ang = k * (p.angle || 0) * Math.PI / 180;
+    const loc = mul4(T4(p.h[0], p.h[1], 0), mul4(R4(p.u, ang), T4(-p.h[0], -p.h[1], 0)));
+    return mats[id] = mul4(mOf(p.parent), loc);
+  };
+  const cam = mul4(R4([1, 0, 0], 0.44), R4([0, 1, 0], -0.62));
+  const faces = [];
+  let px0 = 1e9, py0 = 1e9, px1 = -1e9, py1 = -1e9;
+  for (const p of plist) {
+    const M = mul4(cam, mOf(p.id));
+    const v3 = p.pts.map(([x, y]) => tfm3(M, [x, -y, 0]));
+    if (v3.length < 3) continue;
+    let avgZ = 0;
+    for (const q of v3) {
+      avgZ += q[2];
+      if (q[0] < px0) px0 = q[0]; if (q[0] > px1) px1 = q[0];
+      if (-q[1] < py0) py0 = -q[1]; if (-q[1] > py1) py1 = -q[1];
+    }
+    avgZ /= v3.length;
+    // Normal da face em espaço de câmera para sombreamento + frente/verso
+    let nx = 0, ny = 0, nz = 0;
+    for (let i = 0; i < v3.length; i++) {
+      const a = v3[i], b = v3[(i + 1) % v3.length];
+      nx += (a[1] - b[1]) * (a[2] + b[2]);
+      ny += (a[2] - b[2]) * (a[0] + b[0]);
+      nz += (a[0] - b[0]) * (a[1] + b[1]);
+    }
+    const nl = Math.hypot(nx, ny, nz) || 1;
+    nx /= nl; ny /= nl; nz /= nl;
+    const isFront = nz >= 0;
+    const sx = isFront ? nx : -nx, sy = isFront ? ny : -ny, sz = isFront ? nz : -nz;
+    const lgt = Math.max(0, sx * -0.4 + sy * 0.65 + sz * 0.65);
+    const fill = isFront
+      ? `rgb(${Math.round(176 + lgt * 52)},${Math.round(182 + lgt * 50)},${Math.round(190 + lgt * 48)})`
+      : `rgb(${Math.round(168 + lgt * 42)},${Math.round(120 + lgt * 36)},${Math.round(76 + lgt * 28)})`;
+    faces.push({ v3, avgZ, fill });
+  }
+  faces.sort((a, b) => a.avgZ - b.avgZ);
+  const fw = Math.max(1, px1 - px0), fh = Math.max(1, py1 - py0);
+  const sc3 = Math.min(96 / fw, 96 / fh);
+  const ox3 = 6 + (96 - fw * sc3) / 2 - px0 * sc3;
+  const oy3 = 7 + (96 - fh * sc3) / 2 - py0 * sc3;
+  const svg3d = faces.map(fc =>
+    `<polygon points="${fc.v3.map(q => (ox3 + q[0] * sc3).toFixed(1) + ',' + (oy3 - q[1] * sc3).toFixed(1)).join(' ')}" fill="${fc.fill}" stroke="#111827" stroke-width="1.05" stroke-linejoin="round"/>`
+  ).join('');
+
+  return `<svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg">${svg3d}${render2D(112, 8, 102, 94)}</svg>`;
+}
+
+async function preencherThumbSlot(el) {
+  const id = el?.dataset?.thumbId;
+  if (!id || el.dataset.done) return;
+  el.dataset.done = '1';
+  if (bibThumbCache.has(id)) { el.innerHTML = bibThumbCache.get(id); return; }
+  try {
+    let d = bibModelJsonCache.get(id);
+    if (!d) {
+      const r = await fetch(`ecma/modelos/${id}.json`);
+      if (!r.ok) return;
+      d = await r.json();
+      bibModelJsonCache.set(id, d);
+    }
+    const svg = gerarSvgThumbEcma(d);
+    bibThumbCache.set(id, svg);
+    el.innerHTML = svg;
+  } catch {}
+}
+
+function observarThumbsEcma() {
+  if (bibThumbObs) bibThumbObs.disconnect();
+  const slots = [...document.querySelectorAll('#bibGrid .bib-svg-slot')];
+  if (!slots.length) return;
+  if (typeof IntersectionObserver === 'undefined') {
+    slots.forEach(preencherThumbSlot);
+    return;
+  }
+  bibThumbObs = new IntersectionObserver(entries => {
+    for (const en of entries) {
+      if (en.isIntersecting) {
+        bibThumbObs.unobserve(en.target);
+        preencherThumbSlot(en.target);
+      }
+    }
+  }, { root: null, rootMargin: '320px' });
+  slots.forEach(s => {
+    if (bibThumbCache.has(s.dataset.thumbId)) { s.innerHTML = bibThumbCache.get(s.dataset.thumbId); s.dataset.done = '1'; }
+    else bibThumbObs.observe(s);
+  });
+}
+
 function renderBiblioteca() {
   const mostra = bibFiltrado.slice(0, bibLimit);
   $('#bibInfo').textContent = `${bibFiltrado.length} modelo(s) ECMA encontrados`;
   $('#bibGrid').innerHTML = mostra.map(x => `
     <button class="bib-card" data-bib-id="${esc(x.id)}">
       ${x.thumb
-        ? `<img class="bib-thumb" src="${esc(x.thumb)}" alt="${esc(x.name)}" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='dist/'+this.getAttribute('src');}">`
-        : `<div class="bib-thumb empty"><span>${esc(x.code)}</span></div>`}
+        ? `<img class="bib-thumb" src="${esc(x.thumb)}" alt="${esc(x.name)}" loading="lazy" onerror="var d=document.createElement('div');d.className='bib-thumb bib-svg-slot';d.dataset.thumbId='${esc(x.id)}';this.replaceWith(d);preencherThumbSlot(d);">`
+        : `<div class="bib-thumb bib-svg-slot" data-thumb-id="${esc(x.id)}"><span class="bib-th-load">${esc(x.code)}</span></div>`}
       <span class="bib-code">${esc(x.code)}</span>
       <strong>${esc(x.name)}</strong>
       <small>${esc(x.series)}</small>
@@ -6485,6 +6658,7 @@ function renderBiblioteca() {
       <span class="bib-fav${bibFavs.has(x.id) ? ' ativo' : ''}" data-fav-id="${esc(x.id)}" role="button" tabindex="0" title="${bibFavs.has(x.id) ? 'Remover dos favoritos' : 'Salvar nos favoritos'}" aria-label="Favoritar">${bibFavs.has(x.id) ? '★' : '☆'}</span>
     </button>`).join('');
   $('#bibMais').hidden = bibFiltrado.length <= bibLimit;
+  observarThumbsEcma();
 }
 
 const ECMA_PRESETS = {
@@ -6513,10 +6687,13 @@ async function carregarModeloEcma(id) {
   if (!item) return;
   $('#bibInfo').textContent = `Carregando ${item.code}…`;
   try {
-    let r = await fetch(`ecma/modelos/${id}.json`);
-    if (!r.ok) r = await fetch(`dist/ecma/modelos/${id}.json`);
-    if (!r.ok) throw 0;
-    const d = await r.json();
+    let d = bibModelJsonCache.get(id);
+    if (!d) {
+      let r = await fetch(`ecma/modelos/${id}.json`);
+      if (!r.ok) throw 0;
+      d = await r.json();
+      bibModelJsonCache.set(id, d);
+    }
     const segs = d.s.map(([x0, y0, x1, y1, t]) => ({ a: [x0, y0], b: [x1, y1], t: t === 0 ? 'cut' : 'crease' }));
     const rec = reconhecer(segs, 1.5);
     if (rec.erro) { $('#bibInfo').textContent = rec.erro; return; }
