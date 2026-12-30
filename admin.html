@@ -1926,6 +1926,7 @@
                   ${st.isTrial ? `
                     <button type="button" class="btn btn-green btn-sm" data-act="open-convert" data-id="${esc(t.id)}">Ativar Assinatura</button>
                     <button type="button" class="btn btn-ghost btn-sm" data-act="renew" data-id="${esc(t.id)}" data-preset="+24h" title="Dar mais 24 horas de teste">+24h</button>
+                    ${!t.whatsapp ? `<button type="button" class="btn btn-ghost btn-sm" data-act="copy-pitch" data-id="${esc(t.id)}" title="Copiar abordagem pronta com base no uso do teste">📋 Copiar Pitch</button>` : ''}
                   ` : `
                     <div class="menu-wrap">
                       <button type="button" class="btn btn-primary btn-sm" data-act="toggle-menu" data-menu="rn-${esc(t.id)}">+ Renovar ▾</button>
@@ -2416,6 +2417,18 @@
           if (nextOpen) {
             btn.parentElement.querySelector('.dropdown-menu')?.classList.add('open');
           }
+          return;
+        }
+
+        if (act === 'copy-pitch') {
+          const t = ALL_TENANTS.find((x) => x.id === btn.dataset.id);
+          if (!t) return;
+          const text = buildContextualMessage(t, 'convert_trial');
+          navigator.clipboard?.writeText(text).then(() => {
+            showToast('Mensagem de conversão copiada! Cole no WhatsApp do cliente.');
+          }).catch(() => {
+            prompt('Copie a mensagem abaixo:', text);
+          });
           return;
         }
 

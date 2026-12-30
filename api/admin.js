@@ -84,6 +84,35 @@ function validateIpOrThrow(rawIp, allowPrivate = false) {
   return info;
 }
 
+// Proteção contra força bruta no login administrativo (máx. 8 tentativas falhas em 15 min por IP)
+const LOGIN_FAILS = new Map();
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_MAX_FAILS = 8;
+
+function checkLoginRateLimit(ip) {
+  const now = Date.now();
+  const entry = LOGIN_FAILS.get(ip);
+  if (!entry || now - entry.first > LOGIN_WINDOW_MS) {
+    LOGIN_FAILS.delete(ip);
+    return { blocked: false };
+  }
+  if (entry.count >= LOGIN_MAX_FAILS) {
+    const waitMin = Math.max(1, Math.ceil((LOGIN_WINDOW_MS - (now - entry.first)) / 60000));
+    return { blocked: true, waitMin };
+  }
+  return { blocked: false };
+}
+
+function recordLoginFailure(ip) {
+  const now = Date.now();
+  const entry = LOGIN_FAILS.get(ip);
+  if (!entry || now - entry.first > LOGIN_WINDOW_MS) {
+    LOGIN_FAILS.set(ip, { count: 1, first: now });
+  } else {
+    entry.count += 1;
+  }
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store, max-age=0');
 
@@ -101,6 +130,12 @@ module.exports = async (req, res) => {
 
   // 1) Endpoint de Login (emite token HMAC stateless de 12h sem trafegar senha nas próximas chamadas)
   if (req.method === 'POST' && action === 'login') {
+    const rl = checkLoginRateLimit(callerIp);
+    if (rl.blocked) {
+      return res.status(429).json({
+        error: `Muitas tentativas inválidas. Aguarde ${rl.waitMin} min antes de tentar novamente.`,
+      });
+    }
     const pwdSecret = String(process.env.ADMIN_PASSWORD || '');
     if (!pwdSecret) {
       return res.status(503).json({ error: 'ADMIN_PASSWORD não configurada nas variáveis de ambiente da Vercel.' });
@@ -116,9 +151,11 @@ module.exports = async (req, res) => {
     const pwdMatch = safeEqualStr(inputPwd, pwdSecret);
 
     if (!userMatch || !pwdMatch) {
+      recordLoginFailure(callerIp);
       return res.status(401).json({ error: 'Usuário ou senha administrativa inválidos.' });
     }
 
+    LOGIN_FAILS.delete(callerIp);
     const { token, expiresAtMs } = issueAdminToken(inputUser, 12 * 3600);
     return res.status(200).json({
       ok: true,

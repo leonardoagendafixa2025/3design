@@ -24,7 +24,7 @@ const DEFAULT_SETTINGS = {
   trial_hours: 72,
   auto_trial_enabled: true,
   trial_allow_dxf: true,
-  trial_watermark_html: false,
+  trial_watermark_html: true,
   maintenance_mode: false,
   maintenance_message: 'Estamos atualizando o motor 3D da VEXOR. Voltamos em alguns instantes.',
   studio_announcement: {

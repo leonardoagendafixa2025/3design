@@ -1,10 +1,10 @@
 /* VEXOR 3D — Service Worker */
-const VERSION = 'vexor-v2';
+const VERSION = 'vexor-v3';
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 const PRECACHE = [
-  '/', '/offline.html', '/vexor-engine.js', '/pwa.js', '/manifest.webmanifest',
-  '/favicon.svg', '/favicon.png', '/logo-vexor.svg', '/logo-vexor-light.svg',
+  '/', '/offline.html', '/vexor-engine.js?v=4', '/pwa.js', '/manifest.webmanifest',
+  '/favicon.svg?v=3', '/favicon.png?v=3', '/logo-vexor.svg', '/logo-vexor-light.svg',
   '/icons/icon-192.png', '/icons/icon-512.png'
 ];
 

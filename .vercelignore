@@ -1,6 +1,7 @@
 .git
 .gemini
 Minhas Facas
+dist
 src
 vendor
 build.py
@@ -8,6 +9,10 @@ extract_ecma.py
 auditar_3d.mjs
 README.md
 vinco-frontend-v1.md
+facaaaaa.pdf
+Tutorial-PRIMACOR-CAD-3D.pdf
+Plugin_Primacor3D_Illustrator.zip
+logo-3design.png
 *.log
 Thumbs.db
 .DS_Store

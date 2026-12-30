@@ -128,38 +128,54 @@ function _getLayer(doc, name) {
   return l;
 }
 
+function _isFinishLayerName(name) {
+  var n = (name || '').toLowerCase();
+  return /hot|verniz|foil|holo|acabamento|spot|uv/.test(n);
+}
+
 function alternarLadoArte(lado) {
   if (!app.documents.length) return '{"erro":"Nenhum documento aberto no Illustrator."}';
   var doc = app.activeDocument;
   var isInt = (lado === 'int');
-  var tech = [], outer = [], inner = [], target = null;
+  var isFin = (lado === 'fin');
+  var tech = [], outer = [], inner = [], fin = [], target = null;
   for (var i = 0; i < doc.layers.length; i++) {
     var l = doc.layers[i];
     if (_isTechLayerName(l.name)) tech.push(l);
-    else if (_isInnerLayerName(l.name)) {
+    else if (_isFinishLayerName(l.name)) {
+      fin.push(l);
+      if (isFin && !target) target = l;
+    } else if (_isInnerLayerName(l.name)) {
       inner.push(l);
       if (isInt && !target) target = l;
     } else {
       outer.push(l);
-      if (!isInt && !target) target = l;
+      if (!isInt && !isFin && !target) target = l;
     }
   }
-  if (isInt && !target) {
+  if (isFin && !target) {
+    target = doc.layers.add();
+    target.name = 'ACABAMENTO_HOT_UV';
+    fin.push(target);
+  } else if (isInt && !target) {
     target = doc.layers.add();
     target.name = 'ARTWORK_INTERNA';
     try { target.move(doc, ElementPlacement.PLACEATEND); } catch (e) {}
     inner.push(target);
-  } else if (!isInt && !target) {
+  } else if (!isInt && !isFin && !target) {
     target = doc.layers.add();
     target.name = 'ARTWORK_EXTERNA';
     try { target.move(doc, ElementPlacement.PLACEATEND); } catch (e) {}
     outer.push(target);
   }
   for (var o = 0; o < outer.length; o++) {
-    try { outer[o].visible = !isInt; outer[o].locked = isInt; } catch (eo) {}
+    try { outer[o].visible = !isInt; outer[o].locked = (isInt || isFin); } catch (eo) {}
   }
   for (var n = 0; n < inner.length; n++) {
     try { inner[n].visible = isInt; inner[n].locked = !isInt; } catch (en) {}
+  }
+  for (var f = 0; f < fin.length; f++) {
+    try { fin[f].visible = isFin; fin[f].locked = !isFin; } catch (ef) {}
   }
   for (var t = 0; t < tech.length; t++) {
     try { tech[t].visible = true; tech[t].locked = true; } catch (et) {}
@@ -167,7 +183,7 @@ function alternarLadoArte(lado) {
   if (target) {
     try { target.visible = true; target.locked = false; doc.activeLayer = target; } catch (ea) {}
   }
-  return '{"ok":true,"lado":"' + (isInt ? 'int' : 'ext') + '"}';
+  return '{"ok":true,"lado":"' + (isFin ? 'fin' : isInt ? 'int' : 'ext') + '"}';
 }
 
 function _getDocUid(doc) {
@@ -271,6 +287,7 @@ function exportarArteDocumento(lado) {
   if (!app.documents.length) return '{"erro":"Nenhum documento aberto no Illustrator."}';
   var doc = app.activeDocument;
   var isInt = (lado === 'int');
+  var isFin = (lado === 'fin');
   var hasDielineLayer = false;
   for (var li = 0; li < doc.layers.length; li++) {
     if (_isTechLayerName(doc.layers[li].name)) { hasDielineLayer = true; break; }
@@ -317,6 +334,13 @@ function exportarArteDocumento(lado) {
         }
       }
       if (pCount > 0 && hiddenOnLayer === pCount) l.visible = false;
+    } else if (_isFinishLayerName(ln)) {
+      if (isFin) {
+        l.visible = true;
+        artCount += l.pageItems.length;
+      } else {
+        l.visible = false;
+      }
     } else if (_isInnerLayerName(ln)) {
       if (isInt) {
         l.visible = true;
@@ -325,7 +349,7 @@ function exportarArteDocumento(lado) {
         l.visible = false;
       }
     } else {
-      if (!isInt) {
+      if (!isInt && !isFin) {
         l.visible = true;
         for (var m = 0; m < l.pageItems.length; m++) {
           var pm = l.pageItems[m];
@@ -345,7 +369,7 @@ function exportarArteDocumento(lado) {
   var ab = doc.artboards[doc.artboards.getActiveArtboardIndex()];
   var origRect = ab.artboardRect;
   var ts = (new Date()).getTime();
-  var file = new File(Folder.temp + '/vexor3d_arte_' + (isInt ? 'int' : 'ext') + '_' + ts + '.png');
+  var file = new File(Folder.temp + '/vexor3d_arte_' + (isFin ? 'fin' : isInt ? 'int' : 'ext') + '_' + ts + '.png');
   var opts = new ExportOptionsPNG24();
   opts.artBoardClipping = true;
   opts.transparency = true;
@@ -382,7 +406,7 @@ function exportarArteDocumento(lado) {
 
   if (errMsg) return '{"erro":"Erro ao exportar PNG: ' + errMsg.replace(/"/g, '') + '"}';
   if (!file.exists || file.length <= 0) return '{"erro":"Arquivo PNG da arte não foi gerado."}';
-  if (artCount === 0) return '{"erro":"Nenhuma arte encontrada na face ' + (isInt ? 'Interna' : 'Externa') + '. Desenhe algo primeiro."}';
+  if (artCount === 0) return '{"erro":"Nenhuma arte encontrada na camada ' + (isFin ? 'ACABAMENTO_HOT_UV' : isInt ? 'Interna' : 'Externa') + '. Desenhe algo primeiro."}';
   var mmW = foundD && dR > dL ? Math.round((dR - dL) * PT_TO_MM * 100) / 100 : Math.round(doc.width * PT_TO_MM * 100) / 100;
   var mmH = foundD && dT > dB ? Math.round((dT - dB) * PT_TO_MM * 100) / 100 : Math.round(doc.height * PT_TO_MM * 100) / 100;
   return '{"ok":true,"path":"' + file.fsName.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '","size":' + file.length + ',"artCount":' + artCount + ',"mm":{"w":' + mmW + ',"h":' + mmH + '}}';
