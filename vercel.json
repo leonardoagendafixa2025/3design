@@ -1,5 +1,10 @@
 {
   "cleanUrls": true,
+  "functions": {
+    "api/studio.js": {
+      "includeFiles": "api/_studio.html"
+    }
+  },
   "crons": [
     {
       "path": "/api/keepalive",
@@ -13,7 +18,7 @@
     },
     {
       "source": "/studio",
-      "destination": "/studio.html"
+      "destination": "/api/studio"
     },
     {
       "source": "/admin",
@@ -23,6 +28,11 @@
   "redirects": [
     {
       "source": "/vinco",
+      "destination": "/studio",
+      "permanent": true
+    },
+    {
+      "source": "/studio.html",
       "destination": "/studio",
       "permanent": true
     }
@@ -38,6 +48,19 @@
         {
           "key": "X-Frame-Options",
           "value": "DENY"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    },
+    {
+      "source": "/studio(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, no-cache, must-revalidate, max-age=0"
         },
         {
           "key": "X-Content-Type-Options",

@@ -157,6 +157,7 @@ module.exports = async (req, res) => {
 
     LOGIN_FAILS.delete(callerIp);
     const { token, expiresAtMs } = issueAdminToken(inputUser, 12 * 3600);
+    res.setHeader('Set-Cookie', `vexor_admin_token=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=43200; Secure`);
     return res.status(200).json({
       ok: true,
       token,

@@ -26,14 +26,15 @@ function buildApplicableAnnouncement(settings, isTrial) {
   };
 }
 
-module.exports = async (req, res) => {
-  res.setHeader('Cache-Control', 'no-store, max-age=0');
+async function evaluateStudioAccess(req) {
   const ip = getClientIp(req);
   const geo = getClientGeo(req);
-  const modeHint = String(req.query?.mode || req.headers['x-vexor-mode'] || 'web');
+  const modeHint = String(req.query?.mode || req.headers['x-vexor-mode'] || (req.query?.cep === '1' ? 'cep' : 'web'));
   const device = parseUserAgentShort(req, modeHint);
   const adminCheck = verifyAdminRequest(req);
   const isAdminSession = Boolean(adminCheck && adminCheck.ok);
+
+  const respond = (status, body) => ({ status, body });
 
   try {
     const [sysState, rows] = await Promise.all([
@@ -48,7 +49,7 @@ module.exports = async (req, res) => {
 
     // 0) Modo Manutenção Global (exceto IP na whitelist do Admin ou sessão Admin autenticada)
     if (settings.maintenance_mode && !isAdminSession && !isWhitelistedAdminIp) {
-      return res.status(503).json({
+      return respond(503, {
         allowed: false,
         ip,
         reason: 'MAINTENANCE',
@@ -71,7 +72,7 @@ module.exports = async (req, res) => {
           device,
           geo,
         });
-        return res.status(403).json({
+        return respond(403, {
           allowed: false,
           ip,
           reason: 'TRIAL_DISABLED',
@@ -146,7 +147,7 @@ module.exports = async (req, res) => {
         if (all[0].tenant) trialTenant = all[0].tenant;
       }
 
-      return res.status(200).json({
+      return respond(200, {
         allowed: true,
         is_trial: true,
         ip,
@@ -196,7 +197,7 @@ module.exports = async (req, res) => {
       });
 
       if (wasTrial) {
-        return res.status(403).json({
+        return respond(403, {
           allowed: false,
           ip,
           reason: 'TRIAL_EXPIRED',
@@ -206,7 +207,7 @@ module.exports = async (req, res) => {
         });
       }
 
-      return res.status(403).json({
+      return respond(403, {
         allowed: false,
         ip,
         reason: 'SUBSCRIPTION_INACTIVE_OR_EXPIRED',
@@ -258,7 +259,7 @@ module.exports = async (req, res) => {
         ? meta.trial_allow_dxf_override
         : Boolean(settings.trial_allow_dxf);
 
-    return res.status(200).json({
+    return respond(200, {
       allowed: true,
       is_trial: isTrial,
       ip,
@@ -281,7 +282,7 @@ module.exports = async (req, res) => {
       },
     });
   } catch {
-    return res.status(500).json({
+    return respond(500, {
       allowed: false,
       ip,
       reason: 'SERVER_ERROR',
@@ -289,4 +290,12 @@ module.exports = async (req, res) => {
       message: 'Não foi possível validar sua conexão neste instante. Atualize a página em alguns segundos.',
     });
   }
-};
+}
+
+async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store, max-age=0');
+  const out = await evaluateStudioAccess(req);
+  return res.status(out.status).json(out.body);
+}
+handler.evaluateStudioAccess = evaluateStudioAccess;
+module.exports = handler;

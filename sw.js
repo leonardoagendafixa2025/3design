@@ -1,5 +1,5 @@
 /* VEXOR 3D — Service Worker */
-const VERSION = 'vexor-v3';
+const VERSION = 'vexor-v4';
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 const PRECACHE = [
@@ -32,8 +32,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  // Nunca cachear API: licença/IP e admin precisam ser sempre em tempo real
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin')) return;
+  // Nunca cachear API, Admin ou Studio (licença/IP validada no servidor em tempo real)
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin') || url.pathname.startsWith('/studio')) return;
 
   // Páginas: rede primeiro, cache como reserva, página offline por último
   if (req.mode === 'navigate') {

@@ -283,7 +283,13 @@ function verifyAdminRequest(req) {
   }
   const authHeader = String(req.headers.authorization || '');
   const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
-  const token = bearer || String(req.headers['x-admin-token'] || '').trim();
+  let cookieToken = '';
+  const rawCookie = String(req.headers.cookie || '');
+  if (rawCookie) {
+    const m = rawCookie.match(/(?:^|;\s*)vexor_admin_token=([^;]+)/);
+    if (m) cookieToken = decodeURIComponent(m[1]).trim();
+  }
+  const token = bearer || String(req.headers['x-admin-token'] || '').trim() || cookieToken;
   if (token) {
     const verified = verifyAdminToken(token);
     if (verified) return { ok: true, user: verified.user };

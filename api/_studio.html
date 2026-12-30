@@ -1412,33 +1412,37 @@ body.cep-mode canvas#gl { width: 100% !important; height: 100% !important; displ
     document.body.appendChild(bar);
   }
 
-  fetch('/api/verify-ip?mode=' + encodeURIComponent(clientMode), { cache: 'no-store', headers: getAdminHeaders() })
-    .then(function(r){ return r.json().then(function(d){ return { ok: r.ok, data: d }; }); })
-    .then(function(res){
-      if (res.ok && res.data && res.data.allowed) {
-        var d = res.data;
-        window.__VEXOR_TENANT__ = d.tenant;
-        window.__VEXOR_IP__ = d.ip || '';
-        if (d.whatsapp_number) window.__VEXOR_WA__ = d.whatsapp_number;
-        if (d.policies) window.__VEXOR_POLICIES__ = d.policies;
-        window.__VEXOR_IS_TRIAL__ = Boolean(d.is_trial);
-        window.__VEXOR_TRIAL_WM__ = Boolean(d.is_trial && (!d.policies || d.policies.watermark_html !== false));
-        overlay.remove();
-        if (d.is_trial) showTrialBanner(d);
-        if (window.__VEXOR_TRIAL_WM__) {
-          if (typeof window.__vexorRefreshWatermark === 'function') window.__vexorRefreshWatermark();
-        }
-        if (d.announcement) renderStudioAnnouncement(d.announcement);
-        startPresenceHeartbeat();
-      } else {
-        showBlockedOverlay(res.data || {});
-      }
-    })
-    .catch(function(){
-      title.textContent = 'Erro ao conectar';
-      msg.textContent = 'Não foi possível validar sua conexão agora. Atualize a página em alguns segundos.';
-      actions.style.display = 'flex';
-    });
+  function applyAllowedAccess(d) {
+    window.__VEXOR_TENANT__ = d.tenant;
+    window.__VEXOR_IP__ = d.ip || '';
+    if (d.whatsapp_number) window.__VEXOR_WA__ = d.whatsapp_number;
+    if (d.policies) window.__VEXOR_POLICIES__ = d.policies;
+    window.__VEXOR_IS_TRIAL__ = Boolean(d.is_trial);
+    window.__VEXOR_TRIAL_WM__ = Boolean(d.is_trial && (!d.policies || d.policies.watermark_html !== false));
+    overlay.remove();
+    if (d.is_trial) showTrialBanner(d);
+    if (window.__VEXOR_TRIAL_WM__) {
+      if (typeof window.__vexorRefreshWatermark === 'function') window.__vexorRefreshWatermark();
+    }
+    if (d.announcement) renderStudioAnnouncement(d.announcement);
+    startPresenceHeartbeat();
+  }
+
+  if (window.__VEXOR_BOOT_ACCESS__ && window.__VEXOR_BOOT_ACCESS__.allowed) {
+    applyAllowedAccess(window.__VEXOR_BOOT_ACCESS__);
+  } else {
+    fetch('/api/verify-ip?mode=' + encodeURIComponent(clientMode), { cache: 'no-store', headers: getAdminHeaders() })
+      .then(function(r){ return r.json().then(function(d){ return { ok: r.ok, data: d }; }); })
+      .then(function(res){
+        if (res.ok && res.data && res.data.allowed) applyAllowedAccess(res.data);
+        else showBlockedOverlay(res.data || {});
+      })
+      .catch(function(){
+        title.textContent = 'Erro ao conectar';
+        msg.textContent = 'Não foi possível validar sua conexão agora. Atualize a página em alguns segundos.';
+        actions.style.display = 'flex';
+      });
+  }
 })();
 </script>
 <!-- IP_GATE_END -->
@@ -1486,6 +1490,8 @@ body.cep-mode canvas#gl { width: 100% !important; height: 100% !important; displ
       <select id="expSel" aria-label="Formato de exportação">
         <option value="html">HTML 3D fechado</option>
         <option value="video">Vídeo 360° (6s)</option>
+        <option value="video_open">Vídeo 360° + Abre/Fecha (8s)</option>
+        <option value="ficha">Ficha Técnica (PDF)</option>
         <option value="svg">Dieline SVG</option>
         <option value="dxf">Dieline DXF</option>
         <option value="png">Imagem do 3D (PNG)</option>
@@ -1666,8 +1672,10 @@ body.cep-mode canvas#gl { width: 100% !important; height: 100% !important; displ
 
     <h2>Exportar Folha</h2>
     <div class="imp-exps">
-      <button id="impExpSvg" class="primary wide">Baixar Imposição SVG</button>
+      <button id="impExpPdf" class="primary wide">Baixar Imposição PDF 1:1 (Vetorial)</button>
+      <button id="impExpSvg" class="wide">Baixar Imposição SVG</button>
       <button id="impExpDxf" class="wide">Baixar Imposição DXF (Facaria)</button>
+      <button id="impFichaBtn" class="wide">Gerar Ficha Técnica (PDF)</button>
     </div>
     <p class="hint">Dica: clique em uma peça na folha para desativar/reativar aquela pose individual.</p>
   </aside>
@@ -1770,7 +1778,7 @@ function Viewer3D(canvas) {
       if(hl > 1.5) { gl_FragColor = vec4(.12,.22,.34,1.); return; }
       if(f && finType > .5 && finInt > .01) {
         float m = texture2D(fin, uv).r * finInt;
-        if(m > .01) {
+        if(m > .01 || finType > 9.5) {
           vec3 NV = normalize(f ? vn : -vn);
           vec3 VD = normalize(-vp);
           vec3 L1 = normalize(vec3(-0.42, 0.68, 0.82));
@@ -1781,7 +1789,25 @@ function Viewer3D(canvas) {
           vec3 H3 = normalize(L3 + VD);
           float ndv = clamp(dot(NV, VD), 0.0, 1.0);
           float fres = pow(1.0 - ndv, 3.0);
-          if(finType > 8.5) {
+          if(finType > 9.5) {
+            // 10: Alto Relevo (Emboss) | 11: Baixo Relevo (Deboss) — mapa de normais procedural pelas bordas da máscara
+            float e1 = 0.0018, e2 = 0.0042;
+            float dx = (texture2D(fin, uv + vec2(e1, 0.0)).r - texture2D(fin, uv - vec2(e1, 0.0)).r) * 0.62
+                     + (texture2D(fin, uv + vec2(e2, 0.0)).r - texture2D(fin, uv - vec2(e2, 0.0)).r) * 0.38;
+            float dy = (texture2D(fin, uv + vec2(0.0, e1)).r - texture2D(fin, uv - vec2(0.0, e1)).r) * 0.62
+                     + (texture2D(fin, uv + vec2(0.0, e2)).r - texture2D(fin, uv - vec2(0.0, e2)).r) * 0.38;
+            float edge = abs(dx) + abs(dy);
+            if(edge > 0.004 || m > 0.01) {
+              float dir = finType > 10.5 ? 1.0 : -1.0; // 10 = emboss (elevado), 11 = deboss (afundado)
+              vec3 eN = normalize(NV + vec3(dx * dir * 2.6 * finInt, -dy * dir * 2.6 * finInt, 0.0));
+              float dBase = max(dot(NV, L1), 0.0);
+              float dEmb = max(dot(eN, L1), 0.0);
+              float diffDelta = (dEmb - dBase) * 0.92;
+              float rimSp = pow(max(dot(eN, H1), 0.0), 26.0) * min(1.0, edge * 3.5) * 0.38 * finInt;
+              float cav = (finType > 10.5 ? -0.08 : 0.05) * m;
+              col = clamp(col * (1.0 + diffDelta + cav) + vec3(1.0) * rimSp, 0.0, 1.0);
+            }
+          } else if(finType > 8.5) {
             // 9: Holográfico Glitter — micro-flocos metálicos com brilhos estelares que piscam ao girar
             vec2 g1 = uv * 165.0;
             vec2 g2 = uv * 280.0 + vec2(17.3, 9.1);
@@ -1870,6 +1896,13 @@ function Viewer3D(canvas) {
   const loc = {}; ['M', 'V', 'VP', 'box', 'z', 'rigid', 'ext', 'int_', 'fin', 'finTex', 'hl', 'finType', 'finCol', 'finInt', 'finScale'].forEach(k => loc[k] = gl.getUniformLocation(pr, k));
   const aP = gl.getAttribLocation(pr, 'p'), aN = gl.getAttribLocation(pr, 'n'), aR = gl.getAttribLocation(pr, 'r2d');
   [aP, aN, aR].forEach(a => gl.enableVertexAttribArray(a));
+  // Sombra de contato realista abaixo da caixa no estúdio 3D
+  const prSh = gl.createProgram();
+  gl.attachShader(prSh, sh(gl.VERTEX_SHADER, `attribute vec3 sp; attribute vec2 suv; uniform mat4 VP; varying vec2 vuv; void main(){ vuv = suv; gl_Position = VP * vec4(sp, 1.); }`));
+  gl.attachShader(prSh, sh(gl.FRAGMENT_SHADER, `precision mediump float; varying vec2 vuv; void main(){ float d = length(vuv); float a = pow(smoothstep(1.0, 0.0, d), 2.3) * 0.24; gl_FragColor = vec4(0.02, 0.05, 0.12, a); }`));
+  gl.linkProgram(prSh);
+  const shLocVP = gl.getUniformLocation(prSh, 'VP'), shAP = gl.getAttribLocation(prSh, 'sp'), shAUV = gl.getAttribLocation(prSh, 'suv');
+  const shBuf = gl.createBuffer();
   gl.enable(gl.DEPTH_TEST);
 
   const I = () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
@@ -1981,16 +2014,15 @@ function Viewer3D(canvas) {
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tex[3]);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([215, 222, 232, 255]));
   })();
+  const FIN_MAP = { none: 0, holo: 1, holo_diamante: 1, gold: 2, silver: 3, rosegold: 4, foil: 5, uv: 6, custom: 7, holo_regular: 8, holo_glitter: 9, emboss: 10, deboss: 11 };
+  const parseHexRgb = hex => {
+    const h = String(hex || '').replace('#', '');
+    return h.length === 6 ? [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255] : [0.85, 0.72, 0.30];
+  };
   function setFinish(opts) {
     if (!opts) return;
-    const map = { none: 0, holo: 1, holo_diamante: 1, gold: 2, silver: 3, rosegold: 4, foil: 5, uv: 6, custom: 7, holo_regular: 8, holo_glitter: 9 };
-    if (opts.type !== undefined) finState.type = typeof opts.type === 'number' ? opts.type : (map[opts.type] || 0);
-    if (opts.color) {
-      const hex = String(opts.color).replace('#', '');
-      if (hex.length === 6) {
-        finState.color = [parseInt(hex.slice(0, 2), 16) / 255, parseInt(hex.slice(2, 4), 16) / 255, parseInt(hex.slice(4, 6), 16) / 255];
-      }
-    }
+    if (opts.type !== undefined) finState.type = typeof opts.type === 'number' ? opts.type : (FIN_MAP[opts.type] || 0);
+    if (opts.color) finState.color = parseHexRgb(opts.color);
     if (opts.intensity !== undefined) finState.intensity = Math.max(0, Math.min(1, Number(opts.intensity)));
     if (opts.scale !== undefined) finState.scale = Math.max(0.25, Math.min(8, Number(opts.scale)));
     if (opts.mask) uploadTex(tex[2], 2, opts.mask);
@@ -2057,17 +2089,28 @@ function Viewer3D(canvas) {
   function setExtras(list) {
     for (const ex of extras) {
       ex.panels.forEach(p => { gl.deleteBuffer(p.buf); gl.deleteBuffer(p.wbuf); });
-      ex.tex.forEach(t => gl.deleteTexture(t));
+      ex.tex.forEach(t => { if (t) gl.deleteTexture(t); });
     }
     extras = (list || []).map((item, idx) => {
       const res = compilePanels(item.model);
       const t0 = gl.createTexture(), t1 = gl.createTexture();
+      let t2 = null, t3 = null, fin = null;
       if (item.ext) uploadTex(t0, 0, item.ext);
       if (item.int) uploadTex(t1, 1, item.int);
+      if (item.finish && item.finish.mask && item.finish.type && item.finish.type !== 'none') {
+        t2 = gl.createTexture(); uploadTex(t2, 2, item.finish.mask);
+        if (item.finish.foilTex) { t3 = gl.createTexture(); uploadTex(t3, 3, item.finish.foilTex); }
+        fin = {
+          type: typeof item.finish.type === 'number' ? item.finish.type : (FIN_MAP[item.finish.type] || 0),
+          color: parseHexRgb(item.finish.color),
+          intensity: item.finish.intensity !== undefined ? Math.max(0, Math.min(1, Number(item.finish.intensity))) : 1.0,
+          scale: item.finish.scale !== undefined ? Math.max(0.25, Math.min(8, Number(item.finish.scale))) : 1.5
+        };
+      }
       return {
         panels: res.list, byId: res.mapId,
         box: item.model.box, thick: item.model.thickness, axis: item.model.axis,
-        tex: [t0, t1], pos: item.pos || [0, 0, 0], rot: item.rot || [0, 0, 0],
+        tex: [t0, t1, t2, t3], fin, pos: item.pos || [0, 0, 0], rot: item.rot || [0, 0, 0],
         idx: idx + 1, visible: item.visible !== false
       };
     });
@@ -2271,12 +2314,37 @@ function Viewer3D(canvas) {
     const near = radius * .05, far = d + radius * 40;
     const proj = [f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0];
     const view = mul(T(cam.panX * radius, cam.panY * radius, -d), mul(cam.rot, T(-c[0], -c[1], -c[2])));
+    const vpMat = mul(proj, view);
+
+    // Desenha sombra suave de contato no chão antes da caixa
+    if (!wire) {
+      const sy = mn[1] - radius * 0.025;
+      const sx = Math.max(radius * 0.55, (mx[0] - mn[0]) * 0.72);
+      const sz = Math.max(radius * 0.55, (mx[2] - mn[2]) * 0.72);
+      const qd = new Float32Array([
+        c[0]-sx, sy, c[2]-sz, -1, -1,  c[0]+sx, sy, c[2]-sz,  1, -1,  c[0]+sx, sy, c[2]+sz,  1,  1,
+        c[0]-sx, sy, c[2]-sz, -1, -1,  c[0]+sx, sy, c[2]+sz,  1,  1,  c[0]-sx, sy, c[2]+sz, -1,  1
+      ]);
+      gl.useProgram(prSh);
+      gl.uniformMatrix4fv(shLocVP, false, vpMat);
+      gl.bindBuffer(gl.ARRAY_BUFFER, shBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, qd, gl.DYNAMIC_DRAW);
+      [aP, aN, aR].forEach(a => gl.disableVertexAttribArray(a));
+      gl.enableVertexAttribArray(shAP); gl.enableVertexAttribArray(shAUV);
+      gl.vertexAttribPointer(shAP, 3, gl.FLOAT, false, 20, 0);
+      gl.vertexAttribPointer(shAUV, 2, gl.FLOAT, false, 20, 12);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.depthMask(false);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      gl.depthMask(true); gl.disable(gl.BLEND);
+      gl.disableVertexAttribArray(shAP); gl.disableVertexAttribArray(shAUV);
+      gl.useProgram(pr);
+      [aP, aN, aR].forEach(a => gl.enableVertexAttribArray(a));
+    }
+
     gl.uniformMatrix4fv(loc.V, false, view);
-    gl.uniformMatrix4fv(loc.VP, false, mul(proj, view));
+    gl.uniformMatrix4fv(loc.VP, false, vpMat);
     gl.uniform1i(loc.ext, 0); gl.uniform1i(loc.int_, 1); gl.uniform1i(loc.fin, 2); gl.uniform1i(loc.finTex, 3);
-    gl.uniform3fv(loc.finCol, finState.color);
-    gl.uniform1f(loc.finInt, finState.intensity);
-    gl.uniform1f(loc.finScale, finState.scale);
 
     const bindInterleaved = (b) => {
       gl.bindBuffer(gl.ARRAY_BUFFER, b);
@@ -2286,12 +2354,16 @@ function Viewer3D(canvas) {
     };
 
     for (const pt of parts) {
+      const fSt = pt.isMain ? finState : (pt.fin || { type: 0, color: [0.85, 0.72, 0.30], intensity: 0, scale: 1.5 });
       gl.uniform4fv(loc.box, pt.box);
-      gl.uniform1f(loc.finType, pt.isMain ? finState.type : 0);
+      gl.uniform1f(loc.finType, fSt.type || 0);
+      gl.uniform3fv(loc.finCol, fSt.color || [0.85, 0.72, 0.30]);
+      gl.uniform1f(loc.finInt, fSt.intensity || 0);
+      gl.uniform1f(loc.finScale, fSt.scale || 1.5);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, pt.tex[0]);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, pt.tex[1]);
-      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tex[2]);
-      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tex[3]);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, pt.isMain ? tex[2] : (pt.tex[2] || tex[2]));
+      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, pt.isMain ? tex[3] : (pt.tex[3] || tex[3]));
       for (const p of pt.panels) {
         const isHl = pt.isMain && hl === p.id;
         if (p.curved) {
@@ -4351,6 +4423,8 @@ function montarFaces() {
     ['rosegold', '🌹 Rosé'],
     ['foil', '🎨 Cor'],
     ['uv', '💧 Verniz UV'],
+    ['emboss', '⬆️ Alto Relevo'],
+    ['deboss', '⬇️ Baixo Relevo'],
     ['custom', '🖼️ Foil JPG']
   ];
   const acHtml = `<div class="face" style="border-color:color-mix(in srgb,var(--accent) 40%,var(--line));">
@@ -4499,7 +4573,9 @@ function reconstruir(enquadrar) {
     viewer?.setTear(0);
   }
   montarSelBar?.();
-  $('#blank').textContent = `Planificado ${fmt(geo.bbox.w)} × ${fmt(geo.bbox.h)} mm, ${(geo.area / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 4 })} m² de material`;
+  const metU = typeof calcularMetragemUnitaria === 'function' ? calcularMetragemUnitaria() : null;
+  const metTxt = metU ? ` · Lâmina: Corte ${metU.cutM.toFixed(2).replace('.', ',')} m / Vinco ${metU.creaseM.toFixed(2).replace('.', ',')} m` : '';
+  $('#blank').textContent = `Planificado ${fmt(geo.bbox.w)} × ${fmt(geo.bbox.h)} mm, ${(geo.area / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 4 })} m²${metTxt}`;
   if (enquadrar) enquadrarVista();
   atualizarArte();
   if ($('#app').dataset.view === 'imp') recalcularImposicao?.(false);
@@ -5137,13 +5213,25 @@ function projetoHTML(nomeCustom) {
     salvarPecaAtual();
     const ativa = pecas[pecaAtiva];
     mainPos = ativa.pos; mainRot = ativa.rot;
-    extrasData = pecas.filter((_, i) => i !== pecaAtiva).map(p => ({
-      nome: p.nome,
-      model: p.model3d,
-      ext: url(p.extCanvas, true),
-      int: url(p.intCanvas, true),
-      pos: p.pos, rot: p.rot, visible: p.visible
-    }));
+    extrasData = pecas.filter((_, i) => i !== pecaAtiva).map(p => {
+      const pac = p.estado?.acabamento;
+      const pHasFin = p.hasFinish && pac && pac.tipo && pac.tipo !== 'none' && p.finCanvas;
+      return {
+        nome: p.nome,
+        model: p.model3d,
+        ext: url(p.extCanvas, true),
+        int: url(p.intCanvas, true),
+        finish: pHasFin ? {
+          type: pac.tipo,
+          color: pac.cor,
+          intensity: (Number(pac.intensidade) || 100) / 100,
+          scale: (Number(pac.foilScale) || 150) / 100,
+          mask: p.finCanvas.toDataURL('image/png'),
+          foilTex: (pac.tipo === 'custom' && pac.foilSrc) ? pac.foilSrc : null
+        } : null,
+        pos: p.pos, rot: p.rot, visible: p.visible
+      };
+    });
   }
   const mainNome = esc(pecas.length > 1 ? pecas[pecaAtiva].nome : $('#nome').value);
   const ac = estado.acabamento || acabamentoNovo();
@@ -5209,7 +5297,17 @@ if (v) {
   }
 if (D.extras && D.extras.length) {
   let extrasLoaded = [];
-  Promise.all(D.extras.map(ex => loadPair(ex.ext, ex.int).then(([e0, e1]) => ({ model: ex.model, ext: e0, int: e1, pos: ex.pos, rot: ex.rot, visible: ex.visible }))))
+  const loadImgOpt = s => s ? new Promise(ok => { const im = new Image(); im.onload = im.onerror = () => ok(im); im.src = s; }) : Promise.resolve(null);
+  Promise.all(D.extras.map(async ex => {
+    const [e0, e1] = await loadPair(ex.ext, ex.int);
+    let finObj = null;
+    if (ex.finish && ex.finish.mask) {
+      const fm = await loadImgOpt(ex.finish.mask);
+      const ft = await loadImgOpt(ex.finish.foilTex);
+      finObj = { type: ex.finish.type, color: ex.finish.color, intensity: ex.finish.intensity, scale: ex.finish.scale, mask: fm, foilTex: ft };
+    }
+    return { model: ex.model, ext: e0, int: e1, finish: finObj, pos: ex.pos, rot: ex.rot, visible: ex.visible };
+  }))
     .then(list => { extrasLoaded = list; v.setExtras(list); });
   document.getElementById('pbar').onclick = e => {
     const b = e.target.closest('[data-p]'); if (!b) return;
@@ -5279,11 +5377,113 @@ $('#exportar').onclick = () => {
     if (!viewer) return avisar('O 3D não está disponível neste navegador.');
     if (!$('#gl').clientWidth) return avisar('Mostre a vista 3D antes de gravar o vídeo.');
     if (typeof MediaRecorder === 'undefined') return avisar('Este navegador não suporta gravação de vídeo. Use Chrome ou Edge.');
-    gravarVideo360();
+    gravarVideo360(false);
+  }
+  if (t === 'video_open') {
+    if (!viewer) return avisar('O 3D não está disponível neste navegador.');
+    if (!$('#gl').clientWidth) return avisar('Mostre a vista 3D antes de gravar o vídeo.');
+    if (typeof MediaRecorder === 'undefined') return avisar('Este navegador não suporta gravação de vídeo. Use Chrome ou Edge.');
+    gravarVideo360(true);
+  }
+  if (t === 'ficha') {
+    gerarFichaTecnicaPDF();
   }
 };
+function calcularMetragemUnitaria() {
+  const soma = arr => (arr || []).reduce((acc, [p, q]) => acc + Math.hypot(q[0] - p[0], q[1] - p[1]), 0);
+  let cutMm = soma(geo?.cortes), creaseMm = soma(geo?.vincos), perfMm = soma(geo?.picotes);
+  for (const d of (estado.desenhos || [])) {
+    const len = soma(amostrarDesenho(d));
+    if (d.camada === 'cut') cutMm += len;
+    else if (d.camada === 'crease') creaseMm += len;
+    else if (d.camada === 'perf') perfMm += len;
+  }
+  return {
+    cutM: cutMm / 1000,
+    creaseM: creaseMm / 1000,
+    perfM: perfMm / 1000,
+    totalM: (cutMm + creaseMm + perfMm) / 1000
+  };
+}
+function gerarFichaTecnicaPDF() {
+  const nome = $('#nome').value || 'Projeto VEXOR 3D';
+  const m = MODELOS[estado.modelo] || { nome: 'Personalizada' };
+  const met = calcularMetragemUnitaria();
+  const snap = viewer && $('#gl').clientWidth ? viewer.snapshot() : '';
+  const svgStr = dielineSVG(false);
+  const svgData = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+  const fm = v => v.toFixed(2).replace('.', ',');
+  const dataHoje = new Date().toLocaleDateString('pt-BR');
+  let impBloco = '';
+  const layout = impRes?.layouts?.[impIdx];
+  if (layout) {
+    const cfg = lerCfgImposicao();
+    const ativas = posesAtivasLayout(layout);
+    const cutsF = cortesFolha(ativas, cfg.dedup).reduce((a, [p, q]) => a + Math.hypot(q[0] - p[0], q[1] - p[1]), 0) / 1000;
+    const vincosF = vincosFolha(ativas).reduce((a, [p, q]) => a + Math.hypot(q[0] - p[0], q[1] - p[1]), 0) / 1000;
+    const picotesF = picotesFolha(ativas).reduce((a, [p, q]) => a + Math.hypot(q[0] - p[0], q[1] - p[1]), 0) / 1000;
+    impBloco = `<div class="sec"><h3>Imposição &amp; Lâminas na Folha</h3>
+      <table>
+        <tr><th>Formato da Folha</th><td>${fmt(cfg.sheetW)} × ${fmt(cfg.sheetH)} mm (Pinça ${fmt(cfg.gripper)} mm)</td><th>Poses / Folha</th><td><b>${ativas.length} un</b></td></tr>
+        <tr><th>Corte na Folha</th><td>${fm(cutsF)} m</td><th>Vinco na Folha</th><td>${fm(vincosF)} m</td></tr>
+        <tr><th>Picote na Folha</th><td>${fm(picotesF)} m</td><th>Total de Lâmina (Facaria)</th><td><b>${fm(cutsF + vincosF + picotesF)} m</b></td></tr>
+      </table></div>`;
+  }
+  const ac = estado.acabamento || {};
+  const acNomes = { none: 'Nenhum', holo_regular: 'Holográfico Regular', holo: 'Holográfico Diamante', holo_glitter: 'Holográfico Glitter', gold: 'Hot Stamping Dourado', silver: 'Hot Stamping Prata', rosegold: 'Hot Stamping Rosé', foil: 'Hot Stamping Cor', uv: 'Verniz UV Localizado', emboss: 'Alto Relevo (Emboss)', deboss: 'Baixo Relevo (Deboss)', custom: 'Foil Personalizado' };
+  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Ficha Técnica — ${esc(nome)}</title>
+  <style>
+    @page{size:A4;margin:12mm}
+    body{font:12.5px/1.45 system-ui,-apple-system,sans-serif;color:#0f172a;margin:0;padding:18px;background:#f8fafc}
+    .sheet{max-width:820px;margin:auto;background:#fff;padding:24px 28px;border:1px solid #cbd5e1;border-radius:12px}
+    .hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:12px;margin-bottom:16px}
+    .brand{font-size:20px;font-weight:800;letter-spacing:-.02em}.brand span{color:#1e6bff}
+    .meta{text-align:right;font-size:11.5px;color:#475569}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+    .box{border:1px solid #e2e8f0;border-radius:10px;padding:10px;text-align:center;background:#f8fafc}
+    .box img{max-width:100%;max-height:220px;object-fit:contain;display:block;margin:6px auto 0}
+    .box small{font-size:11px;font-weight:700;text-transform:uppercase;color:#64748b;letter-spacing:.05em}
+    .sec{margin-bottom:14px}
+    .sec h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#1e6bff;margin:0 0 6px}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th,td{border:1px solid #e2e8f0;padding:6px 9px;text-align:left}
+    th{background:#f1f5f9;color:#334155;font-weight:700;width:22%}
+    .signs{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:26px;padding-top:10px}
+    .sign{border-top:1px solid #64748b;padding-top:5px;font-size:11.5px;color:#475569;text-align:center}
+    .noprint{display:flex;justify-content:flex-end;gap:8px;max-width:820px;margin:0 auto 12px}
+    .noprint button{background:#1e6bff;color:#fff;border:0;padding:8px 16px;border-radius:8px;font:700 13px inherit;cursor:pointer}
+    @media print{body{background:#fff;padding:0}.sheet{border:0;padding:0;box-shadow:none}.noprint{display:none}}
+  </style></head><body>
+  <div class="noprint"><button onclick="window.print()">Imprimir / Salvar PDF</button></div>
+  <div class="sheet">
+    <div class="hdr"><div><div class="brand">VEXOR <span>3D</span></div><div style="font-size:12px;color:#475569">Ficha Técnica Estrutural de Embalagem</div></div>
+    <div class="meta"><b>${esc(nome)}</b><br>Modelo: ${esc(m.nome)}<br>Data: ${dataHoje}</div></div>
+    <div class="grid2">
+      <div class="box"><small>Planificação 2D (Corte · Vinco · Picote)</small><img src="${svgData}" alt="Dieline 2D"></div>
+      <div class="box"><small>Simulação 3D Fechada</small>${snap ? `<img src="${snap}" alt="3D">` : '<p style="padding:40px 0;color:#94a3b8">Vista 3D indisponível</p>'}</div>
+    </div>
+    <div class="sec"><h3>Especificações Estruturais</h3>
+      <table>
+        <tr><th>Dimensões (C × L × A)</th><td><b>${fmt(estado.p.L)} × ${fmt(estado.p.W)} × ${fmt(estado.p.D)} mm</b></td><th>Área Planificada</th><td>${fmt(geo?.bbox?.w || 0)} × ${fmt(geo?.bbox?.h || 0)} mm</td></tr>
+        <tr><th>Espessura Material</th><td>${fmt(estado.p.th || 0.5)} mm</td><th>Painéis / Acabamento</th><td>${paineis.length} painéis · ${esc(acNomes[ac.tipo] || 'Nenhum')}</td></tr>
+      </table>
+    </div>
+    <div class="sec"><h3>Metragem de Lâminas — Unitário (Facaria)</h3>
+      <table>
+        <tr><th>Lâmina de Corte</th><td>${fm(met.cutM)} m</td><th>Lâmina de Vinco</th><td>${fm(met.creaseM)} m</td></tr>
+        <tr><th>Lâmina de Picote</th><td>${fm(met.perfM)} m</td><th>Total por Unidade</th><td><b>${fm(met.totalM)} m</b></td></tr>
+      </table>
+    </div>
+    ${impBloco}
+    <div class="signs"><div class="sign">Aprovação Técnica / Pré-Impressão</div><div class="sign">Aprovação do Cliente — Data: ____/____/______</div></div>
+  </div></body></html>`;
+  const w = window.open('', '_blank');
+  if (!w) return avisar('Permita pop-ups para abrir a Ficha Técnica PDF.');
+  w.document.open(); w.document.write(html); w.document.close();
+  window.__vexorTrack?.('exports_svg_png', 'Gerou Ficha Técnica PDF', nome);
+}
 let gravando360 = false;
-async function gravarVideo360() {
+async function gravarVideo360(comAbertura = false) {
   if (gravando360) return;
   gravando360 = true;
   const glCv = $('#gl');
@@ -5299,12 +5499,29 @@ async function gravarVideo360() {
   const mr = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 4500000 } : undefined);
   mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
   const done = new Promise(ok => { mr.onstop = ok; });
-  avisar('Gravando vídeo 360° (6 segundos)... aguarde.');
-  window.__vexorTrack?.('exports_svg_png', 'Gravou Vídeo 360°', $('#nome').value);
+  const durSec = comAbertura ? 8 : 6;
+  const foldOrig = Number($('#fold')?.value || 100);
+  avisar(`Gravando vídeo 360°${comAbertura ? ' com abertura' : ''} (${durSec} segundos)... aguarde.`);
+  window.__vexorTrack?.('exports_svg_png', comAbertura ? 'Gravou Vídeo 360° Abre/Fecha' : 'Gravou Vídeo 360°', $('#nome').value);
   mr.start();
-  const totalFrames = 180; // 6s @ 30fps
+  const totalFrames = durSec * 30;
   const stepRad = (Math.PI * 2) / totalFrames;
   for (let i = 0; i < totalFrames; i++) {
+    if (comAbertura) {
+      const p = i / (totalFrames - 1);
+      // 0..0.25 fecha/mantém 100%, 0.25..0.55 abre até 22%, 0.55..0.85 fecha de volta a 100%
+      let f = 1.0;
+      if (p > 0.20 && p <= 0.52) {
+        const t = (p - 0.20) / 0.32;
+        const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        f = 1.0 - 0.78 * e;
+      } else if (p > 0.52 && p <= 0.86) {
+        const t = (p - 0.52) / 0.34;
+        const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        f = 0.22 + 0.78 * e;
+      }
+      viewer.setFold(f);
+    }
     viewer.stepYaw(stepRad);
     const g = ctx.createRadialGradient(recCv.width * 0.5, recCv.height * 0.35, 20, recCv.width * 0.5, recCv.height * 0.5, recCv.width * 0.72);
     if (isDark) { g.addColorStop(0, '#162138'); g.addColorStop(1, '#06080d'); }
@@ -5314,11 +5531,12 @@ async function gravarVideo360() {
     ctx.drawImage(glCv, 0, 0, recCv.width, recCv.height);
     await new Promise(r => setTimeout(r, 33));
   }
+  if (comAbertura) viewer.setFold(foldOrig / 100);
   mr.stop();
   await done;
   gravando360 = false;
   const blob = new Blob(chunks, { type: mime || 'video/webm' });
-  baixar(`${slug()}-360.${ext}`, blob, mime || 'video/webm');
+  baixar(`${slug()}-${comAbertura ? '360-abertura' : '360'}.${ext}`, blob, mime || 'video/webm');
   avisar(`Vídeo 360° pronto (${ext.toUpperCase()})! Ideal para enviar no WhatsApp.`);
 }
 $('#bgDark3d')?.addEventListener('click', e => {
@@ -6114,6 +6332,75 @@ function imposicaoDXF() {
   return o.join('\r\n') + '\r\n';
 }
 
+function imposicaoPDF() {
+  const cfg = lerCfgImposicao(), layout = impRes.layouts[impIdx];
+  const ativas = posesAtivasLayout(layout), W = cfg.sheetW, H = cfg.sheetH;
+  const K = 72 / 25.4; // 1 mm em pontos PDF exatos (escala 1:1)
+  const wPt = (W * K).toFixed(3), hPt = (H * K).toFixed(3);
+  const px = x => (x * K).toFixed(3), py = y => ((H - y) * K).toFixed(3);
+  const cuts = cortesFolha(ativas, cfg.dedup), creases = vincosFolha(ativas), perfs = picotesFolha(ativas);
+  const lines = [];
+  // Borda da folha (preto fino)
+  lines.push('0.4 w 0 0 0 RG 0 0 ' + wPt + ' ' + hPt + ' re S');
+  // Margem útil e linha de pinça (cinza tracejado)
+  lines.push('0.35 w 0.55 0.55 0.55 RG [4 2] 0 d');
+  if (cfg.gripper > 0) lines.push(`0 ${py(H - cfg.gripper)} m ${wPt} ${py(H - cfg.gripper)} l S`);
+  lines.push(`${px(cfg.margL)} ${py(H - cfg.gripper)} ${((W - cfg.margL - cfg.margR) * K).toFixed(3)} ${((H - cfg.margT - cfg.gripper) * K).toFixed(3)} re S`);
+  // Marcas de canto (registro)
+  lines.push('[] 0 d 0.4 w 0 0 0 RG');
+  const cm = (5 * K).toFixed(3);
+  lines.push(`0 0 m ${cm} 0 l S 0 0 m 0 ${cm} l S ${wPt} 0 m ${(W * K - 5 * K).toFixed(3)} 0 l S ${wPt} 0 m ${wPt} ${cm} l S`);
+  lines.push(`0 ${hPt} m ${cm} ${hPt} l S 0 ${hPt} m 0 ${(H * K - 5 * K).toFixed(3)} l S ${wPt} ${hPt} m ${(W * K - 5 * K).toFixed(3)} ${hPt} l S ${wPt} ${hPt} m ${wPt} ${(H * K - 5 * K).toFixed(3)} l S`);
+  // Corte (vermelho contínuo)
+  if (cuts.length) {
+    lines.push('0.6 w 0.88 0.11 0.28 RG [] 0 d');
+    for (const [p, q] of cuts) lines.push(`${px(p[0])} ${py(p[1])} m ${px(q[0])} ${py(q[1])} l S`);
+  }
+  // Vinco (azul tracejado)
+  if (creases.length) {
+    lines.push('0.55 w 0.15 0.39 0.92 RG [4 2.5] 0 d');
+    for (const [p, q] of creases) lines.push(`${px(p[0])} ${py(p[1])} m ${px(q[0])} ${py(q[1])} l S`);
+  }
+  // Picote (âmbar pontilhado)
+  if (perfs.length) {
+    lines.push('0.55 w 0.85 0.47 0.02 RG [2 2] 0 d');
+    for (const [p, q] of perfs) lines.push(`${px(p[0])} ${py(p[1])} m ${px(q[0])} ${py(q[1])} l S`);
+  }
+  // Legenda técnica discreta na área de pinça
+  const cleanTxt = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[()\\]/g, '');
+  const leg = cleanTxt(`VEXOR 3D | ${$('#nome').value || 'Faca'} | Folha ${W}x${H}mm | ${ativas.length} poses | Escala 1:1`);
+  lines.push(`BT /F1 7 Tf 0.25 0.25 0.25 rg 10 4 Td (${leg}) Tj ET`);
+
+  const stream = lines.join('\n') + '\n';
+  const enc = new TextEncoder();
+  const streamLen = enc.encode(stream).length;
+  const objs = [
+    '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+    '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+    `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${wPt} ${hPt}] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>\nendobj\n`,
+    `4 0 obj\n<< /Length ${streamLen} >>\nstream\n${stream}endstream\nendobj\n`,
+    '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n'
+  ];
+  let pdf = '%PDF-1.4\n';
+  const offsets = [0];
+  for (const o of objs) {
+    offsets.push(enc.encode(pdf).length);
+    pdf += o;
+  }
+  const xrefPos = enc.encode(pdf).length;
+  pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+  for (let i = 1; i < offsets.length; i++) pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+  pdf += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`;
+  return new Blob([enc.encode(pdf)], { type: 'application/pdf' });
+}
+
+$('#impExpPdf').onclick = () => {
+  const l = impRes.layouts[impIdx]; if (!l) return avisar('Nenhuma imposição válida para exportar.');
+  window.__vexorTrack?.('exports_svg_png', 'Exportou Imposição PDF 1:1', $('#nome').value);
+  baixar(`${slug()}-imposicao-${posesAtivasLayout(l).length}un-1x1.pdf`, imposicaoPDF(), 'application/pdf');
+  avisar('PDF vetorial 1:1 (mm) gerado! Pronto para Illustrator, Corel ou plotter.');
+};
+$('#impFichaBtn').onclick = () => gerarFichaTecnicaPDF();
 $('#impExpSvg').onclick = () => {
   const l = impRes.layouts[impIdx]; if (!l) return avisar('Nenhuma imposição válida para exportar.');
   window.__vexorTrack?.('exports_svg_png', 'Exportou Imposição SVG', $('#nome').value);
@@ -6317,13 +6604,17 @@ function salvarPecaAtual() {
   if (!pecas[pecaAtiva]) return;
   const b = caixaArte(), m = MODELOS[estado.modelo];
   const eixo = estado.modelo === 'importada' ? estado.importada.eixo : m.eixo;
+  const ac = estado.acabamento || acabamentoNovo();
   Object.assign(pecas[pecaAtiva], {
     nome: $('#nome').value || `Peça ${pecaAtiva + 1}`,
     estado: structuredClone(estado),
     geo: structuredClone(geo),
     model3d: { panels: structuredClone(paineis), box: [b.x, b.y, b.w, b.h], thickness: estado.p.th, axis: eixo },
     extCanvas: clonarCanvas(tex.ext),
-    intCanvas: clonarCanvas(tex.int)
+    intCanvas: clonarCanvas(tex.int),
+    finCanvas: clonarCanvas(tex.fin),
+    foilImg: img.foil || null,
+    hasFinish: Boolean(ac.tipo && ac.tipo !== 'none' && img.fin)
   });
 }
 function syncMontagem3D() {
@@ -6342,7 +6633,18 @@ function syncMontagem3D() {
     viewer.setTransform(ativa.pos, ativa.rot);
     const extrasList = pecas
       .filter((p, i) => i !== pecaAtiva && p.model3d)
-      .map(p => ({ model: p.model3d, ext: p.extCanvas, int: p.intCanvas, pos: p.pos, rot: p.rot, visible: p.visible }));
+      .map(p => {
+        const pac = p.estado?.acabamento;
+        const fin = (p.hasFinish && pac && pac.tipo && pac.tipo !== 'none' && p.finCanvas) ? {
+          type: pac.tipo,
+          color: pac.cor,
+          intensity: (Number(pac.intensidade) || 100) / 100,
+          scale: (Number(pac.foilScale) || 150) / 100,
+          mask: p.finCanvas,
+          foilTex: (pac.tipo === 'custom' && p.foilImg) ? p.foilImg : null
+        } : null;
+        return { model: p.model3d, ext: p.extCanvas, int: p.intCanvas, finish: fin, pos: p.pos, rot: p.rot, visible: p.visible };
+      });
     viewer.setExtras(extrasList);
   }
 }
@@ -6353,9 +6655,12 @@ async function selecionarPeca(idx) {
     pecaAtiva = idx;
     const alvo = pecas[idx];
     Object.assign(estado, structuredClone(alvo.estado));
+    if (!estado.acabamento) estado.acabamento = acabamentoNovo();
     $('#nome').value = alvo.nome;
-    img.ext = img.int = null;
+    img.ext = img.int = img.fin = img.foil = null;
     for (const f of ['ext', 'int']) if (estado.faces[f].src) await carregarImagem(f, estado.faces[f].src, estado.faces[f].mm).catch(() => {});
+    if (estado.acabamento.src) await carregarImagem('fin', estado.acabamento.src, estado.acabamento.mm).catch(() => {});
+    if (estado.acabamento.foilSrc) await carregarImagem('foil', estado.acabamento.foilSrc).catch(() => {});
     montarModelos(); montarCampos(); montarFaces(); reconstruir(true); montarMontagem();
   }
   cepAbrirPeca();
