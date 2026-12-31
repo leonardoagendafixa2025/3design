@@ -3029,24 +3029,73 @@ function reconhecer(entrada, folga = 1.5, baseEscolhida = null, ajustes = {}) {
     }
     return out.length >= 3 ? out : pts;
   };
-  /* Detecta tampa poligonal regular de N lados (>=5) apenas quando há pelo menos N-1 paredes na cadeia */
-  const paredesVert = sequencia.filter(i => {
-    const l = pai.get(i);
-    if (!l || !filhos.get(i).length) return false;
-    const [a, b] = l.es[0].map(n => nos[n]);
-    return Math.abs(b[0] - a[0]) < 1 && Math.abs(b[1] - a[1]) > 2;
-  }).length;
+  /* Detecta embalagens poligonais regulares de N lados (3, 5..12):
+     1) Por tampa/fundo poligonal regular (inclusive se for raiz ou tiver abas filhas)
+     2) Por cinta contínua de N paredes idênticas (mesmo sem tampa poligonal, ex: ECMA C1040) */
+  const dimPainel = i => {
+    const xs = validas[i].ciclo.map(k => nos[k][0]), ys = validas[i].ciclo.map(k => nos[k][1]);
+    return { w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+  };
+  const eixoVinco = l => {
+    if (!l || !l.es || !l.es.length) return '';
+    const ps = l.es.flat().map(n => nos[n]);
+    let a = ps[0], b = ps[1] || ps[0], md = 0;
+    for (const p of ps) for (const q of ps) { const d = norma(sub(p, q)); if (d > md) { md = d; a = p; b = q; } }
+    const dx = Math.abs(b[0] - a[0]), dy = Math.abs(b[1] - a[1]);
+    if (dx < 1.5 && dy > 2) return 'vert';
+    if (dy < 1.5 && dx > 2) return 'horiz';
+    return 'diag';
+  };
+  const contarCinta = eixoAlvo => {
+    const membros = new Set();
+    for (const i of sequencia) {
+      const l = pai.get(i);
+      if (!l || l.perf) continue;
+      if (eixoVinco(l) === eixoAlvo) { membros.add(i); membros.add(l.p); }
+    }
+    if (membros.size < 3) return { count: 0, span: 0, members: new Set() };
+    const spans = [...membros].map(i => { const dm = dimPainel(i); return eixoAlvo === 'vert' ? dm.h : dm.w; }).sort((a, b) => a - b);
+    const refSpan = spans[Math.floor(spans.length / 2)];
+    const filtrados = [...membros].filter(i => {
+      const dm = dimPainel(i);
+      const sp = eixoAlvo === 'vert' ? dm.h : dm.w;
+      return Math.abs(sp - refSpan) <= Math.max(4, refSpan * 0.12);
+    });
+    if (filtrados.length < 3) return { count: 0, span: 0, members: new Set() };
+    const largs = filtrados.map(i => { const dm = dimPainel(i); return eixoAlvo === 'vert' ? dm.w : dm.h; }).sort((a, b) => b - a);
+    const maxW = largs[0];
+    // Descarta apenas abas de cola estreitas (< 52% da largura da parede)
+    const paredesReais = filtrados.filter(i => {
+      const dm = dimPainel(i);
+      const lw = eixoAlvo === 'vert' ? dm.w : dm.h;
+      return lw >= maxW * 0.52;
+    });
+    // Verifica se as paredes reais têm larguras compatíveis (prisma regular)
+    const ws = paredesReais.map(i => { const dm = dimPainel(i); return eixoAlvo === 'vert' ? dm.w : dm.h; });
+    const regular = ws.length >= 3 && (Math.max(...ws) / Math.max(1e-3, Math.min(...ws)) < 1.25);
+    return { count: regular ? paredesReais.length : 0, span: refSpan, members: new Set(filtrados) };
+  };
+  const cintaV = contarCinta('vert'), cintaH = contarCinta('horiz');
+  const beltAxis = cintaV.count >= cintaH.count ? 'vert' : 'horiz';
+  const cinta = beltAxis === 'vert' ? cintaV : cintaH;
+
   let poliLados = 0;
+  const tampasPoli = new Set();
   for (const i of sequencia) {
-    if (i === raiz || filhos.get(i).length) continue;
     const pPts = simplificar(validas[i].ciclo.map(k => nos[k]));
     const n = pPts.length;
-    if (n >= 5 && n <= 12 && paredesVert >= n - 2 && validas[i].area > mediana * 1.1) {
+    if ((n === 3 || (n >= 5 && n <= 12)) && validas[i].area > mediana * 0.85) {
       const lens = pPts.map((pt, idx) => norma(sub(pPts[(idx + 1) % n], pt)));
-      if (Math.max(...lens) / Math.max(1e-3, Math.min(...lens)) < 1.35) { poliLados = n; break; }
+      if (Math.max(...lens) / Math.max(1e-3, Math.min(...lens)) < 1.35) {
+        if (poliLados === 0 || n === poliLados) { poliLados = n; tampasPoli.add(i); }
+      }
     }
   }
-  const angParede = poliLados >= 5 ? +(360 / poliLados).toFixed(2) : 90;
+  // Se não achou tampa N-gonal (ex: fundo automático), usa o número de paredes idênticas na cinta
+  if (!poliLados && (cinta.count === 3 || (cinta.count >= 5 && cinta.count <= 12))) {
+    poliLados = cinta.count;
+  }
+  const angParede = (poliLados === 3 || poliLados >= 5) ? +(360 / poliLados).toFixed(2) : 90;
   /* Extrai cadeia curva quando a dobra compartilhada tem curvatura > 1.5 mm */
   const extrairCurva = (es, h, cPar, cChild) => {
     const [h0, h1] = h, len = norma(sub(h1, h0));
@@ -3089,6 +3138,10 @@ function reconhecer(entrada, folga = 1.5, baseEscolhida = null, ajustes = {}) {
       const diagonal = hdx > 1 && hdy > 1 && Math.abs(hdx - hdy) < Math.max(hdx, hdy) * 0.65;
       const ehParteParedePerf = !liga.perf && [...lig[i].entries()].some(([viz, es]) => viz !== liga.p && es.some(x => x.perf));
       const filhoPerf = [...lig[i].entries()].some(([viz, es]) => viz !== liga.p && filhos.get(i).includes(viz) && es.some(x => x.perf));
+      const naCintaPoli = (poliLados === 3 || poliLados >= 5) && !tampasPoli.has(i) && (
+        (cinta.members.has(i) && eixoVinco(liga) === beltAxis) ||
+        (tampasPoli.size > 0 && !cinta.count && !tampasPoli.has(liga.p) && validas[i].area > mediana * 1.15 && l > 80)
+      );
       if (liga.perf && liga.p != null && pai.get(liga.p)?.perf) {
         // Painel do outro lado de um picote duplo (tira central) — fica fixo no lugar quando a tira destaca
         ang = 0; quando = 4; tear = false;
@@ -3098,9 +3151,9 @@ function reconhecer(entrada, folga = 1.5, baseEscolhida = null, ajustes = {}) {
         quando = 1; interno = false;
       } else if (diagonal && pts.length === 3 && validas[i].area < validas[raiz].area * .6) {
         ang = 180; interno = true; quando = 2;
-      } else if (poliLados >= 5 && !folha && hdx < 1 && hdy > 1) {
-        ang = angParede;
-      } else if (poliLados >= 5 && folha && pts.length === poliLados) {
+      } else if (naCintaPoli) {
+        ang = angParede; quando = 1; interno = false;
+      } else if (tampasPoli.has(i)) {
         quando = 4; ang = 90;
       } else if (tampa(i)) quando = 4;
       else if (folha && tampa(liga.p)) { quando = 3; interno = true; }
