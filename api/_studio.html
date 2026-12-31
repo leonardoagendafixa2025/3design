@@ -3009,7 +3009,7 @@ function reconhecer(entrada, folga = 1.5, baseEscolhida = null, ajustes = {}) {
   const dentro = (p, c) => { let r = false; for (let i = 0, j = c.length - 1; i < c.length; j = i++) { const a = nos[c[i]], b = nos[c[j]]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) r = !r; } return r; };
   const temVinco = c => c.some((n, i) => arestas.get(chave(n, c[(i + 1) % c.length]))?.t === 'crease');
   /* Componentes soltos dentro de um painel são janelas vazadas OU berços/abas internas com vinco */
-  const furos = [], excluidos = new Set(), buracosPorFace = new Map(), vincosInternos = [];
+  const furos = [], excluidos = new Set(), buracosPorFace = new Map(), vincosInternos = [], bercoHosts = new Set();
   for (const c of contornos.sort((a, b) => b.area - a.area)) {
     if (excluidos.has(c.comp)) continue;
     const p = nos[c.ciclo[0]];
@@ -3024,6 +3024,7 @@ function reconhecer(entrada, folga = 1.5, baseEscolhida = null, ajustes = {}) {
       // 1) Fura a geometria 3D do painel hospedeiro (preservando a textura das abas internas!)
       if (!buracosPorFace.has(paiF)) buracosPorFace.set(paiF, []);
       buracosPorFace.get(paiF).push(c.ciclo.map(n => nos[n]));
+      bercoHosts.add(paiF);
       // 2) Liga cada aresta de vinco do contorno c diretamente ao painel hospedeiro paiF
       for (let j = 0; j < c.ciclo.length; j++) {
         const a = c.ciclo[j], b = c.ciclo[(j + 1) % c.ciclo.length];
@@ -3069,6 +3070,81 @@ function reconhecer(entrada, folga = 1.5, baseEscolhida = null, ajustes = {}) {
   grupos.sort((a, b) => (b.length > 1) - (a.length > 1) || soma(b) - soma(a));
   const usar = grupos[0];
   if (!usar) return { erro: 'Nenhum contorno fechado foi encontrado. Aumente a folga ou confira quais grupos são corte e vinco.' };
+
+  // Detecta picotes/zíperes internos soltos dentro de um painel (ex: ECMA X14 janela destacável de lenço/dispenser)
+  const picotesExtra = [];
+  const paineisDestaque = [];
+  {
+    const soltas = [];
+    for (const ar of todas) {
+      const [a, b] = ar.n;
+      const alive = (viz.get(a)?.size || 0) >= 2 && (viz.get(b)?.size || 0) >= 2;
+      if (alive) continue;
+      const pa = nos[a], pb = nos[b];
+      if (norma(sub(pb, pa)) < 0.5) continue;
+      soltas.push({ a: pa, b: pb, mid: [(pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2] });
+    }
+    const porPainel = new Map();
+    for (const sg of soltas) {
+      const host = validas.find((f, idx) => usar.includes(idx) && temVinco(f.ciclo) && dentro(sg.mid, f.ciclo));
+      if (!host) continue;
+      let pertoBorda = false;
+      for (let j = 0; j < host.ciclo.length; j++) {
+        const p1 = nos[host.ciclo[j]], p2 = nos[host.ciclo[(j + 1) % host.ciclo.length]];
+        const dx = p2[0] - p1[0], dy = p2[1] - p1[1], l2 = dx * dx + dy * dy || 1;
+        const t = Math.max(0, Math.min(1, ((sg.mid[0] - p1[0]) * dx + (sg.mid[1] - p1[1]) * dy) / l2));
+        if (Math.hypot(sg.mid[0] - (p1[0] + t * dx), sg.mid[1] - (p1[1] + t * dy)) < 2.2) { pertoBorda = true; break; }
+      }
+      if (pertoBorda) continue;
+      if (!porPainel.has(host)) porPainel.set(host, []);
+      porPainel.get(host).push(sg);
+    }
+    const hull = pts => {
+      const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      if (p.length < 3) return p;
+      const cross2 = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+      const lo = [], hi = [];
+      for (const q of p) { while (lo.length >= 2 && cross2(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+      for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (hi.length >= 2 && cross2(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
+      lo.pop(); hi.pop();
+      return lo.concat(hi);
+    };
+    const polyArea = pts => Math.abs(pts.reduce((s, p, i) => { const q = pts[(i + 1) % pts.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+    for (const [host, list] of porPainel) {
+      if (list.length < 4) continue;
+      const used = new Array(list.length).fill(false);
+      for (let i = 0; i < list.length; i++) {
+        if (used[i]) continue;
+        const cl = [list[i]]; used[i] = true;
+        for (let q = 0; q < cl.length; q++) {
+          const s1 = cl[q];
+          for (let j = 0; j < list.length; j++) {
+            if (used[j]) continue;
+            const s2 = list[j];
+            const dMin = Math.min(norma(sub(s1.a, s2.a)), norma(sub(s1.a, s2.b)), norma(sub(s1.b, s2.a)), norma(sub(s1.b, s2.b)));
+            if (dMin <= 26) { used[j] = true; cl.push(s2); }
+          }
+        }
+        if (cl.length < 4) continue;
+        const allPts = [];
+        for (const s of cl) allPts.push(s.a, s.b);
+        const hPts = hull(allPts);
+        if (hPts.length < 4) continue;
+        const xs = hPts.map(q => q[0]), ys = hPts.map(q => q[1]);
+        const bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(...ys);
+        const ar = polyArea(hPts);
+        if (bw < 18 || bh < 18 || ar < 300 || ar > host.area * 0.85) continue;
+        if (!buracosPorFace.has(host)) buracosPorFace.set(host, []);
+        buracosPorFace.get(host).push(hPts);
+        for (const s of cl) picotesExtra.push([s.a, s.b]);
+        const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+        const hinge = bh >= bw
+          ? [[Math.min(...xs), Math.max(...ys) - Math.min(10, bh * 0.08)], [Math.max(...xs), Math.max(...ys) - Math.min(10, bh * 0.08)]]
+          : [[Math.max(...xs) - Math.min(10, bw * 0.08), Math.min(...ys)], [Math.max(...xs) - Math.min(10, bw * 0.08), Math.max(...ys)]];
+        paineisDestaque.push({ hostIdx: faceIdxMap.get(host), pts: hPts, hinge, ref: [cx, cy] });
+      }
+    }
+  }
 
   const centro = i => { const c = validas[i].ciclo; return c.reduce((s, n) => [s[0] + nos[n][0] / c.length, s[1] + nos[n][1] / c.length], [0, 0]); };
   const ordenados = [...usar].sort((a, b) => centro(a)[1] - centro(b)[1] || centro(a)[0] - centro(b)[0]);
@@ -3411,8 +3487,32 @@ function reconhecer(entrada, folga = 1.5, baseEscolhida = null, ajustes = {}) {
       zipStrip: !!(liga?.perf && [...lig[i].entries()].some(([viz, es]) => viz !== liga.p && filhos.get(i).includes(viz) && es.some(x => x.perf))),
       zipAfter: !!(liga?.perf && pai.get(liga.p)?.perf),
       tearAngle: -105,
-      stage: liga ? ETAPAS[quando] : [0, 0], quando, interno, layer: (interno || holes) ? 2 : 0, angle: Number.isFinite(aj.angle) ? aj.angle : ang };
+      stage: liga ? ETAPAS[quando] : [0, 0], quando, interno, layer: (interno || bercoHosts.has(validas[i])) ? 2 : 0, angle: Number.isFinite(aj.angle) ? aj.angle : ang };
   });
+
+  // Adiciona tiras/janelas destacáveis (picote/zíper interno) como painéis articulados com tear: true
+  for (const pd of paineisDestaque) {
+    const parId = nome.get(pd.hostIdx);
+    if (!parId) continue;
+    paineis.push({
+      id: 'p' + (paineis.length + 1),
+      nome: 'Picote destacável',
+      pts: pd.pts,
+      parent: parId,
+      hinge: pd.hinge,
+      ref: pd.ref,
+      curve: null,
+      tear: true,
+      zipStrip: false,
+      zipAfter: false,
+      tearAngle: -72,
+      stage: [0, 0],
+      quando: 4,
+      interno: false,
+      layer: 0,
+      angle: 0
+    });
+  }
 
   /* Detecta caixas almofada / corpos curvados (2 paredes principais + vincos em arco) e calibra o fechamento */
   (() => {
@@ -3532,7 +3632,7 @@ function reconhecer(entrada, folga = 1.5, baseEscolhida = null, ajustes = {}) {
   const na = p => p[0] >= x0 - folga && p[0] <= x1 + folga && p[1] >= y0 - folga && p[1] <= y1 + folga;
   const linhas = t => todas.filter(e => e.t === t).map(e => e.n.map(n => nos[n])).filter(([a, b]) => na(a) && na(b));
   const janelas = furos.filter(f => na(f[0]));
-  const picotes = picotesIn.filter(([a, b]) => na(a) && na(b));
+  const picotes = [...picotesIn.filter(([a, b]) => na(a) && na(b)), ...picotesExtra];
   const areaTotal = usar.reduce((s, i) => s + validas[i].area, 0) - janelas.reduce((s, f) => s + Math.abs(f.reduce((t, a, i) => t + cr(a, f[(i + 1) % f.length]), 0)) / 2, 0);
   return { paineis, furos: janelas, soltos: grupos.length - 1, geo: { cortes: linhas('cut'), vincos: linhas('crease'), picotes, bbox: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, area: areaTotal } };
 }
@@ -5549,6 +5649,7 @@ function projetoHTML(nomeCustom) {
   const watermarkBadge = showTrialWm
     ? `<a href="https://vexor3d.vercel.app" target="_blank" rel="noopener" style="position:fixed;right:14px;bottom:74px;z-index:20;background:rgba(6,8,13,.88);color:#f2f5fa;text-decoration:none;font:700 11.5px system-ui,sans-serif;padding:6px 12px;border-radius:999px;border:1px solid rgba(30,107,255,.45);box-shadow:0 8px 20px rgba(0,0,0,.22);">Gerado em Teste • VEXOR 3D ↗</a>`
     : '';
+  const hasTear = paineis.some(p => p.tear);
   return `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${titulo}</title>
@@ -5565,7 +5666,7 @@ input{flex:1;min-width:90px;accent-color:#e11d48;cursor:pointer}.btn-an{backgrou
 <div id="dimsBox" class="dims-box" hidden><b>Dimensões do Projeto</b>${fmt(estado.p.L)} × ${fmt(estado.p.W)} × ${fmt(estado.p.D)} mm<br><span style="color:#64748b">(${(estado.p.L/10).toFixed(1)} × ${(estado.p.W/10).toFixed(1)} × ${(estado.p.D/10).toFixed(1)} cm) · ${medidas}</span></div>
 <canvas id="c" aria-label="Embalagem em 3D. Arraste para girar, role para aproximar."></canvas>
 ${extrasData.length ? `<div class="pecas-bar" id="pbar"><button data-p="all" aria-pressed="true">Todas juntas</button><button data-p="main" aria-pressed="false">${mainNome}</button>${extrasData.map((ex, i) => `<button data-p="${i}" aria-pressed="false">${esc(ex.nome)}</button>`).join('')}</div>` : ''}
-${watermarkBadge}<footer><label for="f">Abrir</label><input id="f" type="range" min="0" max="100" value="100"><label for="f">Fechar</label>${extrasData.length ? `<label for="ex">Juntas</label><input id="ex" type="range" min="0" max="100" value="0"><label for="ex">Soltas</label><button class="btn-an" id="an">Animar</button>` : ''}</footer>
+${watermarkBadge}<footer><label for="f">Abrir</label><input id="f" type="range" min="0" max="100" value="100"><label for="f">Fechar</label>${hasTear ? `<button class="btn-an" id="tearH" aria-pressed="false">✂ Destacar picote</button>` : ''}${extrasData.length ? `<label for="ex">Juntas</label><input id="ex" type="range" min="0" max="100" value="0"><label for="ex">Soltas</label><button class="btn-an" id="an">Animar</button>` : ''}</footer>
 <script>
 ${Viewer3D.toString()}
 const D = ${dados};
@@ -5636,7 +5737,24 @@ document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { document.
 document.getElementById('w').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); v.setWireframe(on); };
 document.getElementById('spin').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); v.setSpin(on); };
 document.getElementById('c').addEventListener('spinstop', () => document.getElementById('spin').setAttribute('aria-pressed', 'false'));
-document.getElementById('dimBtn').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); document.getElementById('dimsBox').hidden = !on; }; }
+document.getElementById('dimBtn').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); document.getElementById('dimsBox').hidden = !on; };
+const tearH = document.getElementById('tearH');
+if (tearH) {
+  let tv = 0, traf = 0;
+  tearH.onclick = () => {
+    cancelAnimationFrame(traf);
+    const alvo = tv > 0.5 ? 0 : 1, de = tv, t0 = performance.now();
+    tearH.setAttribute('aria-pressed', !!alvo);
+    tearH.textContent = alvo ? '✂ Fechar picote' : '✂ Destacar picote';
+    const step = now => {
+      const k = Math.min(1, (now - t0) / 750);
+      tv = de + (alvo - de) * (k * k * (3 - 2 * k));
+      v.setTear(tv);
+      if (k < 1) traf = requestAnimationFrame(step);
+    };
+    traf = requestAnimationFrame(step);
+  };
+} }
 else document.querySelector('header').insertAdjacentHTML('beforeend', '<p>Este navegador não abriu o WebGL.</p>');
 ${fim}</body></html>`;
 }
