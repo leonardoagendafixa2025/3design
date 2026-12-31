@@ -1926,8 +1926,49 @@ function Viewer3D(canvas) {
   };
   const sinc = x => Math.abs(x) < 1e-4 ? 1 - x * x / 6 : Math.sin(x) / x;
 
-  function triangular(pts) {
-    const q = pts.filter((p, i) => { const n = pts[(i + 1) % pts.length]; return Math.hypot(p[0] - n[0], p[1] - n[1]) > 1e-5; });
+  function bridgarFuros(outerPts, holes) {
+    if (!holes || !holes.length) return outerPts;
+    const area2 = a => a.reduce((s, p, i) => { const q = a[(i + 1) % a.length]; return s + (p[0] * q[1] - q[0] * p[1]); }, 0);
+    const segHit = (a, b, c, d) => {
+      const cr2 = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+      const d1 = cr2(c, d, a), d2 = cr2(c, d, b), d3 = cr2(a, b, c), d4 = cr2(a, b, d);
+      return ((d1 > 1e-7 && d2 < -1e-7) || (d1 < -1e-7 && d2 > 1e-7)) && ((d3 > 1e-7 && d4 < -1e-7) || (d3 < -1e-7 && d4 > 1e-7));
+    };
+    let ring = area2(outerPts) < 0 ? outerPts.slice().reverse() : outerPts.slice();
+    const sorted = holes.map(h => {
+      const hh = area2(h) > 0 ? h.slice().reverse() : h.slice();
+      let rm = 0; for (let i = 1; i < hh.length; i++) if (hh[i][0] > hh[rm][0]) rm = i;
+      return { pts: hh, rm, maxX: hh[rm][0] };
+    }).sort((a, b) => b.maxX - a.maxX);
+    for (const h of sorted) {
+      const M = h.pts[h.rm];
+      // Escolhe o vértice mais próximo no anel externo à direita (ou mais próximo visível) sem cruzar arestas
+      const cands = ring.map((p, idx) => ({ idx, p, d: Math.hypot(p[0] - M[0], p[1] - M[1]), right: p[0] >= M[0] - 1e-4 }))
+        .sort((a, b) => (b.right - a.right) || (a.d - b.d));
+      let best = cands[0].idx;
+      for (const c of cands) {
+        let ok = true;
+        for (let i = 0; i < ring.length && ok; i++) {
+          const j = (i + 1) % ring.length;
+          if (i === c.idx || j === c.idx) continue;
+          if (segHit(M, c.p, ring[i], ring[j])) ok = false;
+        }
+        for (let i = 0; i < h.pts.length && ok; i++) {
+          const j = (i + 1) % h.pts.length;
+          if (i === h.rm || j === h.rm) continue;
+          if (segHit(M, c.p, h.pts[i], h.pts[j])) ok = false;
+        }
+        if (ok) { best = c.idx; break; }
+      }
+      const rotH = [...h.pts.slice(h.rm), ...h.pts.slice(0, h.rm)];
+      ring = [...ring.slice(0, best + 1), ...rotH, rotH[0], ring[best], ...ring.slice(best + 1)];
+    }
+    return ring;
+  }
+
+  function triangular(pts, holes) {
+    const src = (holes && holes.length) ? bridgarFuros(pts, holes) : pts;
+    const q = src.filter((p, i) => { const n = src[(i + 1) % src.length]; return Math.hypot(p[0] - n[0], p[1] - n[1]) > 1e-5; });
     if (q.length < 3) return [];
     let area = 0; q.forEach((a, i) => { const b = q[(i + 1) % q.length]; area += a[0] * b[1] - b[0] * a[1]; });
     const v = area < 0 ? q.slice().reverse() : q.slice(), out = [];
@@ -2062,7 +2103,7 @@ function Viewer3D(canvas) {
         data = new Float32Array(tris.length * 8);
         wdata = new Float32Array(wirePts.length * 8);
       } else {
-        const tPts = triangular(p.pts);
+        const tPts = triangular(p.pts, p.holes);
         data = empacotarRigid(tPts);
         wdata = empacotarRigid(p.pts);
         gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
@@ -2967,17 +3008,37 @@ function reconhecer(entrada, folga = 1.5, baseEscolhida = null, ajustes = {}) {
   }
   const dentro = (p, c) => { let r = false; for (let i = 0, j = c.length - 1; i < c.length; j = i++) { const a = nos[c[i]], b = nos[c[j]]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) r = !r; } return r; };
   const temVinco = c => c.some((n, i) => arestas.get(chave(n, c[(i + 1) % c.length]))?.t === 'crease');
-  /* Componentes soltos dentro de um painel são janelas */
-  const furos = [], excluidos = new Set();
+  /* Componentes soltos dentro de um painel são janelas vazadas OU berços/abas internas com vinco */
+  const furos = [], excluidos = new Set(), buracosPorFace = new Map(), vincosInternos = [];
   for (const c of contornos.sort((a, b) => b.area - a.area)) {
     if (excluidos.has(c.comp)) continue;
     const p = nos[c.ciclo[0]];
-    const pai = faces.filter(f => f.comp !== c.comp && !excluidos.has(f.comp) && f.area > c.area && dentro(p, f.ciclo)).sort((a, b) => a.area - b.area)[0];
-    if (pai && temVinco(pai.ciclo) && !temVinco(c.ciclo)) { excluidos.add(c.comp); furos.push(c.ciclo.map(n => nos[n])); }
+    const paiF = faces.filter(f => f.comp !== c.comp && !excluidos.has(f.comp) && f.area > c.area && dentro(p, f.ciclo)).sort((a, b) => a.area - b.area)[0];
+    if (!paiF || !temVinco(paiF.ciclo)) continue;
+    if (!temVinco(c.ciclo)) {
+      // Janela vazada pura (sem vinco): vaza na textura
+      excluidos.add(c.comp);
+      furos.push(c.ciclo.map(n => nos[n]));
+    } else {
+      // Berço / recorte com abas internas dobráveis (ex: ECMA F8013):
+      // 1) Fura a geometria 3D do painel hospedeiro (preservando a textura das abas internas!)
+      if (!buracosPorFace.has(paiF)) buracosPorFace.set(paiF, []);
+      buracosPorFace.get(paiF).push(c.ciclo.map(n => nos[n]));
+      // 2) Liga cada aresta de vinco do contorno c diretamente ao painel hospedeiro paiF
+      for (let j = 0; j < c.ciclo.length; j++) {
+        const a = c.ciclo[j], b = c.ciclo[(j + 1) % c.ciclo.length];
+        const k = chave(a, b);
+        const ar = arestas.get(k);
+        if (ar && (ar.t === 'crease' || ar.t === 'perf')) {
+          vincosInternos.push({ paiF, comp: c.comp, k, e: ar.n, perf: ar.t === 'perf' });
+        }
+      }
+    }
   }
 
   /* 5. Painéis ligados por vinco */
   const validas = faces.filter(f => !excluidos.has(f.comp) && f.area > 4);
+  const faceIdxMap = new Map(validas.map((f, i) => [f, i]));
   const dono = new Map();
   validas.forEach((f, i) => f.ciclo.forEach((n, j) => { const k = chave(n, f.ciclo[(j + 1) % f.ciclo.length]); if (!dono.has(k)) dono.set(k, []); dono.get(k).push(i); }));
   const lig = validas.map(() => new Map());
@@ -2986,6 +3047,21 @@ function reconhecer(entrada, folga = 1.5, baseEscolhida = null, ajustes = {}) {
     if (fs.length !== 2 || fs[0] === fs[1] || (tp !== 'crease' && tp !== 'perf')) continue;
     const [x, y] = fs;
     for (const [p, q] of [[x, y], [y, x]]) { if (!lig[p].has(q)) lig[p].set(q, []); lig[p].get(q).push({ e: arestas.get(k).n, perf: tp === 'perf' }); }
+  }
+  // Conecta abas de berços/recortes internos ao painel hospedeiro através das arestas de vinco do recorte
+  const abasBerco = new Set();
+  for (const vi of vincosInternos) {
+    const hostIdx = faceIdxMap.get(vi.paiF);
+    if (hostIdx === undefined) continue;
+    const donos = dono.get(vi.k) || [];
+    for (const childIdx of donos) {
+      if (childIdx === hostIdx || validas[childIdx].comp !== vi.comp) continue;
+      abasBerco.add(childIdx);
+      for (const [p, q] of [[hostIdx, childIdx], [childIdx, hostIdx]]) {
+        if (!lig[p].has(q)) lig[p].set(q, []);
+        lig[p].get(q).push({ e: vi.e, perf: vi.perf });
+      }
+    }
   }
   const grupos = []; const marcado = new Set();
   validas.forEach((_, i) => { if (marcado.has(i)) return; const g = [i]; marcado.add(i); for (let j = 0; j < g.length; j++) for (const m of lig[g[j]].keys()) if (!marcado.has(m)) { marcado.add(m); g.push(m); } grupos.push(g); });
@@ -3294,6 +3370,8 @@ function reconhecer(entrada, folga = 1.5, baseEscolhida = null, ajustes = {}) {
         } else {
           ang = +(180 - antiprism.phi).toFixed(2); quando = 4; interno = true;
         }
+      } else if (abasBerco.has(i)) {
+        ang = 90; quando = 2; interno = true;
       } else if (liga.perf && liga.p != null && pai.get(liga.p)?.perf) {
         // Painel do outro lado de um picote duplo (tira central) — fica fixo no lugar quando a tira destaca
         ang = 0; quando = 4; tear = false;
@@ -3328,11 +3406,12 @@ function reconhecer(entrada, folga = 1.5, baseEscolhida = null, ajustes = {}) {
     }
     const aj = ajustes[id] || {};
     quando = ETAPAS[aj.quando] ? aj.quando : quando; interno = aj.interno ?? interno;
-    return { id, nome: `Painel ${id.slice(1)}`, pts, parent: liga ? nome.get(liga.p) : null, hinge, ref, curve, tear,
+    const holes = buracosPorFace.get(validas[i]) || null;
+    return { id, nome: `Painel ${id.slice(1)}`, pts, ...(holes ? { holes } : {}), parent: liga ? nome.get(liga.p) : null, hinge, ref, curve, tear,
       zipStrip: !!(liga?.perf && [...lig[i].entries()].some(([viz, es]) => viz !== liga.p && filhos.get(i).includes(viz) && es.some(x => x.perf))),
       zipAfter: !!(liga?.perf && pai.get(liga.p)?.perf),
       tearAngle: -105,
-      stage: liga ? ETAPAS[quando] : [0, 0], quando, interno, layer: interno ? 2 : 0, angle: Number.isFinite(aj.angle) ? aj.angle : ang };
+      stage: liga ? ETAPAS[quando] : [0, 0], quando, interno, layer: (interno || holes) ? 2 : 0, angle: Number.isFinite(aj.angle) ? aj.angle : ang };
   });
 
   /* Detecta caixas almofada / corpos curvados (2 paredes principais + vincos em arco) e calibra o fechamento */
