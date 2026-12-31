@@ -3047,55 +3047,115 @@ function reconhecer(entrada, folga = 1.5, baseEscolhida = null, ajustes = {}) {
     return 'diag';
   };
   const contarCinta = eixoAlvo => {
-    const membros = new Set();
+    // Encontra a maior cadeia CONECTADA de painéis ligados por vincos paralelos ao eixoAlvo
+    const adjEixo = new Map();
     for (const i of sequencia) {
       const l = pai.get(i);
       if (!l || l.perf) continue;
-      if (eixoVinco(l) === eixoAlvo) { membros.add(i); membros.add(l.p); }
+      if (eixoVinco(l) !== eixoAlvo) continue;
+      if (!adjEixo.has(i)) adjEixo.set(i, []);
+      if (!adjEixo.has(l.p)) adjEixo.set(l.p, []);
+      adjEixo.get(i).push(l.p);
+      adjEixo.get(l.p).push(i);
     }
-    if (membros.size < 3) return { count: 0, span: 0, members: new Set() };
-    const spans = [...membros].map(i => { const dm = dimPainel(i); return eixoAlvo === 'vert' ? dm.h : dm.w; }).sort((a, b) => a - b);
+    const vis = new Set();
+    let bestComp = [];
+    for (const start of adjEixo.keys()) {
+      if (vis.has(start)) continue;
+      const comp = [], q = [start]; vis.add(start);
+      while (q.length) {
+        const cur = q.shift(); comp.push(cur);
+        for (const nb of (adjEixo.get(cur) || [])) if (!vis.has(nb)) { vis.add(nb); q.push(nb); }
+      }
+      if (comp.length > bestComp.length) bestComp = comp;
+    }
+    if (bestComp.length < 3) return { count: 0, span: 0, members: new Set(), comp: [] };
+    const spans = bestComp.map(i => { const dm = dimPainel(i); return eixoAlvo === 'vert' ? dm.h : dm.w; }).sort((a, b) => a - b);
     const refSpan = spans[Math.floor(spans.length / 2)];
-    const filtrados = [...membros].filter(i => {
-      const dm = dimPainel(i);
-      const sp = eixoAlvo === 'vert' ? dm.h : dm.w;
-      return Math.abs(sp - refSpan) <= Math.max(4, refSpan * 0.12);
-    });
-    if (filtrados.length < 3) return { count: 0, span: 0, members: new Set() };
-    const largs = filtrados.map(i => { const dm = dimPainel(i); return eixoAlvo === 'vert' ? dm.w : dm.h; }).sort((a, b) => b - a);
+    const largs = bestComp.map(i => { const dm = dimPainel(i); return eixoAlvo === 'vert' ? dm.w : dm.h; }).sort((a, b) => b - a);
     const maxW = largs[0];
-    // Descarta apenas abas de cola estreitas (< 52% da largura da parede)
-    const paredesReais = filtrados.filter(i => {
+    // Paredes reais da cinta: largura >= 52% da maior parede (aceita topo inclinado com altura >= 60% do refSpan)
+    const paredesReais = bestComp.filter(i => {
       const dm = dimPainel(i);
       const lw = eixoAlvo === 'vert' ? dm.w : dm.h;
-      return lw >= maxW * 0.52;
+      const sp = eixoAlvo === 'vert' ? dm.h : dm.w;
+      return lw >= maxW * 0.52 && sp >= refSpan * 0.60;
     });
-    // Verifica se as paredes reais têm larguras compatíveis (prisma regular)
     const ws = paredesReais.map(i => { const dm = dimPainel(i); return eixoAlvo === 'vert' ? dm.w : dm.h; });
-    const regular = ws.length >= 3 && (Math.max(...ws) / Math.max(1e-3, Math.min(...ws)) < 1.25);
-    return { count: regular ? paredesReais.length : 0, span: refSpan, members: new Set(filtrados) };
+    const regular = ws.length >= 3 && refSpan >= maxW * 0.45 && (Math.max(...ws) / Math.max(1e-3, Math.min(...ws)) < 1.22);
+    return { count: regular ? paredesReais.length : 0, majorCount: paredesReais.length, span: refSpan, maxW, members: new Set(bestComp), comp: bestComp };
   };
   const cintaV = contarCinta('vert'), cintaH = contarCinta('horiz');
-  const beltAxis = cintaV.count >= cintaH.count ? 'vert' : 'horiz';
+  const beltAxis = cintaV.comp.length >= cintaH.comp.length ? 'vert' : 'horiz';
   const cinta = beltAxis === 'vert' ? cintaV : cintaH;
 
+  const maxArea = Math.max(...sequencia.map(i => validas[i].area), 1);
   let poliLados = 0;
   const tampasPoli = new Set();
   for (const i of sequencia) {
     const pPts = simplificar(validas[i].ciclo.map(k => nos[k]));
     const n = pPts.length;
-    if ((n === 3 || (n >= 5 && n <= 12)) && validas[i].area > mediana * 0.85) {
+    if ((n === 3 || (n >= 5 && n <= 12)) && validas[i].area > Math.max(mediana * 0.85, maxArea * 0.28)) {
       const lens = pPts.map((pt, idx) => norma(sub(pPts[(idx + 1) % n], pt)));
       if (Math.max(...lens) / Math.max(1e-3, Math.min(...lens)) < 1.35) {
         if (poliLados === 0 || n === poliLados) { poliLados = n; tampasPoli.add(i); }
       }
     }
   }
-  // Se não achou tampa N-gonal (ex: fundo automático), usa o número de paredes idênticas na cinta
-  if (!poliLados && (cinta.count === 3 || (cinta.count >= 5 && cinta.count <= 12))) {
+  // Se não achou tampa N-gonal (ex: fundo automático), usa o número de paredes idênticas conectadas na cinta (>=5)
+  if (!poliLados && cinta.count >= 5 && cinta.count <= 12) {
     poliLados = cinta.count;
   }
   const angParede = (poliLados === 3 || poliLados >= 5) ? +(360 / poliLados).toFixed(2) : 90;
+
+  /* Detecta pontes de chanfro 45° (ex: multipacks/mangas ECMA E1220, E1230, E2020):
+     faixa estreita B entre dois vincos paralelos conectando parede A e painel C numa cinta fechada (45° + 45° = 90°) */
+  const chanfro45 = new Set();
+  const abaPlana0 = new Set();
+  if (!poliLados && cinta.majorCount >= 3) {
+    const coordVinco = (l, ax) => {
+      const ps = l.es.flat().map(n => nos[n]);
+      return ax === 'vert' ? ps.reduce((s, q) => s + q[0], 0) / ps.length : ps.reduce((s, q) => s + q[1], 0) / ps.length;
+    };
+    const larguraEixo = (idx, ax) => { const dm = dimPainel(idx); return ax === 'vert' ? dm.w : dm.h; };
+    for (const bIdx of cinta.comp) {
+      const lb = pai.get(bIdx);
+      if (!lb || lb.perf || eixoVinco(lb) !== beltAxis) continue;
+      const aIdx = lb.p;
+      const wA = larguraEixo(aIdx, beltAxis), wB = larguraEixo(bIdx, beltAxis);
+      const filhosPar = filhos.get(bIdx).filter(cIdx => {
+        const lc = pai.get(cIdx);
+        return lc && !lc.perf && eixoVinco(lc) === beltAxis;
+      });
+      if (!filhosPar.length) continue;
+      for (const cIdx of filhosPar) {
+        const wC = larguraEixo(cIdx, beltAxis);
+        // Ponte estreita de chanfro entre duas paredes/painéis bem maiores (45° + 45° = 90°)
+        if (wB >= 8 && wB < Math.min(wA, wC) * 0.48 && Math.min(wA, wC) >= 35) {
+          chanfro45.add(bIdx);
+          chanfro45.add(cIdx);
+          // Inclui irmãos colineares na mesma linha de vinco (ex: tiras entre recortes de garrafas na E1220)
+          const cb = coordVinco(lb, beltAxis);
+          for (const sib of filhos.get(aIdx)) {
+            if (sib === bIdx) continue;
+            const ls = pai.get(sib);
+            if (!ls || ls.perf || eixoVinco(ls) !== beltAxis) continue;
+            if (Math.abs(coordVinco(ls, beltAxis) - cb) < 2.5 && Math.abs(larguraEixo(sib, beltAxis) - wB) < 4) {
+              chanfro45.add(sib);
+            }
+          }
+          // Se C tiver uma micro-aba de encaixe/sobreposição na ponta (< 12 mm), mantém plana (0°)
+          for (const leaf of filhos.get(cIdx)) {
+            if (filhos.get(leaf).length) continue;
+            const ll = pai.get(leaf);
+            if (!ll || ll.perf || eixoVinco(ll) !== beltAxis) continue;
+            const wL = larguraEixo(leaf, beltAxis);
+            if (wL > 0 && wL < 12 && wL < wC * 0.22) abaPlana0.add(leaf);
+          }
+        }
+      }
+    }
+  }
   /* Extrai cadeia curva quando a dobra compartilhada tem curvatura > 1.5 mm */
   const extrairCurva = (es, h, cPar, cChild) => {
     const [h0, h1] = h, len = norma(sub(h1, h0));
@@ -3151,6 +3211,10 @@ function reconhecer(entrada, folga = 1.5, baseEscolhida = null, ajustes = {}) {
         quando = 1; interno = false;
       } else if (diagonal && pts.length === 3 && validas[i].area < validas[raiz].area * .6) {
         ang = 180; interno = true; quando = 2;
+      } else if (abaPlana0.has(i)) {
+        ang = 1; quando = 3; interno = true;
+      } else if (chanfro45.has(i)) {
+        ang = 45; quando = 1; interno = false;
       } else if (naCintaPoli) {
         ang = angParede; quando = 1; interno = false;
       } else if (tampasPoli.has(i)) {
