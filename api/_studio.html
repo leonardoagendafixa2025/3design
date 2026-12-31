@@ -3156,7 +3156,48 @@ function reconhecer(entrada, folga = 1.5, baseEscolhida = null, ajustes = {}) {
       }
     }
   }
-  /* Extrai cadeia curva quando a dobra compartilhada tem curvatura > 1.5 mm */
+  /* Detecta cinta trapezoidal isósceles de 4 paredes (ex: ECMA E2210, suportes de copos/iogurtes):
+     2 laterais iguais (s1 ≈ s2) + 2 bases paralelas diferentes (a ≠ b) -> fecha exatamente com arccos(|a-b| / 2s) */
+  const trapAng = new Map();
+  if (!poliLados && !chanfro45.size && cinta.comp.length >= 4 && cinta.comp.length <= 6) {
+    const posEixo = (idx, ax) => {
+      const c = centro(idx);
+      return ax === 'vert' ? c[0] : c[1];
+    };
+    const largEixo = (idx, ax) => { const dm = dimPainel(idx); return ax === 'vert' ? dm.w : dm.h; };
+    const spanEixo = (idx, ax) => { const dm = dimPainel(idx); return ax === 'vert' ? dm.h : dm.w; };
+    const ordenados = [...cinta.comp]
+      .filter(i => spanEixo(i, beltAxis) >= cinta.span * 0.72)
+      .sort((a, b) => posEixo(a, beltAxis) - posEixo(b, beltAxis));
+    const maxL = Math.max(...ordenados.map(i => largEixo(i, beltAxis)), 1);
+    const paredes4 = ordenados.filter(i => largEixo(i, beltAxis) >= maxL * 0.36);
+    if (paredes4.length === 4) {
+      const ws = paredes4.map(i => largEixo(i, beltAxis));
+      const testarTrap = (idxA, idxB, idxS1, idxS2) => {
+        const a = ws[idxA], b = ws[idxB], s1 = ws[idxS1], s2 = ws[idxS2];
+        const eqSides = Math.abs(s1 - s2) / Math.max(s1, s2) < 0.06;
+        const diffBases = Math.abs(a - b) / Math.max(a, b) > 0.08;
+        const s = (s1 + s2) / 2;
+        const ratio = Math.abs(a - b) / (2 * s);
+        if (eqSides && diffBases && ratio > 0.04 && ratio < 0.96) {
+          const alpha = Math.acos(ratio) * 180 / Math.PI;
+          const wideId = a > b ? paredes4[idxA] : paredes4[idxB];
+          const narrowId = a > b ? paredes4[idxB] : paredes4[idxA];
+          return { wideId, narrowId, angWide: +(180 - alpha).toFixed(2), angNarrow: +alpha.toFixed(2) };
+        }
+        return null;
+      };
+      const tr = testarTrap(0, 2, 1, 3) || testarTrap(1, 3, 0, 2);
+      if (tr) {
+        for (const i of ordenados) {
+          const l = pai.get(i);
+          if (!l || l.perf || eixoVinco(l) !== beltAxis) continue;
+          if (i === tr.wideId || l.p === tr.wideId) trapAng.set(i, tr.angWide);
+          else if (i === tr.narrowId || l.p === tr.narrowId) trapAng.set(i, tr.angNarrow);
+        }
+      }
+    }
+  }
   const extrairCurva = (es, h, cPar, cChild) => {
     const [h0, h1] = h, len = norma(sub(h1, h0));
     if (!es || es.length < 3 || len < 12) return null;
@@ -3215,6 +3256,8 @@ function reconhecer(entrada, folga = 1.5, baseEscolhida = null, ajustes = {}) {
         ang = 1; quando = 3; interno = true;
       } else if (chanfro45.has(i)) {
         ang = 45; quando = 1; interno = false;
+      } else if (trapAng.has(i)) {
+        ang = trapAng.get(i); quando = 1; interno = false;
       } else if (naCintaPoli) {
         ang = angParede; quando = 1; interno = false;
       } else if (tampasPoli.has(i)) {
