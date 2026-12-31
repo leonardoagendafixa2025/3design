@@ -2997,8 +2997,59 @@ function reconhecer(entrada, folga = 1.5, baseEscolhida = null, ajustes = {}) {
   const centro = i => { const c = validas[i].ciclo; return c.reduce((s, n) => [s[0] + nos[n][0] / c.length, s[1] + nos[n][1] / c.length], [0, 0]); };
   const ordenados = [...usar].sort((a, b) => centro(a)[1] - centro(b)[1] || centro(a)[0] - centro(b)[0]);
   const nome = new Map(ordenados.map((f, i) => [f, 'p' + (i + 1)]));
+  const simplificar = pts => {
+    if (pts.length <= 3) return pts;
+    const out = [];
+    for (let i = 0; i < pts.length; i++) {
+      const a = out.length ? out[out.length - 1] : pts[pts.length - 1];
+      const p = pts[i], b = pts[(i + 1) % pts.length];
+      const d = sub(b, a), ld = norma(d);
+      if (ld > 0 && Math.abs(cr(d, sub(p, a))) / ld < .01 && (p[0] - a[0]) * (b[0] - p[0]) + (p[1] - a[1]) * (b[1] - p[1]) > 0) continue;
+      out.push(p);
+    }
+    return out.length >= 3 ? out : pts;
+  };
+
+  /* Detecta caixas antiprisma/diamante N-gonais (ex: ECMA F6081, F6082):
+     base poligonal regular de N lados (5..10) cercada por N triângulos em seus N lados */
+  let antiprism = null;
+  for (const cand of usar) {
+    const cPts = simplificar(validas[cand].ciclo.map(k => nos[k]));
+    const n = cPts.length;
+    if (n < 5 || n > 10) continue;
+    const lens = cPts.map((pt, idx) => norma(sub(cPts[(idx + 1) % n], pt)));
+    if (Math.max(...lens) / Math.max(1e-3, Math.min(...lens)) >= 1.25) continue;
+    const nbs = [...lig[cand].keys()];
+    if (nbs.length < n - 1) continue;
+    const triNbs = nbs.filter(nb => simplificar(validas[nb].ciclo.map(k => nos[k])).length === 3);
+    if (triNbs.length >= n - 1) {
+      const s = lens.reduce((a, b) => a + b, 0) / n;
+      const avgAlt = triNbs.reduce((acc, nb) => acc + (2 * validas[nb].area) / s, 0) / triNbs.length;
+      const R = s / (2 * Math.sin(Math.PI / n));
+      const r = s / (2 * Math.tan(Math.PI / n));
+      if (avgAlt > (R - r) * 1.05) {
+        const cosPhi = Math.max(0.01, Math.min(0.99, (R - r) / avgAlt));
+        const phiRad = Math.acos(cosPhi);
+        const Z = avgAlt * Math.sin(phiRad);
+        const B0 = [R, 0, 0], B1 = [R * Math.cos(2 * Math.PI / n), R * Math.sin(2 * Math.PI / n), 0];
+        const T0 = [R * Math.cos(Math.PI / n), R * Math.sin(Math.PI / n), Z];
+        const T1 = [R * Math.cos(3 * Math.PI / n), R * Math.sin(3 * Math.PI / n), Z];
+        const s3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+        const c3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+        const n3 = v => { const l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+        const d3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        const nUp = n3(c3(s3(B1, B0), s3(T0, B0)));
+        const nDown = n3(c3(s3(T1, B1), s3(T0, B1)));
+        const phi = +(phiRad * 180 / Math.PI).toFixed(2);
+        const psi = +(Math.acos(Math.max(-1, Math.min(1, d3(nUp, nDown)))) * 180 / Math.PI).toFixed(2);
+        antiprism = { base: cand, baseArea: validas[cand].area, n, phi, psi };
+        break;
+      }
+    }
+  }
+
   let raiz = usar.find(i => nome.get(i) === baseEscolhida);
-  if (raiz === undefined) raiz = usar.reduce((m, i) => validas[i].area > validas[m].area ? i : m, usar[0]);
+  if (raiz === undefined) raiz = antiprism ? antiprism.base : usar.reduce((m, i) => validas[i].area > validas[m].area ? i : m, usar[0]);
   /* árvore: vincos de dobra antes de picotes, e os mais longos primeiro */
   const comprimento = es => es.reduce((s, x) => { const [a, b] = x.e || x; return s + norma(sub(nos[a], nos[b])); }, 0);
   const pai = new Map([[raiz, null]]), sequencia = [raiz];
@@ -3017,18 +3068,8 @@ function reconhecer(entrada, folga = 1.5, baseEscolhida = null, ajustes = {}) {
   const mediana = folhas[Math.floor(folhas.length / 2)] || 0;
   const ETAPAS = { 1: [0, .45], 2: [.45, .68], 3: [.62, .88], 4: [.72, 1] };
 
-  const simplificar = pts => {
-    if (pts.length <= 3) return pts;
-    const out = [];
-    for (let i = 0; i < pts.length; i++) {
-      const a = out.length ? out[out.length - 1] : pts[pts.length - 1];
-      const p = pts[i], b = pts[(i + 1) % pts.length];
-      const d = sub(b, a), ld = norma(d);
-      if (ld > 0 && Math.abs(cr(d, sub(p, a))) / ld < .01 && (p[0] - a[0]) * (b[0] - p[0]) + (p[1] - a[1]) * (b[1] - p[1]) > 0) continue;
-      out.push(p);
-    }
-    return out.length >= 3 ? out : pts;
-  };
+  const profMap = new Map([[raiz, 0]]);
+  for (const i of sequencia) if (pai.get(i)) profMap.set(i, (profMap.get(pai.get(i).p) || 0) + 1);
   /* Detecta embalagens poligonais regulares de N lados (3, 5..12):
      1) Por tampa/fundo poligonal regular (inclusive se for raiz ou tiver abas filhas)
      2) Por cinta contínua de N paredes idênticas (mesmo sem tampa poligonal, ex: ECMA C1040) */
@@ -3241,16 +3282,26 @@ function reconhecer(entrada, folga = 1.5, baseEscolhida = null, ajustes = {}) {
       const filhoPerf = [...lig[i].entries()].some(([viz, es]) => viz !== liga.p && filhos.get(i).includes(viz) && es.some(x => x.perf));
       const naCintaPoli = (poliLados === 3 || poliLados >= 5) && !tampasPoli.has(i) && (
         (cinta.members.has(i) && eixoVinco(liga) === beltAxis) ||
-        (tampasPoli.size > 0 && !cinta.count && !tampasPoli.has(liga.p) && validas[i].area > mediana * 1.15 && l > 80)
+        (tampasPoli.size > 0 && !cinta.count && !tampasPoli.has(liga.p) && pts.length === 4 && validas[i].area > mediana * 1.15 && l > 80)
       );
-      if (liga.perf && liga.p != null && pai.get(liga.p)?.perf) {
+      if (antiprism) {
+        const dp = profMap.get(i) || 0;
+        if (dp === 1) { ang = antiprism.phi; quando = 1; interno = false; }
+        else if (dp === 2) { ang = antiprism.psi; quando = 2; interno = false; }
+        else if (dp === 3) {
+          if (pts.length === 3) { ang = +(antiprism.psi + 1).toFixed(2); quando = 2; interno = true; }
+          else { ang = antiprism.phi; quando = validas[i].area > antiprism.baseArea * 0.5 ? 4 : 3; interno = false; }
+        } else {
+          ang = +(180 - antiprism.phi).toFixed(2); quando = 4; interno = true;
+        }
+      } else if (liga.perf && liga.p != null && pai.get(liga.p)?.perf) {
         // Painel do outro lado de um picote duplo (tira central) — fica fixo no lugar quando a tira destaca
         ang = 0; quando = 4; tear = false;
       } else if (liga.perf) {
         tear = true; ang = 0; quando = 4;
       } else if (ehParteParedePerf) {
         quando = 1; interno = false;
-      } else if (diagonal && pts.length === 3 && validas[i].area < validas[raiz].area * .6) {
+      } else if (folha && diagonal && pts.length === 3 && !tampasPoli.has(liga.p) && validas[i].area < validas[raiz].area * .5) {
         ang = 180; interno = true; quando = 2;
       } else if (abaPlana0.has(i)) {
         ang = 1; quando = 3; interno = true;
