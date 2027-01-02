@@ -1,11 +1,11 @@
 /* VEXOR 3D — Service Worker */
-const VERSION = 'vexor-v4';
+const VERSION = 'vexor-v5';
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 const PRECACHE = [
   '/', '/offline.html', '/vexor-engine.js?v=4', '/pwa.js', '/manifest.webmanifest',
   '/favicon.svg?v=3', '/favicon.png?v=3', '/logo-vexor.svg', '/logo-vexor-light.svg',
-  '/icons/icon-192.png', '/icons/icon-512.png'
+  '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png'
 ];
 
 self.addEventListener('install', (e) => {
@@ -32,8 +32,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  // Nunca cachear API, Admin ou Studio (licença/IP validada no servidor em tempo real)
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin') || url.pathname.startsWith('/studio')) return;
+  // Nunca cachear API, Admin, Studio ou redirect /vinco (licença/IP validada no servidor em tempo real)
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin') || url.pathname.startsWith('/studio') || url.pathname.startsWith('/vinco')) return;
 
   // Páginas: rede primeiro, cache como reserva, página offline por último
   if (req.mode === 'navigate') {
@@ -41,7 +41,10 @@ self.addEventListener('fetch', (e) => {
       try {
         const pre = await e.preloadResponse;
         const res = pre || await fetch(req);
-        if (res && res.ok) { const c = await caches.open(RUNTIME); c.put(req, res.clone()); }
+        const cc = (res && res.headers && res.headers.get('cache-control')) || '';
+        if (res && res.ok && !res.redirected && !/no-store/i.test(cc)) {
+          const c = await caches.open(RUNTIME); c.put(req, res.clone());
+        }
         return res;
       } catch (_) {
         return (await caches.match(req, { ignoreSearch: true })) ||

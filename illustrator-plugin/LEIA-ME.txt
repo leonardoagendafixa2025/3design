@@ -2,7 +2,7 @@ PLUGIN VEXOR 3D PARA ADOBE ILLUSTRATOR (CEP)
 =====================================================
 
 1. INSTALAÇÃO AUTOMÁTICA (1 CLIQUE NO WINDOWS):
-   - Extraia este arquivo ZIP em qualquer pasta.
+   - Extraia TODOS os arquivos deste ZIP em qualquer pasta.
    - Dê dois cliques em "Instalar_Plugin_Illustrator.bat".
 
 2. INSTALAÇÃO MANUAL (OPCIONAL):
@@ -14,4 +14,8 @@ PLUGIN VEXOR 3D PARA ADOBE ILLUSTRATOR (CEP)
    - Vá no menu: Janela > Extensões (ou Extensões herdadas) > VEXOR 3D.
    - Clique em "Faca -> 3D" para enviar a faca aberta no Illustrator direto para o 3D.
    - Escolha um modelo na Biblioteca ECMA e clique em "3D -> AI" para desenhar a faca nas camadas CORTE / VINCO / PICOTE.
-   - Desenhe sua arte e clique em "Sincronizar Arte" (Externa ou Interna) para ver no 3D na hora.
+   - No seletor de camada, escolha:
+     * Externa (ARTWORK_EXTERNA)
+     * Interna (ARTWORK_INTERNA)
+     * Hot / Verniz UV (ACABAMENTO_HOT_UV — máscara para Holográfico, Hot Stamping, Verniz UV e Relevo 3D)
+   - Clique em "Sincronizar" para ver a arte e os acabamentos especiais atualizados no 3D na hora.

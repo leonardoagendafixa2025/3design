@@ -127,6 +127,27 @@ module.exports = async (req, res) => {
 
   const action = req.query?.action || body?.action || '';
   const callerIp = getClientIp(req);
+  const isHttps = req.headers['x-forwarded-proto'] === 'https' || process.env.VERCEL === '1';
+  const secFlag = isHttps ? '; Secure' : '';
+
+  // Proteção básica contra CSRF em requisições mutáveis
+  if (req.method !== 'GET' && req.headers.origin) {
+    const host = String(req.headers.host || '').toLowerCase();
+    try {
+      const oHost = new URL(req.headers.origin).host.toLowerCase();
+      if (host && oHost !== host) {
+        return res.status(403).json({ error: 'Origem da requisição não autorizada.' });
+      }
+    } catch {
+      return res.status(403).json({ error: 'Origem da requisição inválida.' });
+    }
+  }
+
+  // 0) Logout (expira cookie HttpOnly imediatamente)
+  if (req.method === 'POST' && action === 'logout') {
+    res.setHeader('Set-Cookie', `vexor_admin_token=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secFlag}`);
+    return res.status(200).json({ ok: true });
+  }
 
   // 1) Endpoint de Login (emite token HMAC stateless de 12h sem trafegar senha nas próximas chamadas)
   if (req.method === 'POST' && action === 'login') {
@@ -157,7 +178,7 @@ module.exports = async (req, res) => {
 
     LOGIN_FAILS.delete(callerIp);
     const { token, expiresAtMs } = issueAdminToken(inputUser, 12 * 3600);
-    res.setHeader('Set-Cookie', `vexor_admin_token=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=43200; Secure`);
+    res.setHeader('Set-Cookie', `vexor_admin_token=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=43200${secFlag}`);
     return res.status(200).json({
       ok: true,
       token,
@@ -327,7 +348,17 @@ module.exports = async (req, res) => {
           columnsPatch.active = Boolean(body.active);
         }
         if (body.expires_at !== undefined) {
-          columnsPatch.expires_at = body.expires_at ? normalizeBrazilExpiryDate(body.expires_at) : null;
+          if (body.expires_at) {
+            const normExp = normalizeBrazilExpiryDate(body.expires_at);
+            if (!normExp) {
+              const err = new Error('Data de vencimento inválida.');
+              err.status = 400;
+              throw err;
+            }
+            columnsPatch.expires_at = normExp;
+          } else {
+            columnsPatch.expires_at = null;
+          }
         }
 
         // Metadados preservando telemetria e histórico intactos

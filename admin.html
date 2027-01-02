@@ -1417,6 +1417,7 @@
 
       function logout() {
         clearInterval(AUTO_REFRESH_TIMER);
+        fetch('/api/admin?action=logout', { method: 'POST' }).catch(() => {});
         sessionStorage.removeItem('vexor_admin_token');
         sessionStorage.removeItem('vexor_admin_user');
         ADMIN_TOKEN = '';

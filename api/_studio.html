@@ -1056,7 +1056,7 @@ dialog h3 { font: 700 13px var(--cond); text-transform: uppercase; letter-spacin
   align-items: center;
   gap: 5px;
   font: 600 13px var(--cond);
-  color: var(--fg);
+  color: var(--ink);
   cursor: pointer;
   padding: 6px 10px;
   border-radius: 10px;
@@ -1115,6 +1115,12 @@ dialog h3 { font: 700 13px var(--cond); text-transform: uppercase; letter-spacin
   #app[data-view="2d"] .stage, #app[data-view="3d"] .stage, #app[data-view="imp"] .stage { grid-template-rows: none; grid-auto-rows: 68vh; }
   .stage { order: 1; } .tools { order: 0; } .top { order: -1; } .params, .impParams { order: 2; } .art, .impRes { order: 3; } .status { order: 4; }
   .foldbar { border-radius: 18px; }
+  .pane3d .views { flex-wrap: nowrap; overflow-x: auto; max-width: calc(100% - 20px); -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .pane3d .views::-webkit-scrollbar { display: none; }
+  .pane3d .views button { flex: 0 0 auto; white-space: nowrap; }
+  dialog { padding: 14px; width: calc(100vw - 16px); border-radius: 18px; }
+  .bib-grid { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; }
+  .bib-fav { padding: 6px 12px; font-size: 18px; }
 }
 
 
@@ -1736,6 +1742,9 @@ body.cep-mode canvas#gl { width: 100% !important; height: 100% !important; displ
   <footer class="bib-foot"><button id="bibMais" hidden>Carregar mais modelos</button></footer>
 </dialog>
 <script>
+if (typeof window.structuredClone !== 'function') {
+  window.structuredClone = v => JSON.parse(JSON.stringify(v));
+}
 /* Registro de modelos e modelo inicial ECMA (todos os modelos nativos antigos foram removidos). */
 
 const SEGS_INICIAL = [[0,76.019,15,72,0],[0,76.019,0,147,0],[15,72,15,147,1],[15,72,15,72,0],[115,72,115,147,1],[165,72,165,147,1],[265,72,265,147,1],[312,72,312,147,0],[15,72,115,72,0],[165,69,265,69,1],[258,20,172,20,1],[172,21,172,19,0],[172,19,165,19,0],[165,19,165,72,0],[251.906,0,178.094,0,0],[265,72,265,19,0],[265,19,258,19,0],[258,19,258,21,0],[168,18.5,168,19,0],[262,18.5,262,19,0],[118,72,118,67,0],[118,67,119,66,0],[127.038,36,119,66,0],[158.5,36,127.038,36,0],[158.5,36,162,69,0],[165,72,162,69,0],[118,72,165,72,1],[115,72,118,72,0],[312,72,312,67,0],[312,67,311,66,0],[302.962,36,311,66,0],[271.5,36,302.962,36,0],[271.5,36,268,69,0],[265,72,268,69,0],[312,72,265,72,1],[312,72,312,72,0],[0,217.981,15,222,0],[0,217.981,0,147,0],[15,222,15,147,1],[15,222,15,222,0],[115,222,115,147,1],[165,222,165,147,1],[265,222,265,147,1],[312,222,312,147,0],[15,222,115,222,0],[165,225,265,225,1],[258,274,172,274,1],[172,273,172,275,0],[172,275,165,275,0],[165,275,165,222,0],[251.906,294,178.094,294,0],[265,222,265,275,0],[265,275,258,275,0],[258,275,258,273,0],[168,275.5,168,275,0],[262,275.5,262,275,0],[118,222,118,227,0],[118,227,119,228,0],[127.038,258,119,228,0],[158.5,258,127.038,258,0],[158.5,258,162,225,0],[165,222,162,225,0],[118,222,165,222,1],[115,222,118,222,0],[312,222,312,227,0],[312,227,311,228,0],[302.962,258,311,228,0],[271.5,258,302.962,258,0],[271.5,258,268,225,0],[265,222,268,225,0],[312,222,265,222,1],[312,222,312,222,0],[262.0,18.5,261.696,14.854,0],[261.696,14.854,260.792,11.309,0],[260.792,11.309,259.312,7.963,0],[259.312,7.963,257.299,4.908,0],[257.299,4.908,254.807,2.229,0],[254.807,2.229,251.906,0.0,0],[178.094,0.0,175.193,2.229,0],[175.193,2.229,172.701,4.908,0],[172.701,4.908,170.688,7.963,0],[170.688,7.963,169.208,11.309,0],[169.208,11.309,168.304,14.854,0],[168.304,14.854,168.0,18.5,0],[251.906,294.0,254.807,291.771,0],[254.807,291.771,257.299,289.092,0],[257.299,289.092,259.312,286.037,0],[259.312,286.037,260.792,282.691,0],[260.792,282.691,261.696,279.146,0],[261.696,279.146,262.0,275.5,0],[168.0,275.5,168.304,279.146,0],[168.304,279.146,169.208,282.691,0],[169.208,282.691,170.688,286.037,0],[170.688,286.037,172.701,289.092,0],[172.701,289.092,175.193,291.771,0],[175.193,291.771,178.094,294.0,0]]
@@ -1902,7 +1911,7 @@ function Viewer3D(canvas) {
   // Sombra de contato realista abaixo da caixa no estúdio 3D
   const prSh = gl.createProgram();
   gl.attachShader(prSh, sh(gl.VERTEX_SHADER, `attribute vec3 sp; attribute vec2 suv; uniform mat4 VP; varying vec2 vuv; void main(){ vuv = suv; gl_Position = VP * vec4(sp, 1.); }`));
-  gl.attachShader(prSh, sh(gl.FRAGMENT_SHADER, `precision mediump float; varying vec2 vuv; void main(){ float d = length(vuv); float a = pow(smoothstep(1.0, 0.0, d), 2.3) * 0.24; gl_FragColor = vec4(0.02, 0.05, 0.12, a); }`));
+  gl.attachShader(prSh, sh(gl.FRAGMENT_SHADER, `#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 vuv; void main(){ float d = length(vuv); float a = pow(smoothstep(1.0, 0.0, d), 2.3) * 0.24; gl_FragColor = vec4(0.02, 0.05, 0.12, a); }`));
   gl.linkProgram(prSh);
   const shLocVP = gl.getUniformLocation(prSh, 'VP'), shAP = gl.getAttribLocation(prSh, 'sp'), shAUV = gl.getAttribLocation(prSh, 'suv');
   const shBuf = gl.createBuffer();
@@ -1929,44 +1938,96 @@ function Viewer3D(canvas) {
   function bridgarFuros(outerPts, holes) {
     if (!holes || !holes.length) return outerPts;
     const area2 = a => a.reduce((s, p, i) => { const q = a[(i + 1) % a.length]; return s + (p[0] * q[1] - q[0] * p[1]); }, 0);
+    const samePt = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-4;
+    const ptInPoly = (pt, poly) => {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const a = poly[i], b = poly[j];
+        if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+      }
+      return inside;
+    };
+    const onSeg = (p, a, b) => {
+      const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy);
+      if (l < 1e-7) return false;
+      const cross = Math.abs((p[0] - a[0]) * dy - (p[1] - a[1]) * dx) / l;
+      if (cross > 1e-4) return false;
+      const dot = (p[0] - a[0]) * dx + (p[1] - a[1]) * dy;
+      return dot > 1e-5 && dot < l * l - 1e-5;
+    };
     const segHit = (a, b, c, d) => {
       const cr2 = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
       const d1 = cr2(c, d, a), d2 = cr2(c, d, b), d3 = cr2(a, b, c), d4 = cr2(a, b, d);
-      return ((d1 > 1e-7 && d2 < -1e-7) || (d1 < -1e-7 && d2 > 1e-7)) && ((d3 > 1e-7 && d4 < -1e-7) || (d3 < -1e-7 && d4 > 1e-7));
+      if (((d1 > 1e-7 && d2 < -1e-7) || (d1 < -1e-7 && d2 > 1e-7)) && ((d3 > 1e-7 && d4 < -1e-7) || (d3 < -1e-7 && d4 > 1e-7))) return true;
+      if (onSeg(c, a, b) || onSeg(d, a, b) || onSeg(a, c, d) || onSeg(b, c, d)) return true;
+      return false;
     };
     let ring = area2(outerPts) < 0 ? outerPts.slice().reverse() : outerPts.slice();
-    const sorted = holes.map(h => {
+    // Limpa furos degenerados, duplicados ou aninhados dentro de outro furo
+    const cleanHoles = holes
+      .map(h => h.filter((p, i) => !samePt(p, h[(i + 1) % h.length])))
+      .filter(h => h.length >= 3 && Math.abs(area2(h)) > 1e-2)
+      .sort((a, b) => Math.abs(area2(b)) - Math.abs(area2(a)));
+    const validHoles = [];
+    for (const h of cleanHoles) {
+      const cx = h.reduce((s, p) => s + p[0], 0) / h.length;
+      const cy = h.reduce((s, p) => s + p[1], 0) / h.length;
+      if (!ptInPoly([cx, cy], ring)) continue;
+      if (validHoles.some(vh => ptInPoly([cx, cy], vh) || h.some(p => ptInPoly(p, vh)))) continue;
+      validHoles.push(h);
+    }
+    const sorted = validHoles.map(h => {
       const hh = area2(h) > 0 ? h.slice().reverse() : h.slice();
       let rm = 0; for (let i = 1; i < hh.length; i++) if (hh[i][0] > hh[rm][0]) rm = i;
       return { pts: hh, rm, maxX: hh[rm][0] };
     }).sort((a, b) => b.maxX - a.maxX);
+    const inCone = (prev, curr, next, pt) => {
+      const cr2 = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+      // No anel CCW (e no furo CW), o material válido fica SEMPRE à esquerda das arestas prev->curr->next
+      if (cr2(prev, curr, next) >= 0) return cr2(prev, curr, pt) > 1e-6 && cr2(curr, next, pt) > 1e-6;
+      return !(cr2(prev, curr, pt) <= 1e-6 && cr2(curr, next, pt) <= 1e-6);
+    };
     for (const h of sorted) {
-      const M = h.pts[h.rm];
-      // Escolhe o vértice mais próximo no anel externo à direita (ou mais próximo visível) sem cruzar arestas
-      const cands = ring.map((p, idx) => ({ idx, p, d: Math.hypot(p[0] - M[0], p[1] - M[1]), right: p[0] >= M[0] - 1e-4 }))
-        .sort((a, b) => (b.right - a.right) || (a.d - b.d));
-      let best = cands[0].idx;
-      for (const c of cands) {
-        let ok = true;
-        for (let i = 0; i < ring.length && ok; i++) {
-          const j = (i + 1) % ring.length;
-          if (i === c.idx || j === c.idx) continue;
-          if (segHit(M, c.p, ring[i], ring[j])) ok = false;
+      let bestRing = -1, bestHole = h.rm;
+      const holeOrder = [h.rm, ...h.pts.map((_, idx) => idx).filter(idx => idx !== h.rm)];
+      for (const hi of holeOrder) {
+        const M = h.pts[hi];
+        const hPrev = h.pts[(hi + h.pts.length - 1) % h.pts.length];
+        const hNext = h.pts[(hi + 1) % h.pts.length];
+        const cands = ring.map((p, idx) => ({ idx, p, d: Math.hypot(p[0] - M[0], p[1] - M[1]), right: p[0] >= M[0] - 1e-4 }))
+          .sort((a, b) => (hi === h.rm ? (b.right - a.right) : 0) || (a.d - b.d));
+        for (const c of cands) {
+          if (samePt(M, c.p)) continue;
+          const rPrev = ring[(c.idx + ring.length - 1) % ring.length];
+          const rNext = ring[(c.idx + 1) % ring.length];
+          if (!inCone(rPrev, c.p, rNext, M)) continue;
+          if (!inCone(hPrev, M, hNext, c.p)) continue;
+          const mid = [(M[0] + c.p[0]) / 2, (M[1] + c.p[1]) / 2];
+          if (!ptInPoly(mid, ring) || ptInPoly(mid, h.pts)) continue;
+          let ok = true;
+          for (let i = 0; i < ring.length && ok; i++) {
+            const j = (i + 1) % ring.length;
+            if (samePt(ring[i], c.p) || samePt(ring[j], c.p) || samePt(ring[i], M) || samePt(ring[j], M)) continue;
+            if (segHit(M, c.p, ring[i], ring[j])) ok = false;
+          }
+          for (let i = 0; i < h.pts.length && ok; i++) {
+            const j = (i + 1) % h.pts.length;
+            if (samePt(h.pts[i], M) || samePt(h.pts[j], M)) continue;
+            if (segHit(M, c.p, h.pts[i], h.pts[j])) ok = false;
+          }
+          if (ok) { bestRing = c.idx; bestHole = hi; break; }
         }
-        for (let i = 0; i < h.pts.length && ok; i++) {
-          const j = (i + 1) % h.pts.length;
-          if (i === h.rm || j === h.rm) continue;
-          if (segHit(M, c.p, h.pts[i], h.pts[j])) ok = false;
-        }
-        if (ok) { best = c.idx; break; }
+        if (bestRing >= 0) break;
       }
-      const rotH = [...h.pts.slice(h.rm), ...h.pts.slice(0, h.rm)];
-      ring = [...ring.slice(0, best + 1), ...rotH, rotH[0], ring[best], ...ring.slice(best + 1)];
+      if (bestRing < 0) continue;
+      const rotH = [...h.pts.slice(bestHole), ...h.pts.slice(0, bestHole)];
+      ring = [...ring.slice(0, bestRing + 1), ...rotH, rotH[0], ring[bestRing], ...ring.slice(bestRing + 1)];
     }
     return ring;
   }
 
   function triangular(pts, holes) {
+    const samePt = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-4;
     const src = (holes && holes.length) ? bridgarFuros(pts, holes) : pts;
     const q = src.filter((p, i) => { const n = src[(i + 1) % src.length]; return Math.hypot(p[0] - n[0], p[1] - n[1]) > 1e-5; });
     if (q.length < 3) return [];
@@ -1979,10 +2040,14 @@ function Viewer3D(canvas) {
       for (let i = 0; i < v.length; i++) {
         const a = v[(i + v.length - 1) % v.length], b = v[i], c = v[(i + 1) % v.length];
         if (cr(a, b, c) <= 1e-9) continue;
-        if (v.some(p => p !== a && p !== b && p !== c && cr(a, b, p) >= 0 && cr(b, c, p) >= 0 && cr(c, a, p) >= 0)) continue;
+        if (v.some(p => !samePt(p, a) && !samePt(p, b) && !samePt(p, c) && cr(a, b, p) >= 0 && cr(b, c, p) >= 0 && cr(c, a, p) >= 0)) continue;
         out.push(a, b, c); v.splice(i, 1); cut = true; break;
       }
-      if (!cut) v.splice(0, 1);
+      if (!cut) {
+        // Remove eventual vértice colinear (área zero) antes de fallback
+        const colIdx = v.findIndex((b, i) => Math.abs(cr(v[(i + v.length - 1) % v.length], b, v[(i + 1) % v.length])) <= 1e-5);
+        v.splice(colIdx >= 0 ? colIdx : 0, 1);
+      }
     }
     out.push(...v);
     for (let i = 0; i + 2 < out.length; i += 3) {
@@ -2377,7 +2442,7 @@ function Viewer3D(canvas) {
       gl.enableVertexAttribArray(shAP); gl.enableVertexAttribArray(shAUV);
       gl.vertexAttribPointer(shAP, 3, gl.FLOAT, false, 20, 0);
       gl.vertexAttribPointer(shAUV, 2, gl.FLOAT, false, 20, 12);
-      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.depthMask(false);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
       gl.depthMask(true); gl.disable(gl.BLEND);
@@ -3014,8 +3079,9 @@ function reconhecer(entrada, folga = 1.5, baseEscolhida = null, ajustes = {}) {
     if (excluidos.has(c.comp)) continue;
     const p = nos[c.ciclo[0]];
     const paiF = faces.filter(f => f.comp !== c.comp && !excluidos.has(f.comp) && f.area > c.area && dentro(p, f.ciclo)).sort((a, b) => a.area - b.area)[0];
-    if (!paiF || !temVinco(paiF.ciclo)) continue;
+    if (!paiF) continue;
     if (!temVinco(c.ciclo)) {
+      if (!temVinco(paiF.ciclo)) continue;
       // Janela vazada pura (sem vinco): vaza na textura
       excluidos.add(c.comp);
       furos.push(c.ciclo.map(n => nos[n]));
@@ -4824,7 +4890,7 @@ function montarFaces() {
     <h3>Acabamento Especial 3D</h3>
     <span class="file">${esc(ac.src ? ac.nome : 'Envie máscara (PNG transp. ou PDF preto/branco)')}</span>
     <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin:6px 0 8px;">
-      ${presets.map(([k, lbl]) => `<button type="button" data-fin-type="${k}" aria-pressed="${ac.tipo === k}" style="${ac.tipo === k ? 'background:var(--pill-active-bg);color:var(--pill-active-fg);border-color:transparent;' : ''}font-size:11.5px;min-height:30px;padding:4px 6px;">${lbl}</button>`).join('')}
+      ${presets.map(([k, lbl]) => `<button type="button" data-fin-type="${k}" aria-pressed="${ac.tipo === k}" style="${ac.tipo === k ? 'background:var(--pill-active-bg);color:var(--pill-active-fg);border-color:transparent;' : ''}font-size:11.5px;min-height:36px;padding:5px 7px;">${lbl}</button>`).join('')}
     </div>
     <div class="row"><button data-up="fin">Enviar máscara</button><button data-rot="fin">Girar 90°</button><button data-clear="fin">Remover</button></div>
     <input type="file" id="file-fin" data-file="fin" accept="image/png,image/jpeg,image/webp,image/svg+xml,application/pdf,.pdf" hidden>
@@ -5672,7 +5738,7 @@ ${Viewer3D.toString()}
 const D = ${dados};
 const v = Viewer3D(document.getElementById('c'));
 if (v) {
-  let mainImgs = [];
+  let mainImgs = [], mainFin = null;
   const loadPair = (s0, s1) => Promise.all([s0, s1].map(s => new Promise(ok => { const im = new Image(); im.onload = im.onerror = () => ok(im); im.src = s; })));
   v.setModel(D.model); if (D.mainPos) v.setTransform(D.mainPos, D.mainRot);
   loadPair(D.ext, D.int).then(([e0, e1]) => { mainImgs = [e0, e1]; v.setTexture(0, e0); v.setTexture(1, e1); });
@@ -5681,10 +5747,11 @@ if (v) {
     fm.onload = () => {
       if (D.finish.foilTex) {
         const ft = new Image();
-        ft.onload = () => v.setFinish({ type: D.finish.type, color: D.finish.color, intensity: D.finish.intensity, scale: D.finish.scale, mask: fm, foilTex: ft });
+        ft.onload = () => { mainFin = { type: D.finish.type, color: D.finish.color, intensity: D.finish.intensity, scale: D.finish.scale, mask: fm, foilTex: ft }; v.setFinish(mainFin); };
         ft.src = D.finish.foilTex;
       } else {
-        v.setFinish({ type: D.finish.type, color: D.finish.color, intensity: D.finish.intensity, scale: D.finish.scale, mask: fm });
+        mainFin = { type: D.finish.type, color: D.finish.color, intensity: D.finish.intensity, scale: D.finish.scale, mask: fm };
+        v.setFinish(mainFin);
       }
     };
     fm.src = D.finish.mask;
@@ -5710,14 +5777,17 @@ if (D.extras && D.extras.length) {
     if (p === 'all') {
       v.setModel(D.model); v.setTransform(D.mainPos, D.mainRot);
       if (mainImgs[0]) { v.setTexture(0, mainImgs[0]); v.setTexture(1, mainImgs[1]); }
+      v.setFinish(mainFin || { type: 'none' });
       v.setExtras(extrasLoaded);
     } else if (p === 'main') {
       v.setExtras([]); v.setModel(D.model); v.setTransform([0, 0, 0], [0, 0, 0]);
       if (mainImgs[0]) { v.setTexture(0, mainImgs[0]); v.setTexture(1, mainImgs[1]); }
+      v.setFinish(mainFin || { type: 'none' });
     } else {
       const ex = extrasLoaded[+p]; if (!ex) return;
       v.setExtras([]); v.setModel(ex.model); v.setTransform([0, 0, 0], [0, 0, 0]);
       v.setTexture(0, ex.ext); v.setTexture(1, ex.int);
+      v.setFinish(ex.finish || { type: 'none' });
     }
   };
   const exEl = document.getElementById('ex'), anEl = document.getElementById('an');
@@ -5888,9 +5958,14 @@ function gerarFichaTecnicaPDF() {
     ${impBloco}
     <div class="signs"><div class="sign">Aprovação Técnica / Pré-Impressão</div><div class="sign">Aprovação do Cliente — Data: ____/____/______</div></div>
   </div></body></html>`;
-  const w = window.open('', '_blank');
-  if (!w) return avisar('Permita pop-ups para abrir a Ficha Técnica PDF.');
-  w.document.open(); w.document.write(html); w.document.close();
+  if (document.body.classList.contains('cep-mode')) {
+    baixar(`${slug()}-ficha-tecnica.html`, html, 'text/html');
+    avisar('Ficha Técnica salva em HTML pronto para imprimir/PDF!');
+  } else {
+    const w = window.open('', '_blank');
+    if (!w) return avisar('Permita pop-ups para abrir a Ficha Técnica PDF.');
+    w.document.open(); w.document.write(html); w.document.close();
+  }
   window.__vexorTrack?.('exports_svg_png', 'Gerou Ficha Técnica PDF', nome);
 }
 let gravando360 = false;
@@ -7102,7 +7177,7 @@ async function carregarModeloEcma(id) {
       d = await r.json();
       bibModelJsonCache.set(id, d);
     }
-    const segs = d.s.map(([x0, y0, x1, y1, t]) => ({ a: [x0, y0], b: [x1, y1], t: t === 0 ? 'cut' : 'crease' }));
+    const segs = d.s.map(([x0, y0, x1, y1, t]) => ({ a: [x0, y0], b: [x1, y1], t: t === 0 ? 'cut' : (t === 2 ? 'perf' : 'crease') }));
     const rec = reconhecer(segs, 1.5);
     if (rec.erro) { $('#bibInfo').textContent = rec.erro; return; }
     const preset = ECMA_PRESETS[id];
@@ -7121,8 +7196,6 @@ async function carregarModeloEcma(id) {
     window.__vexorTrack?.('ecma_opens', `Abriu ${item.code}`, `${item.code} — ${item.name}`);
     estado.p = { ...baseP, th: item.p?.th || 0.5 };
     estado.desenhos = []; estado.exemplo = false;
-    img.fin = img.foil = null;
-    estado.acabamento = acabamentoNovo();
     img.ext = img.int = img.fin = img.foil = null;
     Object.assign(estado.faces, { ext: faceNova('#f4f1ea'), int: faceNova('#b99467') });
     estado.acabamento = acabamentoNovo();
@@ -7451,7 +7524,7 @@ requestAnimationFrame(() => { enquadrarVista(); window.dispatchEvent(new Event('
     if (!r.ok) return;
     if (estado.importada?.segs?.length) return; // Não sobrescreve se o usuário já importou algo
     const d = await r.json();
-    const segs = d.s.map(([x0, y0, x1, y1, t]) => ({ a: [x0, y0], b: [x1, y1], t: t === 0 ? 'cut' : 'crease' }));
+    const segs = d.s.map(([x0, y0, x1, y1, t]) => ({ a: [x0, y0], b: [x1, y1], t: t === 0 ? 'cut' : (t === 2 ? 'perf' : 'crease') }));
     const rec = reconhecer(segs, 1.5);
     if (rec.erro) return;
     const baseP = estimarDimensoes(rec.paineis, rec.geo);

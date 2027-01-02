@@ -5,6 +5,7 @@
   var deferred = null;
   var KEY = 'vexor_pwa_dismissed';
 
+  var isStudio = /^\/studio/i.test(location.pathname);
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('/sw.js').then(function (reg) {
@@ -12,13 +13,13 @@
           var nw = reg.installing;
           if (!nw) return;
           nw.addEventListener('statechange', function () {
-            if (nw.state === 'installed' && navigator.serviceWorker.controller) toast('Nova versão disponível', 'Atualizar', function () { nw.postMessage('SKIP_WAITING'); });
+            if (nw.state === 'installed' && navigator.serviceWorker.controller && !isStudio) toast('Nova versão disponível', 'Atualizar', function () { nw.postMessage('SKIP_WAITING'); });
           });
         });
         setInterval(function () { reg.update().catch(function () {}); }, 60 * 60 * 1000);
       }).catch(function () {});
       var reloaded = false;
-      navigator.serviceWorker.addEventListener('controllerchange', function () { if (reloaded) return; reloaded = true; location.reload(); });
+      navigator.serviceWorker.addEventListener('controllerchange', function () { if (reloaded || isStudio) return; reloaded = true; location.reload(); });
     });
   }
 
@@ -46,7 +47,7 @@
     document.documentElement.classList.add('pwa-can-install');
     var btns = document.querySelectorAll('[data-pwa-install]');
     btns.forEach(function (b) { b.hidden = false; b.style.display = ''; });
-    if (!standalone && !dismissedRecently()) setTimeout(function () {
+    if (!standalone && !isStudio && !dismissedRecently()) setTimeout(function () {
       if (deferred) bar('<span>Instalar VEXOR 3D<small>Use como app no celular</small></span>', install, 'Instalar');
     }, 4000);
   });
@@ -73,7 +74,7 @@
 
   // iOS Safari não dispara beforeinstallprompt: mostra instrução uma vez
   var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
-  if (isIOS && !standalone && !dismissedRecently()) {
+  if (isIOS && !standalone && !isStudio && !dismissedRecently()) {
     window.addEventListener('load', function () { setTimeout(iosHelp, 5000); });
   }
 })();

@@ -294,17 +294,6 @@ function verifyAdminRequest(req) {
     const verified = verifyAdminToken(token);
     if (verified) return { ok: true, user: verified.user };
   }
-  const hdrUser = String(req.headers['x-admin-user'] || '').trim().toLowerCase();
-  const hdrPwd = String(req.headers['x-admin-password'] || '');
-  if (hdrUser && hdrPwd) {
-    const allowed = getAllowedAdminUsers();
-    let userOk = false;
-    for (const u of allowed) {
-      if (safeEqualStr(hdrUser, u)) userOk = true;
-    }
-    const pwdOk = safeEqualStr(hdrPwd, pwd);
-    if (userOk && pwdOk) return { ok: true, user: hdrUser };
-  }
   return { ok: false, status: 401, error: 'Sessão expirada ou credenciais inválidas.' };
 }
 
@@ -510,7 +499,7 @@ function mergeSettings(raw) {
     trial_hours: trialHours,
     auto_trial_enabled: s.auto_trial_enabled !== undefined ? Boolean(s.auto_trial_enabled) : true,
     trial_allow_dxf: s.trial_allow_dxf !== undefined ? Boolean(s.trial_allow_dxf) : true,
-    trial_watermark_html: s.trial_watermark_html !== undefined ? Boolean(s.trial_watermark_html) : false,
+    trial_watermark_html: s.trial_watermark_html !== undefined ? Boolean(s.trial_watermark_html) : true,
     maintenance_mode: Boolean(s.maintenance_mode),
     maintenance_message: String(s.maintenance_message || DEFAULT_SETTINGS.maintenance_message).trim().slice(0, 280) || DEFAULT_SETTINGS.maintenance_message,
     studio_announcement: {

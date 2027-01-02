@@ -75,13 +75,22 @@ module.exports = async (req, res) => {
   const out = await evaluateStudioAccess(req);
 
   if (out.status === 200 && out.body && out.body.allowed) {
-    const html = getStudioTemplate();
-    const safeJson = JSON.stringify(out.body).replace(/</g, '\\u003c');
-    const injected = html.replace(
-      '<!-- IP_GATE_START -->',
-      `<script>window.__VEXOR_BOOT_ACCESS__=${safeJson};</script>\n<!-- IP_GATE_START -->`
-    );
-    return res.status(200).send(injected);
+    try {
+      const html = getStudioTemplate();
+      const safeJson = JSON.stringify(out.body).replace(/</g, '\\u003c');
+      const injected = html.replace(
+        '<!-- IP_GATE_START -->',
+        () => `<script>window.__VEXOR_BOOT_ACCESS__=${safeJson};</script>\n<!-- IP_GATE_START -->`
+      );
+      return res.status(200).send(injected);
+    } catch {
+      return res.status(500).send(renderBlockedPage({
+        title: 'Erro ao carregar o Estúdio',
+        message: 'Não foi possível inicializar o Estúdio neste instante. Tente atualizar a página em alguns segundos.',
+        ip: out.body.ip || '',
+        whatsapp_number: out.body.whatsapp_number,
+      }));
+    }
   }
 
   return res.status(out.status === 503 ? 503 : out.status === 500 ? 500 : 403).send(renderBlockedPage(out.body || {}));

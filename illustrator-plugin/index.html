@@ -322,6 +322,7 @@
     };
 
     window.addEventListener('message', e => {
+      if (e.origin !== 'https://vexor3d.vercel.app') return;
       const d = e.data;
       if (!d) return;
       if (d.tipo === 'primacor-baixar') {
@@ -398,6 +399,7 @@
         try { info = JSON.parse(raw); } catch (e) { if (showStatus) setStatus('Erro JSX: ' + raw, 'err'); return; }
         if (info.erro) { if (showStatus) setStatus(info.erro, 'err'); return; }
         const res = window.cep.fs.readFile(info.path, window.cep.encoding.Base64);
+        try { window.cep.fs.deleteFile(info.path); } catch (eDel) {}
         if (!res || res.err !== 0 || !res.data) { if (showStatus) setStatus('Erro ao ler PNG.', 'err'); return; }
         const cleanB64 = res.data.replace(/[\r\n\s]+/g, '');
         frame.contentWindow.postMessage({ tipo: 'primacor-importar-arte', lado, mm: info.mm || null, dataUrl: 'data:image/png;base64,' + cleanB64 }, '*');

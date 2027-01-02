@@ -130,7 +130,7 @@ function _getLayer(doc, name) {
 
 function _isFinishLayerName(name) {
   var n = (name || '').toLowerCase();
-  return /hot|verniz|foil|holo|acabamento|spot|uv/.test(n);
+  return /(?:^|[\s_\-\.])(hot|hotstamp|hotstamping|verniz|foil|holo|holografico|acabamento|spot|uv)(?:$|[\s_\-\.])/.test(n);
 }
 
 function alternarLadoArte(lado) {
@@ -156,6 +156,7 @@ function alternarLadoArte(lado) {
   if (isFin && !target) {
     target = doc.layers.add();
     target.name = 'ACABAMENTO_HOT_UV';
+    try { target.move(doc, ElementPlacement.PLACEATEND); } catch (e) {}
     fin.push(target);
   } else if (isInt && !target) {
     target = doc.layers.add();
@@ -293,6 +294,9 @@ function exportarArteDocumento(lado) {
     if (_isTechLayerName(doc.layers[li].name)) { hasDielineLayer = true; break; }
   }
 
+  var ab = doc.artboards[doc.artboards.getActiveArtboardIndex()];
+  var origRect = ab.artboardRect;
+  var abL = origRect[0], abT = origRect[1], abR = origRect[2], abB = origRect[3];
   var dL = 1e9, dT = -1e9, dR = -1e9, dB = 1e9, foundD = false;
   var items = doc.pathItems;
   for (var pi = 0; pi < items.length; pi++) {
@@ -302,6 +306,9 @@ function exportarArteDocumento(lado) {
     if (hasDielineLayer) { if (!_isTechLayerName(iln)) continue; }
     else { if (!_ehCorFaca(it)) continue; }
     var b = it.geometricBounds;
+    if (doc.artboards.length > 1) {
+      if (b[2] < abL - 40 || b[0] > abR + 40 || b[1] < abB - 40 || b[3] > abT + 40) continue;
+    }
     if (b[0] < dL) dL = b[0];
     if (b[1] > dT) dT = b[1];
     if (b[2] > dR) dR = b[2];
@@ -318,33 +325,37 @@ function exportarArteDocumento(lado) {
     layState.push({ layer: l, visible: l.visible, locked: l.locked });
     var ln = l.name || '';
     if (_isTechLayerName(ln)) {
-      var estavaBloqueada = l.locked;
-      if (l.locked) l.locked = false;
-      /* Oculta traços da faca, preservando arte desenhada acidentalmente na camada */
-      var pCount = 0, hiddenOnLayer = 0;
-      for (var k = 0; k < l.pageItems.length; k++) {
-        var pk = l.pageItems[k];
-        pCount++;
-        if (pk.typename === 'PathItem' && !pk.filled && pk.stroked && !pk.hidden && (estavaBloqueada || _ehCorFaca(pk))) {
-          pk.hidden = true;
-          hiddenItems.push(pk);
-          hiddenOnLayer++;
-        } else if (!pk.hidden) {
-          artCount++;
+      if (isInt || isFin) {
+        l.visible = false;
+      } else {
+        var estavaBloqueada = l.locked;
+        if (l.locked) l.locked = false;
+        /* Oculta traços da faca, preservando arte desenhada acidentalmente na camada */
+        var pCount = 0, hiddenOnLayer = 0;
+        for (var k = 0; k < l.pageItems.length; k++) {
+          var pk = l.pageItems[k];
+          pCount++;
+          if (pk.typename === 'PathItem' && !pk.filled && pk.stroked && !pk.hidden && (estavaBloqueada || _ehCorFaca(pk))) {
+            pk.hidden = true;
+            hiddenItems.push(pk);
+            hiddenOnLayer++;
+          } else if (!pk.hidden) {
+            artCount++;
+          }
         }
+        if (pCount > 0 && hiddenOnLayer === pCount) l.visible = false;
       }
-      if (pCount > 0 && hiddenOnLayer === pCount) l.visible = false;
     } else if (_isFinishLayerName(ln)) {
       if (isFin) {
         l.visible = true;
-        artCount += l.pageItems.length;
+        for (var mf = 0; mf < l.pageItems.length; mf++) if (!l.pageItems[mf].hidden) artCount++;
       } else {
         l.visible = false;
       }
     } else if (_isInnerLayerName(ln)) {
       if (isInt) {
         l.visible = true;
-        artCount += l.pageItems.length;
+        for (var mi = 0; mi < l.pageItems.length; mi++) if (!l.pageItems[mi].hidden) artCount++;
       } else {
         l.visible = false;
       }
@@ -366,8 +377,6 @@ function exportarArteDocumento(lado) {
     }
   }
 
-  var ab = doc.artboards[doc.artboards.getActiveArtboardIndex()];
-  var origRect = ab.artboardRect;
   var ts = (new Date()).getTime();
   var file = new File(Folder.temp + '/vexor3d_arte_' + (isFin ? 'fin' : isInt ? 'int' : 'ext') + '_' + ts + '.png');
   var opts = new ExportOptionsPNG24();
@@ -404,9 +413,9 @@ function exportarArteDocumento(lado) {
     try { app.redraw(); } catch (erd) {}
   }
 
-  if (errMsg) return '{"erro":"Erro ao exportar PNG: ' + errMsg.replace(/"/g, '') + '"}';
+  if (errMsg) { try { if (file.exists) file.remove(); } catch (er) {} return '{"erro":"Erro ao exportar PNG: ' + errMsg.replace(/"/g, '') + '"}'; }
   if (!file.exists || file.length <= 0) return '{"erro":"Arquivo PNG da arte não foi gerado."}';
-  if (artCount === 0) return '{"erro":"Nenhuma arte encontrada na camada ' + (isFin ? 'ACABAMENTO_HOT_UV' : isInt ? 'Interna' : 'Externa') + '. Desenhe algo primeiro."}';
+  if (artCount === 0) { try { file.remove(); } catch (er0) {} return '{"erro":"Nenhuma arte encontrada na camada ' + (isFin ? 'ACABAMENTO_HOT_UV' : isInt ? 'Interna' : 'Externa') + '. Desenhe algo primeiro."}'; }
   var mmW = foundD && dR > dL ? Math.round((dR - dL) * PT_TO_MM * 100) / 100 : Math.round(doc.width * PT_TO_MM * 100) / 100;
   var mmH = foundD && dT > dB ? Math.round((dT - dB) * PT_TO_MM * 100) / 100 : Math.round(doc.height * PT_TO_MM * 100) / 100;
   return '{"ok":true,"path":"' + file.fsName.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '","size":' + file.length + ',"artCount":' + artCount + ',"mm":{"w":' + mmW + ',"h":' + mmH + '}}';
